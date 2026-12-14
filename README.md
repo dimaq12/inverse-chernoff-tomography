@@ -5,7 +5,7 @@
 Author: Dmitry Serikov (dmitry.serikoff@gmail.com) · Repository: https://github.com/dimaq12/inverse-chernoff-tomography · Zenodo DOI: [10.5281/zenodo.25173374](https://doi.org/10.5281/zenodo.25173374) (all versions: [10.5281/zenodo.25173373](https://doi.org/10.5281/zenodo.25173373))
 
 Lean 4 formalisation accompanying the paper
-[*Identification of differential operators from Chernoff approximations: stability, numbers of test functions and the Duhamel bias*](paper/inverse_chernoff_identification.pdf).
+[*Identification of differential operators from Chernoff approximations: stability, numbers of test functions and the Duhamel bias*](paper/inverse_chernoff_identification.pdf) ([Russian edition](paper/inverse_chernoff_identification_ru.pdf)).
 
 Let $(e^{tL})_{t \ge 0}$ be a $C_0$-semigroup and $(F(t))_{t \ge 0}$ a Chernoff family tangent to
 $L$, i.e. $F'(0)f = Lf$ on a core. Given Chernoff data $F(t/n)^n u$ for finitely many test
@@ -90,7 +90,7 @@ All 894 entries depend at most on the standard axioms `propext`, `Classical.choi
 | `ChernoffProductNotes.lean` | root file importing all modules |
 | `AxiomAudit.lean` | `#print axioms` for every public declaration |
 | `scripts/` | Python scripts reproducing the numerical experiments of the paper (see `scripts/README.md`) |
-| `paper/inverse_chernoff_identification.tex`, `.pdf` | the paper |
+| `paper/inverse_chernoff_identification.tex`, `.pdf` (`_ru.tex`, `_ru.pdf`) | the paper (English and Russian editions) |
 
 The modules are the minimal set closed under `import` containing the modules cited in the
 paper.

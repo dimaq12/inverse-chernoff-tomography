@@ -37,9 +37,8 @@
 \DeclareMathOperator{\spn}{span}
 \DeclareMathOperator{\imm}{imm}
 
-%% Lean identifiers: url-style command (verbatim underscores, line breaks allowed at "_")
-\DeclareUrlCommand\lean{\urlstyle{tt}}
-\makeatletter\g@addto@macro\UrlBreaks{\do\_}\makeatother
+%% Lean identifiers: url-style command (verbatim underscores, line breaks only at "_" and ".")
+\DeclareUrlCommand\lean{\urlstyle{tt}\def\UrlBreaks{\do\_\do\.}\def\UrlBigBreaks{}}
 \setlength{\emergencystretch}{3em}
 
 \begin{document}
@@ -233,8 +232,9 @@ records an analogous second-order barrier for nonnegative mixtures of forward Eu
 
 Section~\ref{sec:semigroups} places the theory in the setting of contraction $C_0$-semigroups on a
 Banach space $X$. We establish uniform-in-$n$ Chernoff stability on $D(L_1)\cap D(L_2)$
-(Theorem~\ref{thm:sgchernoff}), identification of $Lf$ and of the semigroup itself from Chernoff
-data on a core $D_0$ assuming $D_0\subseteq D(L_2)$ (Theorems~\ref{thm:genfromdata}
+(Theorem~\ref{thm:sgchernoff}), identification of $Lf$ and coincidence of two generators
+$L_1|_{D_0}=L_2|_{D_0}$ and of the semigroups they generate from matching Chernoff data on a core
+$D_0$ of $L_1$ assuming $D_0\subseteq D(L_2)$ (Theorems~\ref{thm:genfromdata}
 and~\ref{thm:sgeq}), and explicit-constant $O(t^2/n)$ and Duhamel leading-term estimates on
 $D(L^2)$ and $D(L^3)$ (Theorems~\ref{thm:sgrate} and~\ref{thm:sgduhamel}), illustrated on backward
 Euler approximations with explicit constants (Proposition~\ref{prop:beuler}). Subsection~\ref{subsec:neklyudov}
@@ -258,7 +258,9 @@ $O(s)$ consistency when $\Re\sigma(L)$ is bounded (in particular for unitary gro
 sharp order $O(s^{2/3})$ for general dissipative normal $L$. Theorem~\ref{thm:noncomm} removes the
 functional-calculus assumption: on any Banach space and for maps $F(s)$ with Lipschitz constant at
 most one, the same rate forces $O(s)$ consistency for $C_0$-groups and $O(s^{2/3})$ consistency for
-contraction semigroups. In
+contraction semigroups, whereas Proposition~\ref{prop:unbounded-counterexample} constructs a
+$2\times2$-block nilpotent counterexample on a unitary group showing that without local uniform norm
+boundedness $\sup_{0<s\le s_0}\norm{F(s)}<\infty$ even $o(1)\norm{f}_{D(L^2)}$ consistency fails. In
 Subsection~\ref{subsec:aliasing}, Theorems~\ref{thm:Bzeros} and~\ref{thm:aliasing} show for
 diagonalizable matrices that the resonant lattice $\frac{2\pi i}{t}\mathbb{Z}$ governs both
 single-time aliasing $e^{tL_1}=e^{tL_2}$ and the vanishing of the Duhamel operator $B$.
@@ -322,8 +324,8 @@ $C_0$-semigroups in Section~\ref{sec:semigroups}, on the semigroup infrastructur
 Trotter--Suzuki approximations have recently been formalized in Lean~4
 \cite{BerdinskyUshakov2026,XiaXuWang2026}, the declarations accompanying this paper appear to be the
 first machine-checked identification and discretization-bias theorems for Chernoff approximations.
-All formalized results reside in the twenty-four modules of the library
-\texttt{Chernoff\allowbreak Product\allowbreak Notes} that make up the standalone package (the twenty-one thematic modules
+All formalized results reside in the twenty-five modules of the library
+\texttt{Chernoff\allowbreak Product\allowbreak Notes} that make up the standalone package (the twenty-two thematic modules
 and the short bridge module \texttt{Literal\allowbreak Statement\allowbreak Bridges} catalogued in Appendix~\ref{app:table},
 together with the module \texttt{Galkin\allowbreak Remizov\allowbreak Rate\allowbreak And\allowbreak Saturation} imported by
 \texttt{Chernoff\allowbreak Exact\allowbreak Rate\allowbreak Order\allowbreak K} and the module
@@ -640,7 +642,7 @@ order $\alpha_n$ settles from $1.0019$ to $1.0000$, while the one-step tangency 
 local slope $3.00$.
 \end{observation}
 
-\subsection{Exact rate for order-$k$ schemes}\label{subsec:orderk}
+\subsection{Exact rate for order-\texorpdfstring{$k$}{k} schemes}\label{subsec:orderk}
 Suppose now that $\A$ is a complete normed $\R$-algebra, let $k\ge1$, and assume that $F$ is
 consistent with $e^{\tau L}$ to order $k$ with leading local defect $E\in\A$:
 \begin{equation}\label{eq:hypk}
@@ -858,7 +860,7 @@ explicitly stated. Unlike Subsection~\ref{subsec:unbounded}, where $L_i$ were me
 on a common subspace, the limit objects here are bona fide $C_0$-semigroups and the conclusions apply
 to their full closed generators.
 
-\subsection{Stability on $D(L^2)$}
+\subsection{Stability on \texorpdfstring{$D(L^2)$}{D(L\texttwosuperior)}}
 
 \begin{theorem}[Semigroup-level stability]\label{thm:sgstab}
 If $f\in D(L_1^2)\cap D(L_2^2)$ and $t>0$, then
@@ -941,7 +943,7 @@ orbit bound under $F(0)=\Id$ remains open (Problem~\ref{op:orbit}); and
 as shown in Subsection~\ref{subsec:powerbound}.
 \end{remark}
 
-\subsection{The rate $t^2/n$ and the Duhamel leading term}
+\subsection{The rate \texorpdfstring{$t^2/n$}{t\texttwosuperior/n} and the Duhamel leading term}
 
 \begin{theorem}[Convergence rate on $D(L^2)$]\label{thm:sgrate}
 Let $M,K\ge0$, and suppose that $F$ satisfies $\norm{F(\tau)^k}\le M$ for all $\tau\ge0$ and
@@ -1085,7 +1087,7 @@ $n=1$ immediately gives $\norm{F(t)f-f-tLf}\le(C+\norm{L^2f})t^2$; \lean{tangenc
 The next two counterexamples show that neither unaveraged pointwise tangency nor Neklyudov's density
 hypothesis on $D(F'(0))$ can be obtained from strong convergence rates alone.
 
-\begin{proposition}[Two sharpness counterexamples]\label{prop:nekcex}
+\begin{proposition}[Two sharpness counterexamples]\label{prop:nekcex}\leavevmode
 \begin{enumerate}
 \item \emph{Strong $O(1/n)$ convergence on a vector does not imply pointwise differentiability at
   $0$.} On $\ell^\infty(\N)$, let $F(\tau)$ be multiplication by the sequence $w_\tau$ given by
@@ -1111,7 +1113,7 @@ hypothesis; rather, it shows that without density of $D(F'(0))$, rational-time C
 determine the limit semigroup while leaving $F(\tau)$ completely unrelated to its generator away
 from $\mathbb Q_+$.
 
-\subsection{Strong rates on $D(L^2)$ and one-step tangency}\label{subsec:onestep}
+\subsection{Strong rates on \texorpdfstring{$D(L^2)$}{D(L\texttwosuperior)} and one-step tangency}\label{subsec:onestep}
 Even when $F(0)=\Id$, $F(\tau)$ is strongly continuous, and the $O(1/n)$ convergence rate holds
 uniformly over $t\in[0,T]$ and all vectors in $D(L^2)$, the unbounded analogue of
 Theorem~\ref{thm:qnek}(1) fails for every tangency exponent $\beta>1$. Throughout this subsection
@@ -1327,8 +1329,61 @@ these $v$, $\norm{J_r}\le1$, and the restriction of $J_r$ to a contraction of $Y
 restriction of $e^{-tL}$ to $Y$ with norm at most $M$). That a $C_0$-semigroup has these properties is
 standard and is not formalized here. The Taylor formula is derived in Lean from the right derivatives
 by a one-sided mean value inequality, and the constant $3$ in~(2) appears there as $3\norm{L^2\iota}$.
-What remains open in the noncommuting setting is the case without any bound on $F(s)$
-(Problem~\ref{op:onestep}).
+
+Unlike the bounded-generator setting of Theorem~\ref{thm:qnek}(1), some local bound on $\norm{F(s)}$
+is genuinely necessary for uniform one-step consistency on $D(L^2)$: the next counterexample (proved
+analytically rather than formalized in Lean) shows that without $\sup_{0<s\le s_0}\norm{F(s)}<\infty$
+even $o(1)\norm{f}_{D(L^2)}$ consistency fails on a unitary $C_0$-group.
+
+\begin{proposition}[Necessity of local uniform norm boundedness]\label{prop:unbounded-counterexample}
+On $X=\ell^2(\N;\C)$ with standard orthonormal basis $(e_k)_{k\in\N}$, let $(Lf)_k=i(k+1)f_k$
+generate the unitary $C_0$-group $(e^{tL})_{t\in\R}$ and equip $D(L^2)$ with
+$\norm{f}_{D(L^2)}=\norm{f}_2+\norm{Lf}_2+\norm{L^2f}_2$. There exists a family
+$(F(s))_{s\ge0}\subset\mathcal L(X)$ with $F(0)=\Id$,
+$s\mapsto F(s)\in C^\infty((0,\infty);\mathcal L(X))$, and $F(s)f\to f$ as $s\downarrow0$ for every
+$f\in D(L^2)$, such that
+\[
+\sup_{0\le t\le 1}\norm{F(t/n)^nf-e^{tL}f}_2\le\frac{2}{n}\norm{f}_{D(L^2)}
+\qquad(n\ge1,\ f\in D(L^2)),
+\]
+yet along a sequence of indices $(k_m)_{m\ge2}$ one has
+$\norm{(F(1/m)-e^{(1/m)L})e_{k_m}}_2>\norm{e_{k_m}}_{D(L^2)}$ for every $m\ge2$.
+\end{proposition}
+\begin{proof}
+Set $W_k:=\norm{e_k}_{D(L^2)}=1+(k+1)+(k+1)^2$, so $\sum_{k\in\N}W_k^2\abs{f_k}^2\le\norm{f}_{D(L^2)}^2$
+by Cauchy--Schwarz (the same holds for the Hilbert graph norm $\norm{(\Id+\abs{L}^2)f}_2$). For
+$m\ge2$, the open intervals $I_m=\bigl(\frac{1}{m+1/4},\frac{1}{m-1/4}\bigr)\subset(0,1)$ have
+pairwise disjoint closures, and $s=t/n\in I_m$ with $t\in[0,1]$ forces $1\le n\le m$. Choose
+$\theta_m,\chi_m\in C_c^\infty(I_m;[0,1])$ with $\operatorname{supp}\chi_m\subset\{\theta_m=1\}$ and
+$\chi_m(1/m)=1$, pick pairwise disjoint two-element sets $\{k_m,\ell_m\}\subset\N$ satisfying
+$W_{\ell_m}>W_{k_m}\ge 8(m+1)$, and set $F(0)=\Id$. For $s>0$, define $F(s)$ to act as $e^{sL}$
+orthogonally to $\bigoplus_{m\ge2}V_m$, where $V_m=\spn\{e_{k_m},e_{\ell_m}\}$, and on $V_m$ by the
+$2\times2$ matrix
+\[
+B_m(s)=\begin{pmatrix}(1-\theta_m(s))e^{is(k_m+1)} & 0 \\
+\chi_m(s)W_{k_m} & (1-\theta_m(s))e^{is(\ell_m+1)}\end{pmatrix}.
+\]
+Because at most one $I_m$ meets a neighbourhood of any $s>0$, $F(s)\in\mathcal L(X)$ and
+$s\mapsto F(s)$ is $C^\infty$ on $(0,\infty)$. If $s\notin\bigcup_{m\ge2}I_m$, then
+$F(s)^n=e^{nsL}$. If $s=t/n\in I_m$ ($t\in[0,1]$, so $1\le n\le m$), then for $n=1$ we have
+$\norm{(F(s)-e^{sL})f}_2^2\le\abs{f_{k_m}}^2+2W_{k_m}^2\abs{f_{k_m}}^2+2\abs{f_{\ell_m}}^2
+\le 3\bigl(W_{k_m}^2\abs{f_{k_m}}^2+W_{\ell_m}^2\abs{f_{\ell_m}}^2\bigr)\le 3\norm{f}_{D(L^2)}^2$,
+giving both $\norm{(F(t)-e^{tL})f}_2\le 2\norm{f}_{D(L^2)}$ and (since $m\to\infty$ as
+$s\downarrow0$) $F(s)f\to f$ on $D(L^2)$. For $2\le n\le m$, $B_m(s)^2=0$ whenever $\chi_m(s)>0$
+(since then $\theta_m(s)=1$), while $B_m(s)$ is diagonal when $\chi_m(s)=0$; in both cases
+$B_m(s)^n=(1-\theta_m(s))^n e^{nsL}|_{V_m}$, whence
+$\norm{F(s)^nf-e^{nsL}f}_2\le(\abs{f_{k_m}}^2+\abs{f_{\ell_m}}^2)^{1/2}
+\le\norm{f}_{D(L^2)}/(8(m+1))<\frac{2}{n}\norm{f}_{D(L^2)}$. Finally, at $s=1/m$,
+$\chi_m(1/m)=\theta_m(1/m)=1$, so $F(1/m)e_{k_m}=W_{k_m}e_{\ell_m}\perp e_{k_m}$ and
+$\norm{(F(1/m)-e^{(1/m)L})e_{k_m}}_2=\sqrt{W_{k_m}^2+1}>W_{k_m}=\norm{e_{k_m}}_{D(L^2)}$.
+\end{proof}
+
+Note that under Chernoff's classical strong continuity axiom that $[0,s_0]\ni s\mapsto F(s)x$ is
+continuous for \emph{all} $x\in X$, the Banach--Steinhaus theorem automatically yields
+$\sup_{0\le s\le s_0}\norm{F(s)}<\infty$, so Theorem~\ref{thm:noncomm} applies (with Lipschitz
+constant $M=\sup_{0\le s\le s_0}\norm{F(s)}$). What remains open without local norm boundedness is
+whether~\eqref{eq:strongrate} still forces \emph{pointwise} one-step bounds for each individual
+$f\in D(L^2)$, or uniform bounds under controlled norm growth (Problem~\ref{op:onestep}).
 
 \subsection{Comparison with Neklyudov's theorem}\label{subsec:nekcompare}
 To clarify the exact relationship between our results and Neklyudov's qualitative inversion of
@@ -1374,7 +1429,7 @@ families in which density of $D(F'(0))$ is replaced by a quantitative hypothesis
 $F$. We do not treat analogues of the precompactness and Trotter-product corollaries
 \cite[Cors.~2--5]{Neklyudov2008} (cf.\ Problem~8 in Section~\ref{sec:open}).
 
-\subsection{Resolvent rates and existence without density of $D(F'(0))$}\label{subsec:nekresolvent}
+\subsection{Resolvent rates and existence without density of \texorpdfstring{$D(F'(0))$}{D(F'(0))}}\label{subsec:nekresolvent}
 For a contraction $A\in\mathcal L(X)$ and $\tau>0$ we write $Z_\tau(A)=\tau^{-1}(A-\Id)$, and
 $Z_\tau=Z_\tau(F(\tau))$ for a Chernoff family $F$. Since $e^{sZ_\tau(A)}=e^{-s/\tau}e^{(s/\tau)A}$
 is a contraction for $s\ge0$, the Laplace transform $\int_0^\infty e^{-\mu s}e^{sZ_\tau(A)}\,ds$
@@ -1479,7 +1534,7 @@ our hypothesis controls all grid points $k\tau_n$ uniformly with an explicit err
 the convergence along factorial subsequences at rational multiples of $t$ assumed by Neklyudov; we
 make no claim that Theorem~\ref{thm:nekexist} contains his theorem.
 
-\subsection{Zeros of $B$ and aliasing}\label{subsec:aliasing}
+\subsection{Zeros of \texorpdfstring{$B$}{B} and aliasing}\label{subsec:aliasing}
 Let $L$ and $E$ be complex $N\times N$ matrices, let
 $B=t\int_0^te^{(t-s)L}Ee^{sL}\,ds$ be the Duhamel matrix of Section~\ref{sec:duhamel}, and denote by
 $\varphi_t(a,b)=\int_0^te^{(t-s)a}e^{sb}\,ds$ ($a,b\in\C$) the scalar exponential convolution kernel.
@@ -1749,11 +1804,11 @@ only once at coarse resolution $n_0=8$ (single-threaded runtime $134\text{\,s}$ 
 \toprule
 $n$ & raw & Richardson & Romberg & oracle & plug-in & frozen\\
 \midrule
-4    & $1.11\mathrm{e}{-2}$ & $1.04\mathrm{e}{-4}$ & $7.21\mathrm{e}{-7}$ & $2.12\mathrm{e}{-4}$ & $5.64\mathrm{e}{-4}$ & $5.11\mathrm{e}{-5}$\\
-16   & $2.83\mathrm{e}{-3}$ & $6.73\mathrm{e}{-6}$ & $1.07\mathrm{e}{-8}$ & $1.35\mathrm{e}{-5}$ & $3.61\mathrm{e}{-5}$ & $2.66\mathrm{e}{-5}$\\
-64   & $7.09\mathrm{e}{-4}$ & $4.24\mathrm{e}{-7}$ & $6.75\mathrm{e}{-10}$ & $8.48\mathrm{e}{-7}$ & $2.27\mathrm{e}{-6}$ & $9.19\mathrm{e}{-6}$\\
-256  & $1.77\mathrm{e}{-4}$ & $2.63\mathrm{e}{-8}$ & $1.95\mathrm{e}{-9}$ & $5.32\mathrm{e}{-8}$ & $1.42\mathrm{e}{-7}$ & $2.46\mathrm{e}{-6}$\\
-1024 & $4.44\mathrm{e}{-5}$ & $1.77\mathrm{e}{-9}$ & $1.26\mathrm{e}{-9}$ & $3.11\mathrm{e}{-9}$ & $9.09\mathrm{e}{-9}$ & $6.24\mathrm{e}{-7}$\\
+4    & $1.11\cdot 10^{-2}$ & $1.04\cdot 10^{-4}$ & $7.21\cdot 10^{-7}$ & $2.12\cdot 10^{-4}$ & $5.64\cdot 10^{-4}$ & $5.11\cdot 10^{-5}$\\
+16   & $2.83\cdot 10^{-3}$ & $6.73\cdot 10^{-6}$ & $1.07\cdot 10^{-8}$ & $1.35\cdot 10^{-5}$ & $3.61\cdot 10^{-5}$ & $2.66\cdot 10^{-5}$\\
+64   & $7.09\cdot 10^{-4}$ & $4.24\cdot 10^{-7}$ & $6.75\cdot 10^{-10}$ & $8.48\cdot 10^{-7}$ & $2.27\cdot 10^{-6}$ & $9.19\cdot 10^{-6}$\\
+256  & $1.77\cdot 10^{-4}$ & $2.63\cdot 10^{-8}$ & $1.95\cdot 10^{-9}$ & $5.32\cdot 10^{-8}$ & $1.42\cdot 10^{-7}$ & $2.46\cdot 10^{-6}$\\
+1024 & $4.44\cdot 10^{-5}$ & $1.77\cdot 10^{-9}$ & $1.26\cdot 10^{-9}$ & $3.11\cdot 10^{-9}$ & $9.09\cdot 10^{-9}$ & $6.24\cdot 10^{-7}$\\
 \bottomrule
 \end{tabular}
 \caption{Remizov shift scheme: parameter recovery error versus step count $n$ on noise-free data.
@@ -1791,9 +1846,9 @@ Remizov & $10^{-8}$ & 4{,}128{,}768 & 414 \ ($3752\times$) & 967 \ ($4136\times$
 Lie     & $10^{-4}$ & 100     & 2 \ ($0.90\times$)    & 2 \ ($1.08\times$)    & Richardson \emph{slower}\\
 Lie     & $10^{-6}$ & 9{,}934 & 13 \ ($51\times$)     & 20 \ ($61\times$)     & \\
 Lie     & $10^{-8}$ & 993{,}268 & 120 \ ($2180\times$) & 194 \ ($2963\times$) & raw: 22~s\\
-Strang  & $10^{-4}$ & 2       & 2 \ ($0.60\times$)    & --                    & no help ($c_1=0$)\\
-Strang  & $10^{-6}$ & 20      & 14 \ ($0.67\times$)   & --                    & no help\\
-Strang  & $10^{-8}$ & 192     & 136 \ ($0.70\times$)  & --                    & no help\\
+Strang  & $10^{-4}$ & 2       & 2 \ ($0.60\times$)    & ---                   & no help ($c_1=0$)\\
+Strang  & $10^{-6}$ & 20      & 14 \ ($0.67\times$)   & ---                   & no help\\
+Strang  & $10^{-8}$ & 192     & 136 \ ($0.70\times$)  & ---                   & no help\\
 \bottomrule
 \end{tabular}
 \caption{Minimum step number $n$ required to reach a prescribed parameter tolerance and measured
@@ -1846,7 +1901,7 @@ far deeper than our setting, where the test functions $u_m$ are prescribed freel
 \end{remark}
 
 \subsection{Explicit reconstruction}
-\begin{proposition}[Closed-form coefficient inversion]\label{prop:inversion}
+\begin{proposition}[Closed-form coefficient inversion]\label{prop:inversion}\leavevmode
 \begin{enumerate}
 \item On $\T^1$, the coefficients of $L=a(x)\partial_x^2+b(x)\partial_x+c(x)$ are reconstructed at
   every $x$ from the three test functions $1,\cos x,\sin x$ by
@@ -2087,7 +2142,7 @@ for all $300$ randomly sampled trigonometric triples). Note also that real proje
 homeomorphism by simple connectivity of $S^d$, so $P_1(\RP^d)\ge d+2$ (and $P_1(\RP^2)=4$).
 \end{remark}
 
-\begin{proposition}[Second-order test-function numbers on $\T^2$ and $S^2$]\label{prop:P2}
+\begin{proposition}[Second-order test-function numbers on $\T^2$ and $S^2$]\label{prop:P2}\leavevmode
 \begin{enumerate}
 \item $P_2(\T^2)=6$. Specifically, while Proposition~\ref{prop:inversion}(5) shows that any six-element
   extension of $\{1,\cos x,\sin x,\cos y,\sin y\}$ degenerates somewhere, setting $u_0=1$ and
@@ -2205,7 +2260,7 @@ $\mathrm{traj}_L u(t)=e^{tL}u$ over an interval $[0,\delta)$ gives access to all
 $L^k u$ at $t=0$. Throughout this section, $E$ is a real Banach space, $L,L_1,L_2\in\mathcal L(E)$
 are bounded operators, and $u\in E$ is a single test vector.
 
-\begin{theorem}[Identifiability from a single trajectory]\label{thm:cyclic}
+\begin{theorem}[Identifiability from a single trajectory]\label{thm:cyclic}\leavevmode
 \begin{enumerate}
 \item For any $\delta>0$, one has $e^{tL_1}u=e^{tL_2}u$ for all $t\in[0,\delta)$ if and only if
   $L_1^ku=L_2^ku$ for all $k\in\N$ (\lean{traj_eqOn_Ico_iff_pow_apply_eq}), in which case $L_1$ and
@@ -2233,7 +2288,7 @@ Although a cyclic vector identifies $L$ uniquely in principle, recovering high-o
 a single trajectory over a short window $[0,\delta]$ is severely ill-conditioned because perturbations
 orthogonal to low-order Krylov variations appear only at high powers of $t$.
 
-\begin{theorem}[Short-window conditioning upper bounds]\label{thm:cond}
+\begin{theorem}[Short-window conditioning upper bounds]\label{thm:cond}\leavevmode
 \begin{enumerate}
 \item If $\norm{L_1},\norm{L_2}\le R$, then for every $m\in\N$ and $t\in\R$,
 \[
@@ -2514,8 +2569,8 @@ $1.5\cdot10^{-6}$, and $1.1\cdot10^{-4}$, respectively.
 
 \subsection*{Scope and dependencies}
 All formalized results cited in Sections~\ref{sec:stability}--\ref{sec:nonlinear} are proved in the
-twenty-four Lean~4 modules of the library \texttt{Chernoff\allowbreak Product\allowbreak Notes}
----the twenty-one thematic modules and the short bridge module
+twenty-five Lean~4 modules of the library \texttt{Chernoff\allowbreak Product\allowbreak Notes}
+---the twenty-two thematic modules and the short bridge module
 \texttt{Literal\allowbreak Statement\allowbreak Bridges} catalogued in Appendix~\ref{app:table}, together with
 the transitively imported modules \texttt{Galkin\allowbreak Remizov\allowbreak Rate\allowbreak And\allowbreak Saturation}
 and \texttt{Infinite\allowbreak Dim\allowbreak Chernoff\allowbreak Theorem}---built on Mathlib
@@ -2581,7 +2636,7 @@ proved on paper (or tested numerically) rather than formalized in Lean:
   and the passage from the formalized scalar inequalities to the Hilbert-space statements of
   Proposition~\ref{prop:diagconv} (together with its case $\mu_0>0$); for Theorem~\ref{thm:noncomm},
   the verification that a $C_0$-semigroup, its generator and its resolvent satisfy the abstract
-  hypotheses of the Lean statements.
+  hypotheses of the Lean statements, together with Proposition~\ref{prop:unbounded-counterexample}.
 \item In Subsection~\ref{subsec:positivity}, the free-algebra expansion reducing third-order (or
   second-order) operator tangency of a mixture to the averaged scalar word-coefficient identities of
   Theorem~\ref{thm:posbarrier} (and Proposition~\ref{prop:eulerbarrier}), together with the explicit
@@ -2663,19 +2718,23 @@ We close by listing nine open questions suggested by the preceding results.
   (Notice that if one drops global stability and asks merely for uniqueness of continuous
   coefficients from exact noiseless data, $K=N_r(d)$ generic real-analytic test functions on $\T^d$
   always suffice because their jet determinant cannot vanish on a nonempty open set.)
-\item\label{op:onestep} \emph{One-step consistency without a uniform bound on $F(s)$.} Let $T>0$, let
-  $L$ generate a $C_0$-semigroup on a Banach space $X$ with $\norm f_{D(L^2)}$ a graph norm of $L^2$,
-  and let $(F(s))_{s\ge0}\subset\mathcal L(X)$ be bounded linear operators with $F(0)=\Id$
-  satisfying~\eqref{eq:strongrate} for some $C\ge0$, without assuming contractivity
-  $\norm{F(s)}\le1$, uniform power-boundedness $\sup_{k,s}\norm{F(s)^k}<\infty$, or any bound on
-  $\sup_{0<s\le s_0}\norm{F(s)}$. Does~\eqref{eq:strongrate} alone force
-  $\norm{(F(s)-e^{sL})f}=O(s^{2/3})\norm f_{D(L^2)}$ when $L$ generates a contraction semigroup, and
-  $O(s)\norm f_{D(L^2)}$ when $(e^{tL})_{t\in\R}$ is a $C_0$-group? For bounded generators the
-  operator-norm analogue holds, with order $s^2$ and without power bounds
-  (Theorem~\ref{thm:qnek}). Theorem~\ref{thm:noncomm} answers both questions, with sharp exponents,
-  as soon as $\sup_{0<s\le s_0}\norm{F(s)}<\infty$; the difficulty is that~\eqref{eq:strongrate}
-  controls $F(s)$ only on $D(L^2)$, while the proof applies $F(s)$ to differences that are small in
-  $X$ but not in $D(L^2)$.
+\item\label{op:onestep} \emph{Pointwise and tempered one-step consistency without a uniform bound on
+  $F(s)$.} Let $T>0$, let $L$ generate a $C_0$-semigroup on a Banach space $X$ with
+  $\norm f_{D(L^2)}$ a graph norm of $L^2$, and let $(F(s))_{s\ge0}\subset\mathcal L(X)$ be bounded
+  linear operators with $F(0)=\Id$ satisfying~\eqref{eq:strongrate} for some $C\ge0$. For bounded
+  generators the operator-norm analogue forces $O(s^2)$ tangency without a priori power bounds
+  (Theorem~\ref{thm:qnek}), and for unbounded generators Theorem~\ref{thm:noncomm} establishes sharp
+  uniform one-step bounds of order $O(s^{2/3})\norm f_{D(L^2)}$ (contraction semigroups) and
+  $O(s)\norm f_{D(L^2)}$ ($C_0$-groups) whenever $\sup_{0<s\le s_0}\norm{F(s)}<\infty$ (in
+  particular whenever $s\mapsto F(s)x$ is continuous on $[0,s_0]$ for every $x\in X$, by
+  Banach--Steinhaus). Conversely, Proposition~\ref{prop:unbounded-counterexample} shows that without
+  $\sup_{0<s\le s_0}\norm{F(s)}<\infty$, uniform operator-to-$D(L^2)$ one-step bounds fail even at
+  order $o(1)\norm f_{D(L^2)}$ on a unitary group. Two refocused questions remain: (i)~without
+  $\sup_{0<s\le s_0}\norm{F(s)}<\infty$, does~\eqref{eq:strongrate} still force \emph{pointwise}
+  one-step bounds $\norm{(F(s)-e^{sL})f}=O_f(s^{2/3})$ for contraction semigroups (respectively
+  $O_f(s)$ for $C_0$-groups) for each individual $f\in D(L^2)$, with implicit constant allowed to
+  depend on $f$? (ii)~Under controlled norm blow-up $\norm{F(s)}\le M s^{-\alpha}$ ($0<\alpha<1$),
+  what sharp uniform one-step consistency bounds on $D(L^2)$ does~\eqref{eq:strongrate} enforce?
 \item \emph{Formalization of the covering-space rigidity step.} Formalize the topological half of
   Theorem~\ref{thm:P1} and Corollary~\ref{cor:rigid} in Lean~4/Mathlib once covering-space
   lifting for proper local homeomorphisms and simple connectivity $\pi_1(S^d)=0$ ($d\ge2$) are
@@ -2711,13 +2770,16 @@ All declarations below reside in sub-namespaces of
 \texttt{ChernoffProductNotes.\allowbreak InverseChernoff} for the module
 \texttt{Inverse\allowbreak Chernoff\allowbreak Full\allowbreak Theorem}); these namespace prefixes are
 omitted in the table and in the text, and the fully qualified names are listed in the file
-\texttt{AxiomAudit.lean} of the repository. For the three modules
+\texttt{AxiomAudit.lean} of the repository. For the four modules
+\texttt{Inverse\allowbreak Chernoff\allowbreak Dissipative\allowbreak One\allowbreak Step},
 \texttt{Inverse\allowbreak Chernoff\allowbreak Neklyudov\allowbreak Resolvent\allowbreak Rate},
 \texttt{Inverse\allowbreak Chernoff\allowbreak Conditioning\allowbreak And\allowbreak Minimax}, and
 \texttt{Inverse\allowbreak Chernoff\allowbreak Torus\allowbreak Probe\allowbreak Number\allowbreak General},
-whose namespaces \texttt{Neklyudov\allowbreak Resolvent\allowbreak Rate} and
-\texttt{Inverse\allowbreak Chernoff\allowbreak Conditioning} differ from the module names in two cases,
-the fully qualified names are given.
+whose namespaces (\texttt{Quantitative\allowbreak Neklyudov},
+\texttt{Neklyudov\allowbreak Resolvent\allowbreak Rate}, and
+\texttt{Inverse\allowbreak Chernoff\allowbreak Conditioning} in the first three cases) differ from
+the module names or carry explicit qualifiers in the text, the fully qualified names are given for
+those declarations.
 
 {\small
 \begin{longtable}{>{\raggedright\arraybackslash}p{0.22\textwidth}>{\raggedright\arraybackslash}p{0.44\textwidth}>{\raggedright\arraybackslash}p{0.26\textwidth}}
@@ -2860,8 +2922,12 @@ Module & Main theorems & Paper\\
   \lean{strang_thirdDefect}
 & Thm.~\ref{thm:posbarrier}\\
 & \lean{two_eulerPair}, \lean{euler_mixture_not_second_order},
-  \lean{richardson_signed_mixture_second_order}, \lean{gaussian_hankel_four_det}
-& Prop.~\ref{prop:eulerbarrier}, Obs.\ in \S\ref{subsec:positivity}\\
+  \lean{richardson_signed_mixture_second_order}
+& Prop.~\ref{prop:eulerbarrier}\\
+\midrule
+\texttt{Gaussian\allowbreak Moment\allowbreak Hankel}
+& \lean{gaussian_hankel_four_det}
+& Obs.\ in \S\ref{subsec:positivity}\\
 \midrule
 \texttt{Inverse\allowbreak Chernoff\allowbreak Unbounded\allowbreak Stability}
 & \lean{inverse_semigroup_stability}, \lean{taylor_remainder_le},
@@ -3000,14 +3066,14 @@ all assertions passing. Wall-clock runtimes are listed below where recorded.
 \toprule
 experiment & content & runtime\\
 \midrule
-N1 & stability, inversion, gauge, Duhamel $B$ and $c_1$, $\alpha$-collapse, ranks (13 checks) & 0.26 s\\
-N2 & bias correction / Richardson / Romberg application (35 checks; default and extended run) & 3.8 s / 134 s\\
-N3 & jet frames on $\T^2$, $S^2$--$S^5$, characters, Clifford-torus search (10 checks) & 2.5 s\\
-N4 & Cole--Hopf transfer, viscosity, porous exponent (16 checks) & 0.01 s\\
-N5 & conditioning for one test function, moment-rank exponents (13 checks) & 0.7 s\\
-N6 & $P_2(\T^2)=6$ cross-check on a $1024^2$ grid (6 checks) & 1.4 s\\
-N7 & first-order families of test functions, radial projection, a frame of ten test functions on $\T^3$ (10 checks) & 14.5 s\\
-N8 & mixtures of splittings, Euler-type mixtures, word coefficients (15 checks) & 0.4 s\\
+N1 & stability, inversion, gauge, Duhamel $B$ and $c_1$, $\alpha$-collapse, ranks (13 checks) & 0.26~s\\
+N2 & bias correction / Richardson / Romberg application (35 checks; default and extended run) & 3.8~s / 134~s\\
+N3 & jet frames on $\T^2$, $S^2$--$S^5$, characters, Clifford-torus search (10 checks) & 2.5~s\\
+N4 & Cole--Hopf transfer, viscosity, porous exponent (16 checks) & 0.01~s\\
+N5 & conditioning for one test function, moment-rank exponents (13 checks) & 0.7~s\\
+N6 & $P_2(\T^2)=6$ cross-check on a $1024^2$ grid (6 checks) & 1.4~s\\
+N7 & first-order families of test functions, radial projection, a frame of ten test functions on $\T^3$ (10 checks) & 14.5~s\\
+N8 & mixtures of splittings, Euler-type mixtures, word coefficients (15 checks) & 0.4~s\\
 N9 & order-$k$ expansion, exact rate, order-$k$ Richardson, quaternion example (20 checks) & ---\\
 N10 & zeros of $B$, aliasing, strip criterion, two-time separation, the $\ell^2$ example (18 checks) & ---\\
 \bottomrule
