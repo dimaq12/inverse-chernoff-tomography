@@ -1,0 +1,36 @@
+{
+  "title": "Identification of differential operators from Chernoff approximations: stability, numbers of test functions and the Duhamel bias (paper and Lean 4 formalisation)",
+  "upload_type": "publication",
+  "publication_type": "preprint",
+  "access_right": "open",
+  "license": "Apache-2.0",
+  "creators": [
+    {
+      "name": "Serikov, Dmitry"
+    }
+  ],
+  "keywords": [
+    "Chernoff product formula",
+    "inverse problems",
+    "C0-semigroups",
+    "differential operators",
+    "Duhamel expansion",
+    "Lipschitz stability",
+    "Neklyudov inversion",
+    "Lean 4",
+    "Mathlib"
+  ],
+  "description": "Paper and Lean 4 formalisation on recovering generators and coefficients of differential operators from Chernoff approximations: stability of the identification of bounded and unbounded generators, the equivalence between rates and tangency in operator norm, the Duhamel bias of finite-step reconstructions, and the numbers of test functions needed on tori. The formal parts are proved in Lean (21 modules, 728 audited declarations); the paper marks every step proved only on paper and credits the known results it verifies. The Lean 4 sources build with Mathlib v4.36.0; an axiom audit (AxiomAudit.lean) checks that every audited declaration depends at most on the standard axioms propext, Classical.choice and Quot.sound, with no sorry and no native_decide.",
+  "related_identifiers": [
+    {
+      "identifier": "https://github.com/dimaq12/inverse-chernoff-tomography",
+      "relation": "isSupplementTo",
+      "scheme": "url"
+    },
+    {
+      "identifier": "10.5281/zenodo.25173365",
+      "relation": "isPartOf",
+      "scheme": "doi"
+    }
+  ]
+}
