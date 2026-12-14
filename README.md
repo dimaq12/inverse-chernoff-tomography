@@ -1,5 +1,9 @@
 # Identification of differential operators from Chernoff approximations
 
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25173374.svg)](https://doi.org/10.5281/zenodo.25173374)
+
+Author: Dmitry Serikov (dmitry.serikoff@gmail.com) · Repository: https://github.com/dimaq12/inverse-chernoff-tomography · Zenodo DOI: [10.5281/zenodo.25173374](https://doi.org/10.5281/zenodo.25173374) (all versions: [10.5281/zenodo.25173373](https://doi.org/10.5281/zenodo.25173373))
+
 Lean 4 formalisation accompanying the paper
 [*Identification of differential operators from Chernoff approximations: stability, numbers of test functions and the Duhamel bias*](paper/inverse_chernoff_identification.pdf).
 
