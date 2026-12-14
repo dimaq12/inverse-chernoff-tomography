@@ -1,5 +1,6 @@
 # Lake build directory and Lean build artefacts
 .lake/
+build/
 *.olean
 *.ilean
 *.trace
@@ -19,4 +20,5 @@ audit.log
 
 # Misc
 __pycache__/
+*.pyc
 .DS_Store

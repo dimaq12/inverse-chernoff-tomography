@@ -21,6 +21,10 @@ form used in the source texts. (The eventual-rate criterion
   Together with `chernoff_rate_forces_quadratic_tangency` this gives, for bounded generators,
   "uniform operator-norm `O(1/n)` rate on `[0, T]` ⇔ `F(s) = S(s) + O(s²)`" with no a priori power
   bound on `F` (the rate is obtained for `n ≥ T/s₀`).
+* `QuantitativeNeklyudov.chernoff_rate_iff_quadratic_tangency_closed`: for `S(t) = e^{tL}` in a
+  Banach algebra, `F(0) = 1` and `sup_{[0,T]} ‖F‖ < ∞`, the exact two-sided equivalence
+  "`‖F(t/n)ⁿ − e^{tL}‖ ≤ C/n` for all `n ≥ 1` and all `t ∈ [0, T]`" ⇔
+  "`‖F(s) − e^{sL}‖ ≤ K s²` on some `(0, s₀]`" (closed interval, every `n ≥ 1`).
 * `InverseChernoffOrbitBound.power_bound_necessary_strong`: the name used in the manuscript for
   `orbit_bound_necessary_strong` (same statement).
 -/
@@ -120,6 +124,147 @@ theorem chernoff_uniform_rate_of_quadratic_tangency_bounded (F S : ℝ → R) {T
     Real.exp_le_exp.mpr (mul_le_mul_of_nonneg_left ht.2 hlam)
   have e3 : t ^ 2 ≤ T ^ 2 := pow_le_pow_left₀ ht.1.le ht.2 2
   gcongr
+
+/-! ### The closed-interval equivalence for `S(t) = e^{tL}` -/
+
+section ExpBridge
+
+variable [CompleteSpace R]
+
+/-- `‖e^Z − 1‖ ≤ ‖Z‖ e^{‖Z‖}` (tail of the exponential series). -/
+lemma norm_exp_sub_one_le_mul_exp (Z : R) :
+    ‖NormedSpace.exp Z - 1‖ ≤ ‖Z‖ * Real.exp ‖Z‖ := by
+  have hs : Summable (fun k : ℕ => (k.factorial : ℝ)⁻¹ • Z ^ k) :=
+    NormedSpace.expSeries_summable' Z
+  have hexp : NormedSpace.exp Z = ∑' k : ℕ, (k.factorial : ℝ)⁻¹ • Z ^ k := by
+    rw [NormedSpace.exp_eq_tsum ℝ]
+  rw [hexp, ← hs.sum_add_tsum_nat_add 1, Finset.sum_range_one, Nat.factorial_zero,
+    Nat.cast_one, inv_one, pow_zero, one_smul, add_sub_cancel_left]
+  have hb : ∀ k : ℕ, ‖((k + 1).factorial : ℝ)⁻¹ • Z ^ (k + 1)‖
+      ≤ ‖Z‖ * (‖Z‖ ^ k / k.factorial) := by
+    intro k
+    rw [norm_smul, Real.norm_eq_abs, abs_of_nonneg (by positivity)]
+    have h1 : ‖Z ^ (k + 1)‖ ≤ ‖Z‖ ^ (k + 1) := norm_pow_le' Z (by omega)
+    have h2 : ((k + 1).factorial : ℝ)⁻¹ ≤ (k.factorial : ℝ)⁻¹ := by
+      apply inv_anti₀ (by positivity)
+      exact_mod_cast Nat.factorial_le (Nat.le_add_right k 1)
+    calc ((k + 1).factorial : ℝ)⁻¹ * ‖Z ^ (k + 1)‖
+        ≤ (k.factorial : ℝ)⁻¹ * ‖Z‖ ^ (k + 1) :=
+          mul_le_mul h2 h1 (norm_nonneg _) (by positivity)
+      _ = ‖Z‖ * (‖Z‖ ^ k / k.factorial) := by rw [pow_succ]; ring
+  have hg : Summable (fun k : ℕ => ‖Z‖ * (‖Z‖ ^ k / k.factorial)) :=
+    (Real.summable_pow_div_factorial _).mul_left _
+  have hn : Summable (fun k : ℕ => ‖((k + 1).factorial : ℝ)⁻¹ • Z ^ (k + 1)‖) :=
+    hg.of_nonneg_of_le (fun _ => norm_nonneg _) hb
+  calc ‖∑' k : ℕ, ((k + 1).factorial : ℝ)⁻¹ • Z ^ (k + 1)‖
+      ≤ ∑' k : ℕ, ‖((k + 1).factorial : ℝ)⁻¹ • Z ^ (k + 1)‖ := norm_tsum_le_tsum_norm hn
+    _ ≤ ∑' k : ℕ, ‖Z‖ * (‖Z‖ ^ k / k.factorial) := Summable.tsum_le_tsum hb hn hg
+    _ = ‖Z‖ * Real.exp ‖Z‖ := by
+        rw [tsum_mul_left, Real.exp_eq_exp_ℝ, NormedSpace.exp_eq_tsum ℝ]
+        simp only [div_eq_inv_mul, smul_eq_mul]
+
+/-- `e^{rL}` is a one-parameter family: `(e^{rL})^m = e^{(mr)L}`. -/
+lemma exp_smul_pow_natMul (L : R) (m : ℕ) (r : ℝ) :
+    NormedSpace.exp (r • L) ^ m = NormedSpace.exp (((m : ℝ) * r) • L) := by
+  have hr : ∀ w : R, w ∈ Metric.eball (0 : R) (NormedSpace.expSeries ℝ R).radius := fun w => by
+    rw [NormedSpace.expSeries_radius_eq_top]; exact edist_lt_top _ _
+  induction m with
+  | zero => simp [NormedSpace.exp_zero]
+  | succ m ih =>
+    have hc : Commute (((m : ℝ) * r) • L) (r • L) :=
+      ((Commute.refl L).smul_left _).smul_right _
+    rw [pow_succ, ih, ← NormedSpace.exp_add_of_commute_of_mem_ball hc (hr _) (hr _)]
+    congr 1
+    push_cast
+    rw [← add_smul]
+    ring_nf
+
+/-- **Closed-interval Chernoff-rate criterion for `e^{tL}` (bounded `L`).** Let `L` be an
+element of a Banach algebra, `T > 0`, `F(0) = 1` and `‖F(s)‖ ≤ M` on `[0, T]`. Then the uniform
+rate `‖F(t/n)ⁿ − e^{tL}‖ ≤ C/n` for all `n ≥ 1` and all `t ∈ [0, T]` holds for some `C` if and
+only if `‖F(s) − e^{sL}‖ ≤ K s²` on some interval `(0, s₀]`, `s₀ > 0`. (The forward implication
+needs neither `F(0) = 1` nor the bound `M`; they are used only for the finitely many coarse
+steps `T/n > s₀` of the converse.) -/
+theorem chernoff_rate_iff_quadratic_tangency_closed (F : ℝ → R) (L : R) {T : ℝ} (hT : 0 < T)
+    (hF0 : F 0 = 1) (hFbd : ∃ M, ∀ s ∈ Icc 0 T, ‖F s‖ ≤ M) :
+    (∃ C, ∀ n : ℕ, 1 ≤ n → ∀ t ∈ Icc 0 T,
+        ‖F (t / n) ^ n - NormedSpace.exp (t • L)‖ ≤ C / n) ↔
+      (∃ K s₀ : ℝ, 0 < s₀ ∧ ∀ s ∈ Ioc 0 s₀, ‖F s - NormedSpace.exp (s • L)‖ ≤ K * s ^ 2) := by
+  set S : ℝ → R := fun r => NormedSpace.exp (r • L) with hSdef
+  set lam := ‖L‖ * Real.exp (T * ‖L‖) with hlamdef
+  set β := 1 + lam * T with hβdef
+  have hlam : 0 ≤ lam := by positivity
+  have hS_pow : ∀ (m : ℕ) (r : ℝ), S r ^ m = S (m * r) := fun m r => exp_smul_pow_natMul L m r
+  have hS_lip : ∀ r ∈ Icc 0 T, ‖S r - 1‖ ≤ lam * r := by
+    intro r hr
+    refine (norm_exp_sub_one_le_mul_exp _).trans ?_
+    rw [norm_smul, Real.norm_of_nonneg hr.1]
+    have : Real.exp (r * ‖L‖) ≤ Real.exp (T * ‖L‖) :=
+      Real.exp_le_exp.mpr (mul_le_mul_of_nonneg_right hr.2 (norm_nonneg _))
+    calc r * ‖L‖ * Real.exp (r * ‖L‖) ≤ r * ‖L‖ * Real.exp (T * ‖L‖) := by
+          gcongr; exact mul_nonneg hr.1 (norm_nonneg _)
+      _ = lam * r := by rw [hlamdef]; ring
+  have hS_bd : ∀ r ∈ Icc 0 T, ‖S r‖ ≤ β := by
+    intro r hr
+    calc ‖S r‖ = ‖(S r - 1) + 1‖ := by rw [sub_add_cancel]
+      _ ≤ ‖S r - 1‖ + ‖(1 : R)‖ := norm_add_le _ _
+      _ ≤ lam * r + 1 := by rw [norm_one]; linarith [hS_lip r hr]
+      _ ≤ β := by rw [hβdef]; nlinarith [hr.2]
+  constructor
+  · rintro ⟨C, hC⟩
+    have hC0 : 0 ≤ C := by
+      have := hC 1 le_rfl 0 ⟨le_rfl, hT.le⟩
+      simpa using (norm_nonneg _).trans this
+    have hβ0 : 0 ≤ β := by positivity
+    obtain ⟨K, s₀, -, hs₀, -, h⟩ := chernoff_rate_forces_quadratic_tangency F S hT hC0 hβ0 hlam
+      hS_pow hS_bd hS_lip (fun j hj t ht => hC j hj t ht)
+    exact ⟨K, s₀, hs₀, fun s hs => h s hs.1 hs.2⟩
+  · rintro ⟨K, s₀, hs₀, htan⟩
+    obtain ⟨M, hM⟩ := hFbd
+    set K' := max K 0
+    have hK' : 0 ≤ K' := le_max_right _ _
+    have htan' : ∀ s : ℝ, 0 < s → s ≤ s₀ → ‖F s - S s‖ ≤ K' * s ^ 2 := fun s hs hss =>
+      (htan s ⟨hs, hss⟩).trans (by gcongr; exact le_max_left _ _)
+    set A := Real.exp ((lam + K' * s₀) * T) * Real.exp (lam * T) * K' * T ^ 2
+    have hA : 0 ≤ A := by positivity
+    have hfine := chernoff_uniform_rate_of_quadratic_tangency_bounded F S hK' hlam hs₀ hS_pow
+      hS_lip htan'
+    set M' := max M 1
+    set n₁ := ⌈T / s₀⌉₊
+    set B := (n₁ : ℝ) * (M' ^ n₁ + β)
+    refine ⟨max A B, fun n hn t ht => ?_⟩
+    have hnR : (0 : ℝ) < n := by exact_mod_cast hn
+    rcases eq_or_lt_of_le ht.1 with h0 | htpos
+    · subst h0
+      rw [zero_div, hF0, one_pow, zero_smul, NormedSpace.exp_zero, sub_self, norm_zero]
+      exact div_nonneg (le_max_of_le_left hA) hnR.le
+    by_cases hTn : T / n ≤ s₀
+    · refine (hfine n hn hTn t ⟨htpos, ht.2⟩).trans ?_
+      exact div_le_div_of_nonneg_right (le_max_left _ _) hnR.le
+    · push Not at hTn
+      have hnn₁ : n ≤ n₁ := by
+        have : (n : ℝ) < T / s₀ := by
+          rw [lt_div_iff₀ hs₀]
+          rw [lt_div_iff₀ hnR] at hTn
+          linarith
+        exact_mod_cast (this.le.trans (Nat.le_ceil _))
+      have htn : t / n ∈ Icc 0 T := by
+        refine ⟨by positivity, (div_le_self ht.1 (by exact_mod_cast hn)).trans ht.2⟩
+      have hM'1 : 1 ≤ M' := le_max_right _ _
+      have hFn : ‖F (t / n) ^ n‖ ≤ M' ^ n₁ :=
+        calc ‖F (t / n) ^ n‖ ≤ ‖F (t / n)‖ ^ n := norm_pow_le _ n
+          _ ≤ M' ^ n := pow_le_pow_left₀ (norm_nonneg _) ((hM _ htn).trans (le_max_left _ _)) n
+          _ ≤ M' ^ n₁ := pow_le_pow_right₀ hM'1 hnn₁
+      have hcoarse : ‖F (t / n) ^ n - S t‖ ≤ M' ^ n₁ + β :=
+        (norm_sub_le _ _).trans (add_le_add hFn (hS_bd t ht))
+      have hn₁ : (n : ℝ) ≤ n₁ := by exact_mod_cast hnn₁
+      have hβ0 : 0 ≤ M' ^ n₁ + β := by positivity
+      calc ‖F (t / n) ^ n - NormedSpace.exp (t • L)‖ ≤ M' ^ n₁ + β := hcoarse
+        _ = n * (M' ^ n₁ + β) / n := by field_simp
+        _ ≤ B / n := div_le_div_of_nonneg_right (mul_le_mul_of_nonneg_right hn₁ hβ0) hnR.le
+        _ ≤ max A B / n := by gcongr; exact le_max_right _ _
+
+end ExpBridge
 
 end ChernoffProductNotes.QuantitativeNeklyudov
 

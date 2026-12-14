@@ -41,7 +41,10 @@ all of them at every point. The construction is a generalised cross product (a d
 `r` jets at a point of maximal rank `r`, completed by a fixed basis); no compactness is needed.
 `exists_gauge_in_open`: on a compact space the perturbed coefficients can be kept inside any open
 set (e.g. an ellipticity cone) containing the original ones. `exists_continuous_coeff_gauge`: the
-version for second-order operators on `ℝ^d`.
+version for second-order operators on `ℝ^d`. `exists_bounded_elliptic_coeff_gauge`: on the
+non-compact `ℝ^d` the normalised field `ε w/(1 + |w|²)` is bounded by `ε` everywhere and keeps a
+uniformly elliptic principal symbol (`∑_{i ≤ j} a_{ij} k_i k_j ≥ c₀|k|²`) uniformly elliptic with
+constant `c₀/2` as soon as `ε d(d+1) ≤ c₀`.
 
 **4. Trajectory versus generator data (bounded generators).** `traj_eq_iff_pow_apply_eq`:
 `e^{tL₁}u = e^{tL₂}u` on some `(0, δ)` iff `L₁^k u = L₂^k u` for all `k`.
@@ -708,6 +711,95 @@ theorem exists_continuous_coeff_gauge {d K : ℕ} (u : Fin K → (Fin d → ℝ)
   obtain ⟨w, hw, hne, horth⟩ := exists_continuous_orthogonal_field (fun m => jet (u m)) hJ
     (by rw [Fintype.card_fin, card_coeffIdx]; exact hK)
   exact ⟨w, hw, hne, fun m x => by simp [diffOp, add_dotProduct, horth m x]⟩
+
+/-- Each symbol monomial is dominated by the Euclidean square: `|k_i k_j| ≤ ∑_l k_l²`. -/
+lemma abs_kk_le_sum_sq {d : ℕ} (k : Fin d → ℝ) (s : Sym2 (Fin d)) :
+    |kk k s| ≤ ∑ l, k l ^ 2 := by
+  induction s using Sym2.ind with
+  | _ i j =>
+  rw [kk, Sym2.lift_mk, abs_mul]
+  have hi : k i ^ 2 ≤ ∑ l, k l ^ 2 :=
+    Finset.single_le_sum (f := fun l => k l ^ 2) (fun l _ => sq_nonneg _) (Finset.mem_univ i)
+  have hj : k j ^ 2 ≤ ∑ l, k l ^ 2 :=
+    Finset.single_le_sum (f := fun l => k l ^ 2) (fun l _ => sq_nonneg _) (Finset.mem_univ j)
+  rcases le_total |k i| |k j| with h | h
+  · have : |k i| * |k j| ≤ |k j| * |k j| := mul_le_mul_of_nonneg_right h (abs_nonneg _)
+    rw [← sq, sq_abs] at this; linarith
+  · have : |k i| * |k j| ≤ |k i| * |k i| := mul_le_mul_of_nonneg_left h (abs_nonneg _)
+    rw [← sq, sq_abs] at this; linarith
+
+/-- `#{unordered pairs in Fin d} ≤ d(d+1)/2` as a real number. -/
+lemma card_sym2_fin_le (d : ℕ) : (Fintype.card (Sym2 (Fin d)) : ℝ) ≤ d * (d + 1) / 2 := by
+  rw [Sym2.card, Fintype.card_fin, Nat.choose_two_right, Nat.add_sub_cancel]
+  calc (((d + 1) * d / 2 : ℕ) : ℝ) ≤ ((d + 1) * d : ℕ) / 2 := Nat.cast_div_le
+    _ = d * (d + 1) / 2 := by push_cast; ring
+
+/-- **Globally bounded, ellipticity-preserving gauge on `ℝ^d`.** For fewer than
+`(d+1)(d+2)/2` probes with continuous `2`-jets and any `ε > 0`, the normalised field
+`w_ε(x) = ε/(1 + ∑_j w(x)_j²) · w(x)` built from a continuous jet-orthogonal field `w` is
+continuous, nonzero somewhere, bounded by `ε` in every component on all of `ℝ^d`, invisible to
+every probe, and, if the principal symbol `Q_x(k) = ∑_{i ≤ j} a_{ij}(x) k_i k_j` (the convention
+of `symQ`) is uniformly elliptic, `Q_x(k) ≥ c₀ ∑ k_i²`, and `ε d(d+1) ≤ c₀`, then the gauged
+coefficients are uniformly elliptic on `ℝ^d` with constant `c₀/2`. -/
+theorem exists_bounded_elliptic_coeff_gauge {d K : ℕ} (u : Fin K → (Fin d → ℝ) → ℝ)
+    (hK : K < secondOrderCoeffCount d) (hJ : ∀ m, Continuous (jet (u m)))
+    (θ : (Fin d → ℝ) → CoeffIdx d → ℝ) {ε : ℝ} (hε : 0 < ε) :
+    ∃ w : (Fin d → ℝ) → CoeffIdx d → ℝ,
+      (∃ w₀ : (Fin d → ℝ) → CoeffIdx d → ℝ, Continuous w₀ ∧
+        ∀ x, w x = (ε / (1 + ∑ j, w₀ x j ^ 2)) • w₀ x) ∧
+      Continuous w ∧ (∃ x, w x ≠ 0) ∧ (∀ x idx, |w x idx| ≤ ε) ∧
+      (∀ m x, diffOp (fun y => θ y + w y) (u m) x = diffOp θ (u m) x) ∧
+      ∀ c₀ : ℝ, 0 < c₀ → ε * (d * (d + 1)) ≤ c₀ →
+        (∀ x k, c₀ * ∑ i, k i ^ 2 ≤ symQ θ x k) →
+        ∀ x k, c₀ / 2 * ∑ i, k i ^ 2 ≤ symQ (fun y => θ y + w y) x k := by
+  obtain ⟨w₀, hw₀, ⟨x₀, hx₀⟩, horth⟩ := exists_continuous_orthogonal_field (fun m => jet (u m)) hJ
+    (by rw [Fintype.card_fin, card_coeffIdx]; exact hK)
+  have hsq : ∀ j, Continuous fun x => w₀ x j ^ 2 := fun j =>
+    ((continuous_apply j).comp hw₀).pow 2
+  have hsum : Continuous fun x => 1 + ∑ j, w₀ x j ^ 2 :=
+    continuous_const.add (continuous_finsetSum Finset.univ fun j _ => hsq j)
+  set g : (Fin d → ℝ) → ℝ := fun x => ε / (1 + ∑ j, w₀ x j ^ 2) with hg
+  have hden : ∀ x, 0 < 1 + ∑ j, w₀ x j ^ 2 := fun x => by positivity
+  have hgpos : ∀ x, 0 < g x := fun x => div_pos hε (hden x)
+  have hgc : Continuous g := continuous_const.div hsum (fun x => (hden x).ne')
+  set w : (Fin d → ℝ) → CoeffIdx d → ℝ := fun x => g x • w₀ x with hw
+  have hbound : ∀ x idx, |w x idx| ≤ ε := by
+    intro x idx
+    simp only [hw, Pi.smul_apply, smul_eq_mul, abs_mul, hg]
+    rw [abs_of_pos (div_pos hε (hden x))]
+    have ha : |w₀ x idx| ≤ 1 + ∑ j, w₀ x j ^ 2 := by
+      have h1 : w₀ x idx ^ 2 ≤ ∑ j, w₀ x j ^ 2 :=
+        Finset.single_le_sum (f := fun j => w₀ x j ^ 2) (fun j _ => sq_nonneg _)
+          (Finset.mem_univ idx)
+      have h2 : |w₀ x idx| ≤ 1 + w₀ x idx ^ 2 := by
+        nlinarith [sq_abs (w₀ x idx), sq_nonneg (|w₀ x idx| - 1)]
+      linarith
+    rw [div_mul_eq_mul_div, div_le_iff₀ (hden x)]
+    exact mul_le_mul_of_nonneg_left ha hε.le
+  refine ⟨w, ⟨w₀, hw₀, fun x => rfl⟩, hgc.smul hw₀, ⟨x₀, ?_⟩, hbound, fun m x => ?_, ?_⟩
+  · exact smul_ne_zero (hgpos x₀).ne' hx₀
+  · simp [diffOp, w, add_dotProduct, smul_dotProduct, horth m x]
+  · intro c₀ hc₀ hεc hell x k
+    have hsplit : symQ (fun y => θ y + w y) x k = symQ θ x k + ∑ s, w x (Sum.inl s) * kk k s := by
+      simp only [symQ, aC, Pi.add_apply, add_mul, Finset.sum_add_distrib]
+    have hpert : |∑ s, w x (Sum.inl s) * kk k s| ≤ c₀ / 2 * ∑ i, k i ^ 2 := by
+      have hS0 : 0 ≤ ∑ i, k i ^ 2 := Finset.sum_nonneg fun i _ => sq_nonneg _
+      calc |∑ s, w x (Sum.inl s) * kk k s| ≤ ∑ s, |w x (Sum.inl s) * kk k s| :=
+            Finset.abs_sum_le_sum_abs _ _
+        _ ≤ ∑ _s : Sym2 (Fin d), ε * ∑ i, k i ^ 2 := by
+            refine Finset.sum_le_sum fun s _ => ?_
+            rw [abs_mul]
+            exact mul_le_mul (hbound x _) (abs_kk_le_sum_sq k s) (abs_nonneg _) hε.le
+        _ = (Fintype.card (Sym2 (Fin d)) : ℝ) * (ε * ∑ i, k i ^ 2) := by
+            rw [Finset.sum_const, Finset.card_univ, nsmul_eq_mul]
+        _ ≤ (d * (d + 1) / 2) * (ε * ∑ i, k i ^ 2) := by
+            gcongr; exact card_sym2_fin_le d
+        _ = (ε * (d * (d + 1))) / 2 * ∑ i, k i ^ 2 := by ring
+        _ ≤ c₀ / 2 * ∑ i, k i ^ 2 := by gcongr
+    rw [hsplit]
+    have := hell x k
+    have := neg_abs_le (∑ s, w x (Sum.inl s) * kk k s)
+    linarith
 
 end Gauge
 

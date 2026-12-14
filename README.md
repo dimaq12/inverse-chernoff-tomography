@@ -19,7 +19,8 @@ Neklyudov's inversion of Chernoff's theorem: for bounded generators a uniform op
 $\|F(t/n)^n - e^{tL}\| = O(1/n)$ on $[0,T]$ is equivalent to quadratic tangency
 $F(s) = e^{sL} + O(s^2)$. For second-order operators we give reconstruction formulas from the
 2-jet matrix of the test functions and show that fewer than $(d+1)(d+2)/2$ test functions never
-suffice.
+suffice, also on the non-compact space $\mathbb R^d$ with a globally bounded perturbation that
+preserves uniform ellipticity.
 
 ## Main results
 
@@ -34,7 +35,9 @@ suffice.
 | rate $O(1/n)$ forces quadratic tangency | `ChernoffProductNotes.QuantitativeNeklyudov.chernoff_rate_forces_quadratic_tangency` |
 | quadratic tangency gives rate $O(1/n)$ | `ChernoffProductNotes.QuantitativeNeklyudov.chernoff_rate_of_quadratic_tangency_bounded` |
 | zeros of $B$ are aliased spectral pairs | `ChernoffProductNotes.InverseChernoffAliasing.duhamelBias_diagonalizable_eq_zero_iff` |
-| fewer than $(d+1)(d+2)/2$ test functions never suffice | `ChernoffProductNotes.InverseChernoff.two_probes_never_identify` |
+| one-dimensional operators on a compact space: two test functions never identify the coefficients, keeping ellipticity | `ChernoffProductNotes.InverseChernoff.two_probes_never_identify` |
+| compact spaces: fewer test functions than coefficients leave a gauge with values in any open set | `ChernoffProductNotes.InverseChernoffMultiDim.exists_gauge_in_open` |
+| $\mathbb R^d$: fewer than $(d+1)(d+2)/2$ test functions leave a globally bounded gauge preserving uniform ellipticity | `ChernoffProductNotes.InverseChernoffMultiDim.exists_bounded_elliptic_coeff_gauge` |
 
 Declarations are given by their full names; the formalisation table of the paper lists the
 module containing each declaration.
@@ -54,16 +57,17 @@ The axiom audit prints the axioms of every public theorem and definition of the 
 lake env lean AxiomAudit.lean
 ```
 
-All 728 entries depend at most on the standard axioms `propext`, `Classical.choice` and
+All 675 entries depend at most on the standard axioms `propext`, `Classical.choice` and
 `Quot.sound`; there is no `sorry` and no use of `native_decide` (`Lean.ofReduceBool`).
 
 ## Contents
 
 | Path | Description |
 |---|---|
-| `ChernoffProductNotes/` | Lean 4 library, 21 modules (namespace `ChernoffProductNotes`) |
+| `ChernoffProductNotes/` | Lean 4 library, 20 modules (namespace `ChernoffProductNotes`) |
 | `ChernoffProductNotes.lean` | root file importing all modules |
 | `AxiomAudit.lean` | `#print axioms` for every public declaration |
+| `scripts/` | Python scripts reproducing the numerical experiments of the paper (see `scripts/README.md`) |
 | `paper/inverse_chernoff_identification.tex`, `.pdf` | the paper |
 
 The modules are the minimal set closed under `import` containing the modules cited in the
