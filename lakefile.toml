@@ -1,0 +1,23 @@
+name = "inverse_chernoff_tomography"
+version = "0.1.0"
+keywords = ["math"]
+defaultTargets = ["ChernoffProductNotes"]
+
+[leanOptions]
+pp.unicode.fun = true
+relaxedAutoImplicit = false
+weak.linter.mathlibStandardSet = true
+maxSynthPendingDepth = 3
+
+[[require]]
+name = "mathlib"
+scope = "leanprover-community"
+rev = "v4.36.0"
+
+[[require]]
+name = "FracLap"
+git = "https://github.com/bwrob/frac-lap-lean.git"
+rev = "9415a2eb9b9e70bddbf5c5f664006271c9e08d99"
+
+[[lean_lib]]
+name = "ChernoffProductNotes"

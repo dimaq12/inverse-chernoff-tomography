@@ -1,0 +1,2081 @@
+\documentclass[11pt]{amsart}
+
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{mathtools}
+\usepackage{booktabs}
+\usepackage{longtable}
+\usepackage{array}
+\usepackage{xcolor}
+\usepackage[margin=1in]{geometry}
+\usepackage{url}
+\usepackage[colorlinks=true,linkcolor=blue,citecolor=blue,urlcolor=blue]{hyperref}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{example}[theorem]{Example}
+\newtheorem{observation}[theorem]{Numerical observation}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\T}{\mathbb{T}}
+\newcommand{\RP}{\mathbb{RP}}
+\newcommand{\A}{\mathcal{A}}
+\newcommand{\norm}[1]{\lVert #1\rVert}
+\newcommand{\abs}[1]{\lvert #1\rvert}
+\newcommand{\ip}[2]{\langle #1,#2\rangle}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\Id}{I}
+\DeclareMathOperator{\rank}{rank}
+\DeclareMathOperator{\spn}{span}
+\DeclareMathOperator{\imm}{imm}
+
+%% status tags
+\newcommand{\stLean}{\textup{\textsf{[Lean]}}}
+\newcommand{\stPaper}{\textup{\textsf{[proof in paper]}}}
+\newcommand{\stNum}{\textup{\textsf{[numerical]}}}
+\newcommand{\stLit}{\textup{\textsf{[literature]}}}
+%% Lean identifiers: url-style command (verbatim underscores, line breaks allowed at "_")
+\DeclareUrlCommand\lean{\urlstyle{tt}}
+\setlength{\emergencystretch}{3em}
+
+\begin{document}
+
+\title[Identification from Chernoff approximations]{Identification of differential operators\\ from Chernoff approximations: stability, numbers\\ of test functions and the Duhamel bias}
+
+\date{December 2026}
+
+\begin{abstract}
+Chernoff's product formula reconstructs a semigroup $e^{tL}$ from a family $F(\tau)$ tangent to $L$.
+We study the identification of the generator, and in particular of differential operators, from Chernoff approximations: given \emph{Chernoff data} $F(t/n)^n u$ for finitely
+many test functions $u$, what do they determine about $L$ (or about the coefficients of a differential
+operator $L$), how stably, from how many test functions, and with which leading bias at finite $n$.
+For bounded generators we prove a Lipschitz stability estimate uniform in $n$ with an explicit
+remainder, show by single-time aliasing that the small-time hypothesis is needed, and extend the
+estimate vector-wise to unbounded generators on a core under an additional orbit bound. We
+formalize the second-order expansion $F(t/n)^n = e^{tL} + n^{-1}B + O(n^{-2})$ with the
+(classical) Duhamel coefficient $B$ and an explicit constant, and record that the commuting
+shortcut $B = t^2e^{tL}E_2$ fails without commutation. For tangency of order $k$ we prove the
+exact rate $n^{-k}$ with leading term $n^{-k}B_k$, nondegeneracy of $B_k$ at small times (but not at
+all times), Richardson extrapolation of order $k$, and an order barrier for convex mixtures of
+splittings with forward steps. For generators of contraction $C_0$-semigroups we prove a stability
+estimate uniform in $n$ on $D(L^2)$, identification of the generator from Chernoff data, the rate
+$O(t^2/n)$ with a Duhamel leading term, and a quantitative counterpart of Neklyudov's inversion of
+Chernoff's theorem (in the bounded case a uniform operator-norm $O(1/n)$ rate on $[0,T]$ is
+equivalent to quadratic tangency), with counterexamples delimiting it; for diagonalizable
+generators the zeros of $B$ are exactly the aliased spectral pairs. For least-squares estimators fitted to
+Chernoff data this gives the leading bias $c_1 = -(J^*J)^{-1}J^*Bu$, explicit error bounds for
+bias correction, Richardson and Romberg extrapolation, and a noise criterion; in a numerical
+coefficient-identification experiment the measured savings range from none (second-order
+schemes, loose tolerances) to more than three orders of magnitude in wall time. For second-order operators
+we give explicit reconstruction formulas, a continuous ellipticity-preserving gauge showing that
+fewer than $(d+1)(d+2)/2$ test functions never suffice, and we discuss the global test-function number $P_r(X)$
+of a closed manifold: $P_1(X) = 1+\mu(X)$ with $\mu$ the minimal dimension of a sphere into which
+$X$ immerses, $P_2(\T^2) = P_2(S^2) = 6$ (known: De Leo; Veronese), and $P_3(\RP^2)\ge 12$.
+Most statements are machine-checked in Lean~4/Mathlib; every claim carries its status.
+\end{abstract}
+
+\maketitle
+
+\noindent\textbf{Status convention.} Each result is tagged \stLean{} (machine-checked; the Lean
+theorem is named), \stPaper{} (proof given or sketched here, not formalized) or \stNum{}
+(numerical observation, no proof). A \stLean{} tag refers only to the statement as formalized,
+whose hypotheses are quoted; informal paraphrases in the text may be slightly weaker or stronger
+in inessential ways and Appendix~\ref{app:table} is authoritative.
+
+\tableofcontents
+
+%% ======================================================================
+\section{Introduction}\label{sec:intro}
+
+Chernoff's theorem \cite{Chernoff1968} is a statement in the forward direction: if
+$F(0)=\Id$, $\norm{F(\tau)^k}\le M$ and $F(\tau) = \Id + \tau L + o(\tau)$ on a core, then
+$F(t/n)^n \to e^{tL}$ strongly. It underlies a large body of work on Feynman formulas and
+Chernoff approximations, with quantitative forward rates now available
+\cite{Butko2019,GalkinRemizov2025,RemizovVedenin2026,Koudjinan2026a}. In applications a Chernoff
+scheme is frequently used as the \emph{forward model} of an inverse problem: one fits the
+coefficients of $L$ so that $F_\theta(t/n)^n u_m$ matches observations. This raises questions
+in the opposite direction which we call \emph{identification} questions:
+\begin{enumerate}
+\item[(Q1)] Do Chernoff data determine the generator, and how stably (uniformly in $n$)?
+\item[(Q2)] What is the leading error of $F(t/n)^n$ at finite $n$, and what bias does it induce in
+  a fitted parameter?
+\item[(Q3)] How many test functions $u_m$ are needed to recover the coefficients of a differential
+  operator, locally and globally on a manifold?
+\item[(Q4)] What does a single test function determine, and how badly conditioned is that?
+\end{enumerate}
+
+\subsection*{Positioning (what this paper is not)}
+The phrase ``inversion of Chernoff's theorem'' is taken: Neklyudov
+\cite{Neklyudov2008} (see also \cite{Neklyudov2008a,Neklyudov2008b}) proves, under existence of the
+limits of $F(t/n_k)^{n_k p}f$, $\norm{F(s)}\le e^{as}$ and density of $D(F'(0))$, that there is a
+$C_0$-generator $Z$ with $Z = F'(0)$ on $D(F'(0))$ (exact statement and comparison in
+Subsection~\ref{subsec:nekcompare}). That is an \emph{existence} result. There is
+also a tradition of \emph{converse/necessity} results: Chernoff \cite{Chernoff1976} on the converse
+of the Trotter product formula (which is false in general), Kurtz's equivalence of convergence of
+Chernoff powers and generalized tangency \cite[Ch.~1, Thm.~6.5]{EthierKurtz1986}, Zagrebnov's
+``if and only if'' criteria \cite[Thms.~1.7, 2.3, 2.5]{Zagrebnov2020}, Matolcsi's
+characterization of the generator class \cite{Matolcsi2007} and Nendel's necessary and sufficient
+conditions for L\'evy-type Chernoff approximations \cite{Nendel2025}. All of these are
+qualitative statements about existence and convergence. The present paper is a
+\emph{quantitative identification} (inverse-problem) counterpart of Chernoff's theorem; we do
+not call it an ``inverse Chernoff theorem'', and we do not claim the qualitative fact that
+Chernoff limits determine the generator, which is contained in \cite{Neklyudov2008} and in
+\cite{EthierKurtz1986}. The closest related result we found is Koudjinan's recovery of a
+\emph{functional} of the generator (an extended trace) from Chernoff data via an iterated limit
+\cite[Cor.~7.5]{Koudjinan2026b}; there no uniform rate is given and the diagonal choice
+$n = n(t)$ is explicitly not justified \cite[Rem.~7.6]{Koudjinan2026b}. Our
+Theorem~\ref{thm:stability} supplies such a uniform estimate in the bounded case.
+
+\emph{Note on sources.} The statements of Chernoff 1976 \cite{Chernoff1976} and of
+Ethier--Kurtz, Ch.~1, Thm.~6.5 \cite{EthierKurtz1986} are quoted through secondary sources
+(Anshelevich--Williams, arXiv:1209.4260, p.~9; Bouten--van Handel, arXiv:0803.4383, Thm.~3); we
+have not compared them with the originals. The same applies to the theorem numbers quoted from
+\cite{Higham2008}, \cite{HNW1993}, \cite{Lee2013} and \cite{GolubitskyGuillemin1973}. We have not
+surveyed the Russian-language literature on Chernoff and Feynman formulas systematically for
+identification results.
+
+Neighbouring fields contain closely related set-ups which we cite so that no reader mistakes
+them for new: the aliasing (identification) problem for continuous-time models sampled at a
+single step \cite{Phillips1973,YueThunbergGoncalves2016}, which rests on the non-uniqueness of
+matrix logarithms \cite{Culver1966,Higham2008}; generator estimation as a scaled logarithm of a
+Koopman matrix \cite{MauroyGoncalves2020}; learning the Floquet Hamiltonian of a Trotter block
+\cite{Pastori2022}; inverse modified differential equations for learning dynamics from numerical
+trajectories \cite{ZhuJinZhuTang2022}; and the discretization bias of parameter estimators in ODE
+models \cite{XueMiaoWu2010}. The leading global-error term of a one-step method is classical
+\cite{Gragg1964,HairerLubich1984,HNW1993}, and Duhamel expansions of Chernoff products appear in
+\cite{Koudjinan2026a}; see also \cite{IserlesKropielnicka2024}. For coefficient recovery from
+interior data the closest analogue is Bal--Uhlmann \cite{BalUhlmann2013}.
+
+\subsection*{Contributions}
+We list each contribution with its status and our estimate of its novelty.
+\begin{enumerate}
+\item \textbf{Uniform Lipschitz stability} (Section~\ref{sec:stability}). For a bounded generator
+  in a normed algebra, $\norm{L_1-L_2}\le \norm{F_1(t/n)^n - F_2(t/n)^n}/t + tQ$ with explicit
+  $Q$, uniformly in $n$ \stLean. A vector-wise version holds for unbounded generators on a core
+  under an orbit bound \stLean; the orbit bound cannot be removed from our statement, but our
+  counterexample has $F(0)\ne\Id$ (Remark~\ref{rem:counterexample}). \emph{Novelty:} the
+  ingredients (telescoping) are standard and the qualitative content is known
+  \cite{Neklyudov2008}; we did not find the uniform estimate stated.
+\item \textbf{Single-time aliasing} \stLean. Classical in substance
+  \cite{Culver1966,Higham2008,Phillips1973,YueThunbergGoncalves2016}; included as a sharpness
+  statement.
+\item \textbf{Duhamel expansion and the commuting shortcut} (Section~\ref{sec:duhamel}).
+  $\norm{F(t/n)^n - e^{tL} - n^{-1}B}\le C/n^2$ with $C$ explicit and
+  $B = t\int_0^t e^{(t-s)L}E_2e^{sL}\,ds$ \stLean. The mechanism is classical
+  \cite{Gragg1964,HairerLubich1984,HNW1993,Koudjinan2026a}; new is only the formal proof with
+  explicit constant and the exact $2\times 2$ example showing that $B\ne t^2 e^{tL}E_2$ without
+  commutation \stLean. The $\alpha$-collapse of observed orders is folklore
+  \cite{Richardson1927,Roache1998}.
+\item \textbf{Order-$k$ rate and a positivity barrier} (Subsections~\ref{subsec:orderk},
+  \ref{subsec:positivity}). Expansion $F(t/n)^n=e^{tL}+n^{-k}B_k+O(n^{-k-1})$ with explicit
+  constant, exact rate and observed order $k$ when $B_k\ne0$, Richardson of order $k$, $B_k\ne0$ for
+  small $t$ if the defect is nonzero, and a quaternion example with $B_k=0$ at $t=\pi$ \stLean.
+  Convex mixtures of splittings with forward steps in the positive part cannot have order $3$,
+  with the explicit lower bound $1/(12m^2)$ for the third-order residual \stLean{} (only the final
+  algebraic step is formalized). \emph{Novelty:} the expansion mechanism is classical; for a single
+  composition the barrier is classical \cite{Sheng1989,Suzuki1991,BlanesCasas2005}; we did not
+  find the mixture statement.
+\item \textbf{Contraction semigroups and Neklyudov's theorem}
+  (Section~\ref{sec:semigroups}). For generators of contraction $C_0$-semigroups: stability
+  $\norm{L_1f-L_2f}\le\norm{\Delta\text{data}}/t+t(2MK+MK')$, identification of $Lf$ from Chernoff
+  limits, equality of semigroups from Chernoff data on a core (with the domain inclusion as a
+  hypothesis), the rate $MKt^2\norm{L^2f}/n$, the Duhamel leading term, and backward Euler with
+  explicit constants \stLean. A quantitative counterpart of \cite{Neklyudov2008}: in the bounded
+  case a uniform $O(1/n)$ rate is equivalent to quadratic tangency; Ces\`aro tangency; two
+  counterexamples \stLean. The zeros of $B$ are the aliased eigenvalue pairs, and single-time
+  aliasing is characterized for diagonalizable generators \stLean. An $\ell^2$ example with
+  $F(0)=\Id$ shows that the uniform power bound cannot be dropped \stLean. \emph{Novelty:} rates
+  of this type for Euler's formula are classical \cite{GomilkoTomilov2013}; we do not reprove
+  Neklyudov's existence theorem.
+\item \textbf{Bias of estimators fitted to Chernoff data} (Section~\ref{sec:estimators}). The
+  leading bias $c_1 = -(J^*J)^{-1}J^*Bu$ \stPaper{} (abstract perturbation step \stLean),
+  error bounds for bias correction, Richardson and Romberg extrapolation with explicit constants
+  and a noise criterion \stLean, and a numerical application \stNum. \emph{Novelty:} we did not
+  find the projected-Duhamel bias formula for least-squares estimators on Chernoff data stated
+  explicitly; it follows directly from known facts, and the extrapolation bounds are elementary.
+\item \textbf{Numbers of test functions} (Section~\ref{sec:probes}). Explicit reconstruction formulas on
+  $\T^1$, $\R$, $\R^d$, $\T^d$ \stLean; a continuous, ellipticity-preserving gauge showing that
+  fewer than $(d+1)(d+2)/2$ test functions never identify the coefficients \stLean. Test-function numbers of
+  closed manifolds: $P_1(X)=1+\mu(X)$ \stPaper{} (we could not find it stated; it is likely
+  folklore); $P_2(\T^2)=P_2(S^2)=6$, which is \emph{known} (De Leo \cite{DeLeo2026}; Veronese) and
+  which we only verify in Lean and interpret; $P_3(\RP^2)\ge 12$ \stPaper{} (a lower bound only).
+\item \textbf{One test function} (Section~\ref{sec:oneprobe}). One trajectory identifies a bounded $L$ in
+  finite dimension iff the test function is cyclic \stLean{} (elementary); upper bounds on the smallest
+  singular value of the trajectory Jacobian on short windows \stLean; measured exponents
+  \stNum.
+\item \textbf{Nonlinear schemes} (Section~\ref{sec:nonlinear}). Exact Cole--Hopf transfer of
+  identification statements, recovery of the viscosity on $\T^1$ from five test functions, and
+  recovery of the porous-medium exponent, with gauges \stLean.
+\item \textbf{Formalization} (Section~\ref{sec:formal}, Appendix~\ref{app:table}). About 9{,}350
+  lines of Lean~4 in seventeen modules, about 500 theorem/lemma declarations, no \texttt{sorry},
+  only the standard axioms. To our knowledge these are the first machine-checked
+  \emph{identification} statements for Chernoff approximations; machine-checked \emph{forward}
+  Chernoff/Trotter statements exist \cite{BerdinskyUshakov2026,XiaXuWang2026}.
+  The Lean sources are available at \url{https://github.com/dimaq12/inverse-chernoff-tomography} (companion library: \url{https://github.com/dimaq12/chernoff-approximations-lean}).
+\end{enumerate}
+
+\subsection*{What is not new}
+Telescoping estimates, Gauss--Newton perturbation, non-uniqueness of the logarithm, the Duhamel
+form of the global error, Richardson extrapolation and observed-order diagnostics are standard.
+Counting test functions pointwise is linear algebra and has a close analogue in hybrid inverse
+problems \cite{BalUhlmann2013}. $P_2(S^d)=N$ (Veronese) and $P_2(\T^2)=6$ \cite{DeLeo2026} are
+known. Our contribution is the quantitative, uniform-in-$n$ assembly for Chernoff data, the
+sharpness examples, the projected bias formula, the test-function-number viewpoint, and the formal
+verification.
+
+%% ======================================================================
+\section{Setting and notation}\label{sec:setting}
+
+Let $\A$ be a normed $\R$-algebra with unit (for Section~\ref{sec:duhamel}: complete). A
+\emph{Chernoff function} for $L\in\A$ is a map $F:[0,\delta]\to\A$ with
+\begin{equation}\label{eq:hyp}
+  \norm{F(\tau)^k}\le M\ \ (k\in\N,\ 0<\tau\le\delta),\qquad
+  \norm{F(\tau) - \Id - \tau L}\le C\tau^2\ \ (0<\tau\le\delta).
+\end{equation}
+(Formal statements use only the instances $\tau = t/n$ actually needed; see the appendix.) The
+\emph{Chernoff data} at time $t$ with $n$ steps are $F(t/n)^n$ (operator data) or $F(t/n)^nu$
+(test-function data). Second-order tangency means
+\begin{equation}\label{eq:hyp2}
+  \norm{F(\tau) - (\Id + \tau L + \tau^2 M_2)}\le K\tau^3,\qquad E_2 := M_2 - \tfrac12 L^2 ,
+\end{equation}
+so that $F(\tau) = e^{\tau L} + \tau^2E_2 + O(\tau^3)$; $E_2 = 0$ for second-order schemes.
+
+For unbounded $L$ (Section~\ref{subsec:unbounded}) $L$ is a linear operator on a normed space $X$
+with domain $D(L)\supseteq D$, a subspace (the core), and $F(\tau)$ are bounded operators.
+
+For differential operators we write, on $\R^d$ or $\T^d$,
+$L_\theta u = \sum_{i\le j} a_{ij}\partial_i\partial_j u + \sum_i b_i\partial_i u + c u
+ = \theta(x)\cdot j^2u(x)$, where $j^2u(x)\in\R^{N}$ is the 2-jet and
+$N = N_2(d) = (d+1)(d+2)/2$ is the number of coefficients. More generally $N_r(d) =
+\binom{d+r}{r}$ is the dimension of the space $J^r_x$ of $r$-jets. \emph{Generator data} on a
+test function $u$ are the values $L u(x)$ (equivalently the right derivative at $t=0$ of the trajectory
+$(e^{tL}u)(x)$); \emph{trajectory data} are $(e^{tL}u)(x)$ for $t$ in a window $[0,\delta)$.
+For test functions $u_1,\dots,u_K$ the \emph{2-jet matrix} at $x$ is the $K\times N$ matrix with
+rows $j^2u_m(x)$; generator data on $u_1,\dots,u_K$ determine $\theta(x)$ if and only if it has
+rank $N$. For $K=N$ its determinant is called the \emph{jet determinant}; for first-order
+operators the 1-jet matrix is defined in the same way.
+
+%% ======================================================================
+\section{Stability and uniqueness}\label{sec:stability}
+
+\subsection{Bounded generators}
+
+\begin{lemma}[First-order expansion of Chernoff powers; \stLean]\label{lem:firstorder}
+Let $n\ge1$, $t\ge0$, $\norm{F^k}\le M$ for $k<n$ and $\norm{F-\Id-(t/n)L}\le C(t/n)^2$. Then
+\[
+\norm{F^n - \Id - tL}\le t^2\Bigl(\tfrac{M}{2}\bigl(\norm{L}+Ct/n\bigr)^2 + \tfrac{C}{n}\Bigr).
+\]
+\end{lemma}
+\noindent Lean: \lean{chernoff_power_first_order}. No exponential is used; the proof is a
+telescoping estimate.
+
+\begin{theorem}[Uniform Lipschitz stability; \stLean]\label{thm:stability}
+Let $F_1,F_2\in\A$, $n\ge1$, $t>0$, $\norm{F_i^k}\le M$ for $k<n$ and
+$\norm{F_i-\Id-(t/n)L_i}\le C(t/n)^2$. Then
+\[
+\norm{L_1-L_2}\le \frac{\norm{F_1^n-F_2^n}}{t} + t\,Q,\qquad
+Q = \tfrac{M}{2}\bigl(\norm{L_1}+\tfrac{Ct}{n}\bigr)^2 + \tfrac{M}{2}\bigl(\norm{L_2}+\tfrac{Ct}{n}\bigr)^2 + \tfrac{2C}{n}.
+\]
+\end{theorem}
+\noindent Lean: \lean{inverse_chernoff_stability}. Since $Q\le M(\norm{L_1}+C\delta)^2/2 +
+M(\norm{L_2}+C\delta)^2/2+2C$ for $t/n\le\delta$, the estimate is uniform in $n$; in particular
+the diagonal choice $n=n(t)$ is allowed.
+
+\begin{remark}[The term $tQ$ is necessary; \stPaper]
+Take $\A=\R$, $L_1=0$, $L_2=b<0$, $F_i(\tau)=e^{\tau L_i}$. Then
+$\norm{F_1(t/n)^n-F_2(t/n)^n}/t = (1-e^{bt})/t < \abs{b} = \norm{L_1-L_2}$ for every $t>0$, so no
+bound of the form $\norm{L_1-L_2}\le\norm{\Delta\text{data}}/t$ holds.
+\end{remark}
+
+\begin{corollary}[Uniqueness; \stLean]\label{cor:uniq}
+Assume \eqref{eq:hyp} for $(F_1,L_1)$ and $(F_2,L_2)$ with common $\delta,C,M$.
+\begin{enumerate}
+\item If for every $\eps>0$ there are $t\in(0,\eps)$ and $n\ge1$ with $F_1(t/n)^n=F_2(t/n)^n$,
+  then $L_1=L_2$. (Lean: \lean{inverse_chernoff_uniqueness}.)
+\item If $F_i(t/n)^n\to S_i(t)$ for $0<t\le\delta$ and $S_1(t)=S_2(t)$ for arbitrarily small $t>0$,
+  then $L_1=L_2$. (Lean: \lean{inverse_chernoff_uniqueness_of_limits}.)
+\end{enumerate}
+\end{corollary}
+
+\begin{remark}
+Part (2) is the bounded special case of the qualitative identification contained in
+\cite[Lemma~2, Thm.~1]{Neklyudov2008} and follows also from the classical fact that a $C_0$
+semigroup determines its generator \cite[Ch.~II]{EngelNagel2000}. Part (1) uses finite-$n$ data
+at a diagonal sequence and is where uniformity in $n$ matters.
+\end{remark}
+
+\begin{proposition}[Single-time aliasing; \stLean]\label{prop:aliasing}
+There are $L_1\ne L_2$ in $\C$ (namely $0$ and $2\pi i$) such that
+$\exp(L_1/n)^n = \exp(L_2/n)^n$ and $\abs{\exp(L_2/n)}=1$ for all $n\ge1$. Hence data at a single
+time $t=1$, even for all $n$ and with $\norm{F^k}\le 1$, do not determine the generator.
+\end{proposition}
+\noindent Lean: \lean{chernoff_single_time_aliasing}. This is a special case of the classical
+non-uniqueness of logarithms \cite{Culver1966}, \cite[Thm.~1.28]{Higham2008} and of the
+``aliasing problem'' \cite{Phillips1973}; a sampling-type sufficient condition is
+\cite[Thm.~4]{YueThunbergGoncalves2016}. The full characterization for diagonalizable generators
+is Theorem~\ref{thm:aliasing}. We have not seen Higham Thm.~1.28 (classification of matrix logarithms) in the original; the
+number is used identically by two independent sources
+(\cite[Thm.~3]{YueThunbergGoncalves2016}; J.~Gallier, arXiv:0805.0245, \S3).
+
+\begin{observation}[\stNum]
+For the Remizov shift scheme on $\T^1$ (spectral grid, $N=25$, variable coefficients) the stability
+inequality was tested in 400 random configurations with no violation; the estimator
+$(F(t/n)^n-\Id)/t$ of $L$ converges with observed order $1.007$ in $t$; the aliasing defect is
+$1.1\cdot10^{-14}$ (Experiment N1, part V1).
+\end{observation}
+
+\subsection{Unbounded generators on a core}\label{subsec:unbounded}
+
+Let $X$ be a real normed space, $L_i$ linear operators with $D\subseteq D(L_i)$, and $F_i(\tau)$
+bounded operators. For $u\in D$ and $0<\tau\le\delta$ assume
+\begin{itemize}
+\item stability $\norm{F_i(\tau)^k}\le M$;
+\item tangency on the core $\norm{F_i(\tau)u-u-\tau L_iu}\le\tau\,\eps_u(\tau)$ with
+  $\eps_u(\tau)\to0$ as $\tau\downarrow0$;
+\item an \emph{orbit bound} $\norm{F_i(\tau)(L_iu)-L_iu}\le\tau K_u$.
+\end{itemize}
+The orbit bound is the only addition to Chernoff's hypotheses; it holds when $L_iu$ is again in a
+domain on which $F_i$ is tangent (Lean: \lean{orbit_bound_of_tangent}).
+
+\begin{theorem}[Vector-wise stability; \stLean]\label{thm:unbdd}
+Let $n\ge1$, $t>0$, $\norm{F_i^k}\le M$ ($k<n$),
+$\norm{F_iu-u-(t/n)w_i}\le(t/n)e$ and $\norm{F_iw_i-w_i}\le(t/n)K$. Then
+\[
+\norm{F_i^nu-u-tw_i}\le t^2\tfrac{MK}{2}+t(M+2)e,\qquad
+\norm{w_1-w_2}\le\frac{\norm{F_1^nu-F_2^nu}}{t}+tMK+2(M+2)e .
+\]
+\end{theorem}
+\noindent Lean: \lean{chernoff_orbit_first_order}, \lean{inverse_chernoff_vector_stability},
+\lean{inverse_chernoff_vector_stability_sq} (the case $e=Ct/n$).
+
+\begin{corollary}[Uniqueness on a core; \stLean]
+Under the hypotheses above, if for every $u\in D$ and $\eta>0$ there are $t\in(0,\eta)$, $n\ge1$
+with $F_1(t/n)^nu=F_2(t/n)^nu$, then $L_1|_D=L_2|_D$; if moreover $D$ is a core for both
+($L_i=\overline{L_i|_D}$), then $L_1=L_2$.
+\end{corollary}
+\noindent Lean: \lean{inverse_chernoff_vector_uniqueness},
+\lean{inverse_chernoff_vector_uniqueness_of_limits}, \lean{inverse_chernoff_core_uniqueness},
+\lean{inverse_chernoff_closure_eq}. Again, the qualitative identification on the core is in
+\cite{Neklyudov2008}; the content here is the quantitative estimate.
+
+\begin{example}[Implicit Euler on $\ell^\infty$; \stLean]
+On $\ell^\infty(\N)$ let $(Lu)_j=-ju_j$ and $(F(\tau)u)_j=u_j/(1+\tau j)$. For every $u$ with
+$(j^2u_j)$ bounded the hypotheses hold with $C=K=\norm{(j^2u_j)}_\infty$, and any other stable
+Chernoff function tangent at $u$ (with orbit bound) that reproduces the data at arbitrarily small
+times has the same generator value at $u$. Lean: \lean{implicitEuler_tangency},
+\lean{implicitEuler_orbit}, \lean{implicitEuler_generator_unbounded},
+\lean{implicitEuler_inverse_uniqueness}.
+\end{example}
+
+\begin{remark}[Counterexample without orbit bound, and its caveat; \stLean]\label{rem:counterexample}
+On $\R^2$ let $F_1(\tau)(x,y)=(x,\tau x-y)$, $F_2(\tau)=\Id$ and $u=(1,0)$. Then
+$\norm{F_i(\tau)^k}\le2$ for $\abs\tau\le1$, both are \emph{exactly} tangent at $u$ with
+$w_1=(0,1)\ne0=w_2$, $F_1(\tau)^2=\Id$ so that $F_1(t/2m)^{2m}u=F_2(t/2m)^{2m}u$ for all $t,m$,
+and both sequences $F_i(t/n)^nu$ converge to $u$; the orbit bound fails for $F_1$
+($\norm{F_1(\tau)w_1-w_1}=2$). Lean: \lean{tangency_without_orbit_bound_not_unique}.
+
+\emph{Caveat.} $F_1(0)$ is the reflection $(x,y)\mapsto(x,-y)$, not the identity, and the data
+agree only along even $n$. The example therefore shows that the orbit bound cannot be dropped
+from Theorem~\ref{thm:unbdd} as stated, but it is \emph{not} a counterexample within the class of
+Chernoff functions with $F(0)=\Id$ and strong continuity. Whether the orbit bound can be removed
+for such $F$ is open (Problem~\ref{op:orbit}). With $F(0)=\Id$, Proposition~\ref{prop:l2} shows
+that a different hypothesis, the uniform power bound, cannot be dropped; the orbit bound holds
+there.
+\end{remark}
+
+%% ======================================================================
+\section{Leading error: the Duhamel term}\label{sec:duhamel}
+
+Throughout this section $\A$ is a complete normed $\R$-algebra and \eqref{eq:hyp2} holds for
+$0<\tau\le\delta$. Put
+\begin{gather*}
+  B = B(L,E_2,t) := t\int_0^t e^{(t-s)L}E_2e^{sL}\,ds,\\
+  \Gamma=\norm{\Id}+t\norm{L}e^{t\norm L},\qquad \Lambda=\norm Le^{t\norm L}\Gamma,\qquad
+  K_1=K+\norm L^3e^{t\norm L}.
+\end{gather*}
+
+\begin{theorem}[Duhamel expansion; \stLean]\label{thm:duhamel}
+Let $t>0$, $n\ge1$, $t/n\le\delta$ and $\norm{F(t/n)^j}\le C_0$ for $j<n$. Then
+\[
+\Bigl\|F(t/n)^n-e^{tL}-\tfrac1nB\Bigr\|\le\frac{C}{n^2},\qquad
+C=C_0\Gamma^2(\norm{E_2}+K_1\delta)^2t^4+\Gamma^2K_1t^3+2\Lambda\Gamma\norm{E_2}t^3 .
+\]
+\end{theorem}
+\noindent Lean: \lean{chernoff_power_duhamel_expansion} (constant \lean{duhamelConst}),
+\lean{exists_chernoff_power_duhamel_expansion} (uniform form for all $n\ge1$). The proof
+combines a noncommutative second-order telescope with a Riemann-sum estimate for the Duhamel
+integral.
+
+\begin{remark}[Priority]
+For bounded or finite-dimensional generators the Duhamel form of the leading global-error
+coefficient is classical (variation of constants for the leading term of the asymptotic expansion
+of the global error \cite{Gragg1964,HairerLubich1984}, \cite[\S II.8]{HNW1993}); for Chernoff
+products, Duhamel expansions (with even powers) are used in \cite{Koudjinan2026a}, and an exact
+integral representation of the Lie--Trotter error is \cite[Thm.~2.1]{IserlesKropielnicka2024}.
+We claim only the formal proof with an explicit constant. We have not seen \cite[\S II.8, Thm.~8.1]{HNW1993} in the original; the same location is given
+independently in arXiv:2307.01345 (Sect.~1) for Gragg's expansion theorem.
+\end{remark}
+
+\begin{proposition}[Commuting case; \stLean]
+If $LE_2=E_2L$ then $B=t^2e^{tL}E_2$, and $B\ne0$ whenever $t\ne0$ and $E_2\ne0$.
+\end{proposition}
+\noindent Lean: \lean{duhamelBias_of_commute}, \lean{duhamelBias_ne_zero_of_commute}.
+
+\begin{example}[The commuting shortcut fails; \stLean]\label{ex:2x2}
+On $\R^2$ let $L(x,y)=(y,0)$ and $E(x,y)=(0,x)$. Then $LE\ne EL$, $L^2=0$, $e^{sL}=\Id+sL$, and
+for $t\ne0$
+\[
+B(1,0)=t\int_0^t e^{(t-s)L}(0,1)\,ds=t\int_0^t(t-s,1)\,ds=\bigl(\tfrac{t^3}{2},t^2\bigr),
+\qquad t^2e^{tL}E(1,0)=(t^3,t^2),
+\]
+so $B\ne t^2e^{tL}E$. Lean: \lean{duhamelBias_ne_commutative_formula} (with
+\lean{nilpotentShift}, \lean{lowerShift}).
+\end{example}
+
+\begin{corollary}[$\alpha$-collapse; \stLean]\label{cor:alpha}
+If $\norm{P_n-S-n^{-1}B}\le C/n^2$ for all $n\ge1$ and $B\ne0$, then
+$\norm{P_n-P_{2n}}/\norm{P_{2n}-P_{4n}}\to2$, i.e.\ the observed order
+$\log_2(\cdot)\to1$. In particular this holds for $P_n=F(t/n)^n$ under the hypotheses of
+Theorem~\ref{thm:duhamel} whenever $B\ne0$.
+\end{corollary}
+\noindent Lean: \lean{alpha_collapse}, \lean{alpha_collapse_of_duhamelBias_ne_zero}. This is
+the standard observed-order diagnostic \cite{Richardson1927,Roache1998}; no novelty is claimed.
+The hypothesis $B\ne0$ holds for all sufficiently small $t>0$ whenever $E_2\ne0$
+(Proposition~\ref{prop:Bksmall}), but not for all $t$ (Example~\ref{ex:quaternion}); for
+diagonalizable $L$ the zero set of $B$ is described exactly in Theorem~\ref{thm:Bzeros}.
+
+\begin{observation}[\stNum]
+For the Remizov shift scheme on $\T^1$ (Experiment N1, part V3), with relative commutator
+$\norm{[L,E_2]}/\norm{LE_2}=0.024$, the Duhamel formula reproduces the leading coefficient $B$
+with relative error $4.5\cdot10^{-5}$ and the commuting shortcut with relative error
+$7.7\cdot10^{-2}$; the induced estimator bias $c_1$ (Section~\ref{sec:estimators}) has relative
+errors $2.8\cdot10^{-5}$ (Duhamel) and $8.5\cdot10^{-2}$ (shortcut). The observed order
+$\alpha_n$ decreases from $1.0019$ ($n=64$) to $1.0000$ ($n=4096$) (part V4). The local
+tangency remainder of the scheme has order $3.00$.
+\end{observation}
+
+\subsection{Exact rate for order-$k$ schemes}\label{subsec:orderk}
+In this subsection $\A$ is a complete normed $\R$-algebra, $k\ge1$, and the Chernoff function is
+tangent to order $k$ with leading defect $E\in\A$:
+\begin{equation}\label{eq:hypk}
+\norm{F(\tau)-e^{\tau L}-\tau^{k+1}E}\le K\tau^{k+2}\qquad(0<\tau\le\delta).
+\end{equation}
+For $k=1$ and $F(\tau)=\Id+\tau L+\tau^2M_2+O(\tau^3)$ this is \eqref{eq:hyp2} with $E=E_2$. Put
+\[
+B_k=B_k(L,E,t):=t^k\int_0^te^{(t-s)L}Ee^{sL}\,ds ,
+\]
+so that $B_1=B$ of Section~\ref{sec:duhamel} (Lean: \lean{exactBias_one}), and let $\Gamma$, $\Lambda$
+be as in Section~\ref{sec:duhamel} (\lean{expBound}, \lean{lipBound}).
+
+\begin{theorem}[Order-$k$ expansion; \stLean]\label{thm:orderk}
+Assume \eqref{eq:hypk}, $t>0$, $n\ge1$, $t/n\le\delta$ and $\norm{F(t/n)^j}\le C_0$ for $j<n$. Then
+\[
+\Bigl\|F(t/n)^n-e^{tL}-n^{-k}B_k\Bigr\|\le\frac{C_k}{n^{k+1}},\qquad
+C_k=C_0\Gamma^2(\norm E+K\delta)^2t^{2k+2}+\Gamma^2Kt^{k+2}+2\Lambda\Gamma\norm Et^{k+2}.
+\]
+\end{theorem}
+\noindent Lean: \lean{chernoff_power_exact_expansion} (constant \lean{exactRateConst});
+\lean{exists_chernoff_power_exact_expansion} gives some $C\ge0$ valid for all $n\ge1$ when
+$\delta>0$ and $\norm{F(t/n)^j}\le C_0$ for all $n\ge1$, $j<n$.
+
+\begin{corollary}[Exact rate $n^{-k}$; \stLean]\label{cor:exactrate}
+Under the uniform hypotheses of Theorem~\ref{thm:orderk} (with $\delta>0$ and the power bound for
+all $n\ge1$), $n^k(F(t/n)^n-e^{tL})\to B_k$. If $B_k\ne0$, then
+$n^k\norm{F(t/n)^n-e^{tL}}\to\norm{B_k}$, eventually
+$\norm{B_k}/(2n^k)\le\norm{F(t/n)^n-e^{tL}}\le2\norm{B_k}/n^k$, and
+\[
+\frac{\norm{P_n-P_{2n}}}{\norm{P_{2n}-P_{4n}}}\to2^k,\qquad
+\log_2\frac{\norm{P_n-P_{2n}}}{\norm{P_{2n}-P_{4n}}}\to k,\qquad P_n:=F(t/n)^n .
+\]
+\end{corollary}
+\noindent Lean: \lean{chernoff_exact_rate}; the abstract sequence version is
+\lean{exact_rate_of_expansion}.
+
+\begin{proposition}[Richardson extrapolation of order $k$; \stLean]\label{prop:richk}
+Under the hypotheses of Theorem~\ref{thm:orderk} with $t\le\delta$ and the power bound for all
+$n\ge1$, for every $n\ge1$
+\[
+\Bigl\|\tfrac{2^k}{2^k-1}P_{2n}-\tfrac{1}{2^k-1}P_n-e^{tL}\Bigr\|\le
+\frac{3C_k}{2(2^k-1)}\,\frac1{n^{k+1}} .
+\]
+Without the restriction $t\le\delta$ the same holds with some constant $C\ge0$.
+\end{proposition}
+\noindent Lean: \lean{chernoff_richardson_order_k}, \lean{exists_chernoff_richardson_order_k}.
+
+\begin{proposition}[Nondegeneracy of $B_k$ for small $t$; \stLean]\label{prop:Bksmall}
+For $t>0$, $\norm{t^{-k-1}B_k-E}\le(\Gamma+1)\Lambda\norm Et$. Hence, if $E\ne0$ and
+$(\Gamma+1)\Lambda t<1$, then $B_k\ne0$; and if $E\ne0$ there is $t_0>0$ (depending only on
+$L$) such that $B_k\ne0$ for all $k$ and all $0<t<t_0$. Consequently, for $E\ne0$ there is
+$t_0>0$ such that for every $0<t<t_0$ at which the uniform power bound holds, the rate $n^{-k}$
+is exact and the observed order tends to $k$. If $LE=EL$, then $B_k=t^{k+1}e^{tL}E$, and for
+$t\ne0$: $B_k\ne0\iff E\ne0$.
+\end{proposition}
+\noindent Lean: \lean{norm_exactBias_div_sub_le}, \lean{exactBias_ne_zero_of_small},
+\lean{exists_exactBias_ne_zero}, \lean{exists_time_exact_rate}, \lean{exactBias_of_commute},
+\lean{exactBias_ne_zero_iff_of_commute}. For $k=1$ this removes the hypothesis $B\ne0$ of
+Corollary~\ref{cor:alpha} at small times: if $E_2=M_2-\tfrac12L^2\ne0$ there is $t_0>0$ such that
+for $0<t<t_0$ (with the uniform power bound) $B\ne0$, $n\norm{F(t/n)^n-e^{tL}}\to\norm B$ and the
+observed order tends to $1$ (Lean: \lean{exists_time_alpha_collapse_order_one}).
+
+\begin{example}[The small-time restriction is needed; \stLean]\label{ex:quaternion}
+In the quaternions $\mathbb H$ take $L=i$, $E=j$ (so $EL=-LE$) and
+$F(\tau)=e^{\tau i}+\tau^{k+1}j$. Then \eqref{eq:hypk} holds with $K=0$ and $E\ne0$, but
+$B_k(i,j,\pi)=0$ for every $k$, and $\norm{F(\pi/n)^n-e^{\pi i}}\le C/n^{k+1}$ for some $C$ and all
+$n\ge1$: at $t=\pi$ the rate $n^{-k}$ is not attained. Lean:
+\lean{exactBias_quaternion_pi_eq_zero}, \lean{quaternion_chernoff_faster_at_pi} (the vanishing
+mechanism: \lean{duhamelIntegral_eq_zero_of_anticommute}). The zero set of $B$ is characterized
+in Theorem~\ref{thm:Bzeros} below: here the eigenvalues $\pm i$ of $L$ differ by $2\pi i/\pi$.
+\end{example}
+
+\begin{observation}[\stNum]
+Experiment N9 (20 checks) verifies the order-$k$ expansion, the exact rate, order-$k$ Richardson
+extrapolation and the quaternion example numerically.
+\end{observation}
+
+\begin{remark}[Literature]
+For unitary Trotter--Suzuki products, Rendon, Watkins and Wiebe show that $\tilde U_s(t)=
+S_{2k}(st)^{1/s}$, $s=1/r$, extends smoothly in $s$ near $0$ and estimate the derivatives of the
+effective Hamiltonian \cite[Lemma~1, \S3.2]{RendonWatkinsWiebe2024}; Watson and Watkins use the
+resulting analyticity in $s$ near $s=0$ for Richardson extrapolation and polynomial interpolation
+of Trotter data \cite{WatsonWatkins2024}. Koudjinan \cite{Koudjinan2026a} derives even asymptotic
+expansions of Chernoff products built from centered differences and combines them with Richardson
+extrapolation, obtaining super-fast rates in the analytic setting, as an answer to Problem~30 of
+the open-problem collection \cite{MadouRemizovVafadar2024}. Theorem~\ref{thm:orderk} is only the
+first term of such expansions, for bounded generators, but with an explicit constant, a formal
+proof and the nondegeneracy statement of Proposition~\ref{prop:Bksmall}.
+\end{remark}
+
+\subsection{Positivity and an order barrier}\label{subsec:positivity}
+The naive statement ``positivity-preserving Chernoff functions have bounded order'' is false:
+positive schemes of any weak order exist (cubature on Wiener space, weak Taylor schemes with
+discrete random variables); we do not use this and do not claim anything about it. What we prove is
+a barrier for a specific class: convex combinations of splitting compositions with forward steps
+in the positive (Markov) part. A composition
+$e^{a_0\tau A}e^{b_0\tau B}\cdots e^{a_{m-1}\tau A}e^{b_{m-1}\tau B}$ with $\sum_ia_i=\sum_ib_i=1$
+has, in the free algebra generated by $A,B$, word coefficients
+$c(AB)=\sum_ib_ic_i$, $c(AAB)=\tfrac12\sum_ib_ic_i^2$, $c(ABB)=\tfrac12\sum_ia_i(1-Y_i)^2$ with
+$c_i=a_0+\dots+a_i$, $Y_i=b_0+\dots+b_{i-1}$; the exact exponential has $\tfrac12,\tfrac16,\tfrac16$.
+For a mixture $\sum_kw_kP_k(\tau)$ these coefficients are $w$-averages.
+
+\begin{theorem}[Mixture barrier; \stLean{} in quadrature form]\label{thm:posbarrier}
+Let $K,m\in\N$, weights $w_k\ge0$ with $\sum_{k<K}w_k=1$, and real $a_{ki},b_{ki}$ with
+$b_{ki}\ge0$ and $\sum_{i<m}a_{ki}=\sum_{i<m}b_{ki}=1$ for each $k$. Then, writing
+$\langle\cdot\rangle$ for the $w$-average over $k$,
+\[
+\Bigl(\bigl\langle\textstyle\sum_ib_ic_i^2\bigr\rangle-\tfrac13\Bigr)
++\Bigl(\bigl\langle\textstyle\sum_ia_i(1-Y_i)^2\bigr\rangle-\tfrac13\Bigr)
+-2\Bigl(\bigl\langle\textstyle\sum_ib_ic_i\bigr\rangle-\tfrac12\Bigr)\ \ge\ \frac1{12m^2}.
+\]
+In particular the three averaged third-order conditions $\langle\sum b_ic_i\rangle=\tfrac12$,
+$\langle\sum b_ic_i^2\rangle=\tfrac13$, $\langle\sum a_i(1-Y_i)^2\rangle=\tfrac13$ cannot hold
+simultaneously. The $a_{ki}$ are unrestricted in sign.
+\end{theorem}
+\noindent Lean: \lean{mixture_third_order_residual_lower_bound},
+\lean{mixture_forward_splitting_order_barrier}. The proof rests on the identity
+$\sum_ib_ic_i^2+\sum_ia_i(1-Y_i)^2-2\sum_ib_ic_i+\tfrac13=\sum_i\int_{Y_i}^{Y_{i+1}}(c_i-y)^2\,dy
+\ge\tfrac1{12}\sum_ib_i^3\ge\tfrac1{12m^2}$ (\lean{thirdDefect_eq_sum_stairIntegral},
+\lean{thirdDefect_ge_sum_cube}, \lean{thirdDefect_ge_inv}); the left side is affine in the word
+coefficients, so the bound passes to mixtures. The bound $\sum b_i^3/12$ is attained by Strang
+splitting, for which the defect is exactly $1/12$ (\lean{strang_thirdDefect}).
+
+\emph{What is and is not formalized.} Lean proves the statement about the real numbers
+$a_{ki},b_{ki},w_k$ above. The reduction of ``the mixture has order $3$'' to the three averaged
+identities (the word-coefficient formulas) is \emph{not} formalized; it was checked numerically
+(Experiment N8, part P1, to $10^{-13}$). For a single composition ($K=1$) the barrier is the
+classical result that splitting methods of order higher than two need negative coefficients
+\cite{Sheng1989,Suzuki1991,BlanesCasas2005}; with signed weights (multi-product splitting) order
+three and higher is attained \cite{Chin2008}. We did not find the statement for mixtures with
+nonnegative weights stated explicitly; the proof is elementary.
+
+\begin{proposition}[Euler-type transport mixtures; \stLean{} in quadrature form]\label{prop:eulerbarrier}
+For $L=b(x)\partial_x$ and compositions of moves $y\mapsto y+\lambda_i\tau b(y)$, put
+$S=\sum_i\lambda_i$ and $P=\sum_{j<i}\lambda_j\lambda_i$. No mixture with weights $w_k\ge0$
+satisfies the second-order conditions $\langle S\rangle=1$, $\langle S^2\rangle=1$,
+$\langle P\rangle=\tfrac12$; the signed Richardson mixture $2E(\tau/2)^2-E(\tau)$ satisfies all three.
+\end{proposition}
+\noindent Lean: \lean{euler_mixture_not_second_order}, \lean{richardson_signed_mixture_second_order}
+(using $2P=S^2-\sum\lambda_i^2$, \lean{two_eulerPair}). The reduction of order two to these three
+conditions is again not formalized.
+
+\begin{remark}[Consequences for the leading bias and for extrapolation]
+For the class of Theorem~\ref{thm:posbarrier} the tangency order is at most $2$, so
+Theorem~\ref{thm:orderk} applies with $k\le2$ and the leading bias $n^{-k}B_k$ of
+Section~\ref{sec:estimators} cannot be removed by the choice of a positive mixture alone: removing
+it requires signed weights, i.e.\ Richardson extrapolation (Proposition~\ref{prop:richk}), which
+gives up positivity of the combined operator. That $B_k\ne0$ in a concrete case still has to be
+checked (Proposition~\ref{prop:Bksmall}); for $L=\partial^2+c(x)$, $B=\partial^2$, $A=c$ the
+third-order defect is $E_3\mathbf 1=2\bar\gamma c'^2+\bar\delta c''''$ with
+$\bar\gamma+\bar\delta\ge1/(24m^2)$ (\stPaper, computation in the free algebra, not formalized).
+\end{remark}
+
+\begin{observation}[\stNum]
+Experiment N8 (14 checks): a convex mixture of two Strang splittings has local slope $2.96$ (order
+$2$); a positive Euler mixture has local slope $2.02$ (order $1$) and the Richardson mixture $3.01$
+(order $2$). The same experiment checks a jet-based Gauss--Christoffel construction of positive schemes
+(orders $1$--$4$ observed under uniform ellipticity); this construction is outside the class of
+Theorem~\ref{thm:posbarrier}. A side result: the $4\times4$ Hankel matrix of the standard Gaussian
+moments has determinant $12=\prod_{k<4}k!$, not the pairwise product $24$
+(\lean{gaussian_hankel_four_det}).
+\end{observation}
+
+%% ======================================================================
+\section{Generators of contraction semigroups, Neklyudov's theorem and aliasing}\label{sec:semigroups}
+
+This section treats genuinely unbounded generators. Throughout, $X$ is a real Banach space and
+$S,S_1,S_2$ are strongly continuous \emph{contraction} semigroups on $X$ with generators
+$L,L_1,L_2$, in the formalization of the \texttt{FracLap} library \cite{FracLap}
+(\texttt{StronglyContinuousContractionSemigroup}). We write $f\in D(L^2)$ if $f\in D(L)$ and
+$Lf\in D(L)$, and similarly for $D(L^k)$ (in Lean: chains \lean{IsGenStep}, or \lean{sqDomain}).
+Chernoff functions are maps $F:[0,\infty)\to\mathcal L(X)$; no continuity in $\tau$ and no
+$F(0)=\Id$ are assumed unless stated. In contrast with Subsection~\ref{subsec:unbounded}, the
+limit object here is a $C_0$-semigroup, and the conclusions concern its generator. The Lean
+modules of this section are listed in Appendix~\ref{app:table}.
+
+\subsection{Stability on $D(L^2)$}
+
+\begin{theorem}[Semigroup-level stability; \stLean]\label{thm:sgstab}
+If $f\in D(L_1^2)\cap D(L_2^2)$ and $t>0$, then
+\[
+\norm{L_1f-L_2f}\le\frac{\norm{S_1(t)f-S_2(t)f}}t+\frac t2\bigl(\norm{L_1^2f}+\norm{L_2^2f}\bigr).
+\]
+\end{theorem}
+\noindent Lean: \lean{inverse_semigroup_stability}, from the Taylor bound
+$\norm{S(\tau)f-f-\tau Lf}\le\frac{\tau^2}2\norm{L^2f}$ on $D(L^2)$ (\lean{taylor_remainder_le}).
+
+\begin{theorem}[Chernoff stability for unbounded generators; \stLean]\label{thm:sgchernoff}
+Let $M,K,K'\ge0$, $\delta\ge0$, and $f\in D(L_1)\cap D(L_2)$. Assume for $i=1,2$ and all
+$0\le\tau\le\delta$:
+\begin{itemize}
+\item stability $\norm{F_i(\tau)^k}\le M$ for all $k\in\N$;
+\item quadratic tangency at $f$: $\norm{F_i(\tau)f-f-\tau L_if}\le K\tau^2$;
+\item the orbit bound at $L_if$: $\norm{F_i(\tau)L_if-L_if}\le K'\tau$.
+\end{itemize}
+Then for all $t>0$ and $n\ge1$ with $t\le n\delta$,
+\[
+\norm{L_1f-L_2f}\le\frac{\norm{F_1(t/n)^nf-F_2(t/n)^nf}}{t}+t\,Q,\qquad Q=2MK+MK' .
+\]
+\end{theorem}
+\noindent Lean: \lean{inverse_chernoff_unbounded_stability}; the same estimate for arbitrary
+vectors $g_i$ in place of $L_if$ is \lean{inverse_chernoff_vector_stability}. It rests on the
+expansion $\norm{F(t/n)^nf-f-tg}\le(MK/n+MK'/2)t^2$ for $n\ge1$, $t\le n\delta$
+(\lean{chernoff_expansion}). The hypotheses are not vacuous: on $D(L^2)$ the family $F=S$
+satisfies them with $M=1$, $K=\norm{L^2f}/2$, $K'=\norm{L^2f}$ for every $\delta$
+(\lean{semigroup_chernoff_hypotheses}). Compared with Theorem~\ref{thm:unbdd}, the constant is
+explicit in the tangency constant $K$ and the orbit constant $K'$, and the conclusion concerns the
+generators of the limit semigroups.
+
+\subsection{Chernoff data determine the generator}
+
+\begin{theorem}[Identification of $Lf$ from Chernoff limits; \stLean]\label{thm:genfromdata}
+Let $\delta>0$, $M,K,K'\ge0$, $f,g\in X$, and let $F$ satisfy, for $0\le\tau\le\delta$,
+$\norm{F(\tau)^k}\le M$ ($k\in\N$), $\norm{F(\tau)f-f-\tau g}\le K\tau^2$ and
+$\norm{F(\tau)g-g}\le K'\tau$. If $F(t/n)^nf\to S(t)f$ as $n\to\infty$ for all sufficiently small
+$t>0$, then $f\in D(L)$ and $Lf=g$.
+\end{theorem}
+\noindent Lean: \lean{generator_eq_of_chernoff_tendsto}. No a priori assumption $f\in D(L)$ is
+made. Two families with approximately equal finite-$n$ data,
+$\norm{F_1(t/n)^nf-F_2(t/n)^nf}\le\eps t$ for arbitrarily small $t$ and some admissible $n$, have
+equal tangent vectors (\lean{chernoff_vector_eq}, \lean{generator_apply_eq_of_chernoff_agree});
+exact agreement for all $n$ along times accumulating at $0$ suffices (\lean{agree_of_agree_on}).
+
+\begin{theorem}[Equality of semigroups from Chernoff data on a core; \stLean]\label{thm:sgeq}
+Let $\delta\ge0$ and let $F_1,F_2$ satisfy $\norm{F_i(\tau)^k}\le M$ for $0\le\tau\le\delta$,
+$k\in\N$. Let $D_0$ be a core of $L_1$ (that is, $D_0\subseteq D(L_1)$ and every $f\in D(L_1)$ is
+the limit in the graph norm of a sequence from $D_0$) with $D_0\subseteq D(L_2)$. Assume that every
+$f\in D_0$ satisfies the quadratic tangency and orbit bounds of Theorem~\ref{thm:sgchernoff} for
+both families, with constants $K(f),K'(f)$, and that for every $f\in D_0$ and $\eps>0$ there are
+$0<t<\eps$ and $n\ge1$ with $t\le n\delta$ and $\norm{F_1(t/n)^nf-F_2(t/n)^nf}\le\eps t$. Then
+$S_1=S_2$; in particular $D(L_1)=D(L_2)$ and $L_1=L_2$.
+\end{theorem}
+\noindent Lean: \lean{semigroup_eq_of_chernoff_data}. Ingredients: transfer from a core by
+closedness (\lean{generator_extends_of_core}), maximality of generators via the resolvent
+(\lean{generatorDomain_le_of_extends}), and \lean{semigroup_eq_of_core}. Since $D(L_1^2)$ is a
+core of $L_1$ (\lean{isGeneratorCore_sqDomain}), one may take $D_0=D(L_1^2)$; this version
+requires $D(L_1^2)\subseteq D(L_2)$ (\lean{semigroup_eq_of_chernoff_data_sqDomain}). The
+semigroup-level analogue, $S_1(t)f=S_2(t)f$ for $t$ accumulating at $0$ and all $f\in D(L_1^2)$,
+gives $S_1=S_2$ under $D(L_1^2)\subseteq D(L_2^2)$
+(\lean{semigroup_eq_of_trajectories_agree_sqDomain}).
+
+\begin{remark}[Limitations]\label{rem:sglimits}
+(i) Only \emph{contraction} semigroups are covered, because this is what the library provides.
+(ii) The domain inclusions $D_0\subseteq D(L_2)$ (resp.\ $D(L_1^2)\subseteq D(L_2)$,
+$D(L_1^2)\subseteq D(L_2^2)$) are hypotheses: we do not derive them from the data. (iii) The
+tangency is quadratic and the orbit bound is assumed at every core vector; whether the orbit bound
+can be dropped for Chernoff functions with $F(0)=\Id$ remains open (Problem~\ref{op:orbit}).
+(iv) Stability $\norm{F_i(\tau)^k}\le M$ is assumed uniformly for $0\le\tau\le\delta$; this cannot
+be dropped (Subsection~\ref{subsec:powerbound}).
+\end{remark}
+
+\subsection{The rate $t^2/n$ and the Duhamel leading term}
+
+\begin{theorem}[Rate; \stLean]\label{thm:sgrate}
+Let $M,K\ge0$ and let $F$ satisfy $\norm{F(\tau)^k}\le M$ for all $\tau\ge0$, $k\in\N$, and the
+second-order consistency $\norm{F(\tau)g-S(\tau)g}\le K\tau^2\norm{L^2g}$ for all $\tau\ge0$ and
+$g\in D(L^2)$. Then for $f\in D(L^2)$, $t\ge0$, $n\ge1$,
+\[
+\norm{F(t/n)^nf-S(t)f}\le\frac{MKt^2}{n}\norm{L^2f}.
+\]
+\end{theorem}
+\noindent Lean: \lean{chernoff_rate_family}, via the discrete Duhamel identity
+\[
+A^nf-S(n\tau)f=\sum_{k<n}A^{n-1-k}(A-S(\tau))S(k\tau)f
+\]
+(\lean{discrete_duhamel}). Variants
+with a consistency set invariant under $S$:
+\lean{chernoff_rate_unbounded_of_invariant} and \lean{chernoff_rate_unbounded}. The mechanism is the standard one behind Chernoff's theorem
+\cite{Chernoff1968}; we claim only the formal proof with the explicit constant.
+
+\begin{theorem}[Duhamel leading term, bounded defect; \stLean]\label{thm:sgduhamel}
+In addition to the hypotheses of Theorem~\ref{thm:sgrate}, let $Q\in\mathcal L(X)$, $K_3\ge0$ and
+$\norm{F(\tau)g-S(\tau)g-\tau^2Qg}\le K_3\tau^3\norm{L^3g}$ for all $\tau\ge0$, $g\in D(L^3)$. Let
+$f\in D(L^3)$, $t\ge0$, and suppose that for $0\le s\le t$ one has $QS(s)f\in D(L^2)$ with
+$\norm{LQS(s)f}\le c_1$, $\norm{L^2QS(s)f}\le c_2$. Then for $n\ge1$
+\[
+\Bigl\|F(t/n)^nf-S(t)f-\frac tn\int_0^tS(t-s)QS(s)f\,ds\Bigr\|\le
+\frac{MK_3t^3\norm{L^3f}+MKc_2t^4+t^3(c_1+\norm Q\norm{Lf})}{n^2}.
+\]
+\end{theorem}
+\noindent Lean: \lean{chernoff_duhamel_bias_family}. For unbounded leading defects there is a
+path version with an explicit remainder $nM\delta_3+n\tau^2\eps+n\tau^3(c_1+\ell)$ for a Lipschitz
+path $q(s)$ in $D(L)$ (\lean{chernoff_leading_term_integral}; discrete form
+\lean{chernoff_leading_term_discrete}). This is a Duhamel expansion for unbounded generators
+under the stated regularity; verifying the hypotheses on $QS(s)f$ for concrete schemes is left
+open (Problem~\ref{op:Bnonzero}).
+
+\begin{proposition}[Backward Euler; \stLean]\label{prop:beuler}
+Let $J_\tau=(\Id-\tau L)^{-1}$ for $\tau>0$ ($J_0=\Id$). For $f\in D(L^2)$, $t\ge0$, $n\ge1$,
+\[
+\norm{J_{t/n}^nf-S(t)f}\le\frac32\,\frac{t^2}{n}\norm{L^2f},
+\]
+and for $f\in D(L^4)$, $t>0$,
+\[
+\Bigl\|J_{t/n}^nf-S(t)f-\frac{t^2}{2n}S(t)L^2f\Bigr\|\le
+\frac{\tfrac{13}6t^3\norm{L^3f}+\tfrac34t^4\norm{L^4f}}{n^2}.
+\]
+\end{proposition}
+\noindent Lean: \lean{backward_euler_rate}, \lean{backward_euler_duhamel_bias} (consistency
+\lean{backwardEuler_consistency_two}: $\norm{J_\tau g-S(\tau)g}\le\frac32\tau^2\norm{L^2g}$, and
+\lean{backwardEuler_consistency_three}). Here $Q=L^2/2$ is unbounded and the path version is used.
+Rates $O(t^2/n)$ on $D(L^2)$ for Euler's formula are classical, for bounded $C_0$-semigroups, see
+\cite[Thm.~1.1(i)]{GomilkoTomilov2013} and the references there; new here are only the explicit
+constants for contraction semigroups and the formal proofs. We did not check whether the explicit
+second-order term with these constants appears in the literature.
+
+\subsection{Quantitative Neklyudov theory}\label{subsec:neklyudov}
+
+\begin{theorem}[Bounded case: uniform rate $\Leftrightarrow$ quadratic tangency; \stLean]\label{thm:qnek}
+Let $R$ be a normed $\R$-algebra with $\norm{\mathbf 1}=1$, $T>0$, $\beta,\lambda\ge0$, and
+$S:\R\to R$ with $S(r)^m=S(mr)$ for all $m\in\N$, $r\in\R$, and $\norm{S(r)}\le\beta$,
+$\norm{S(r)-\mathbf1}\le\lambda r$ for $r\in[0,T]$ (for instance $S(r)=e^{rL}$).
+\begin{enumerate}
+\item If $\norm{F(t/j)^j-S(t)}\le C/j$ for all $j\ge1$ and $t\in[0,T]$, then
+  $\norm{F(s)-S(s)}\le K s^2$ for $0<s\le s_0$, with
+  $K=8C/c^2$, $s_0=c/(2(1+(8\beta C)^2))\le T$, $c=T/(1+4\lambda(\beta+1)T)$ (here $C\ge0$).
+  No power bound on $F$ is assumed. If moreover $\norm{S(r)-\mathbf1-rL}\le\mu r^2$ on $[0,T]$,
+  ($\mu\ge0$), then there are $K'\ge0$, $s_0'>0$ with $\norm{F(s)-\mathbf1-sL}\le K's^2$ for
+  $0<s\le s_0'$.
+\item Conversely, if $n\ge1$, $M,\beta\ge0$, $\norm{F(t/n)-S(t/n)}\le K(t/n)^2$, $\norm{F(t/n)^j}\le M$ and
+  $\norm{S(t/n)^m}\le\beta$ for $j,m<n$, then $\norm{F(t/n)^n-S(t)}\le M\beta Kt^2/n$.
+\end{enumerate}
+\end{theorem}
+\noindent Lean: \lean{chernoff_rate_forces_quadratic_tangency} (pointwise form
+\lean{chernoff_rate_forces_quadratic_tangency_at}), \lean{chernoff_rate_forces_generator_tangency},
+\lean{chernoff_rate_of_quadratic_tangency}. In the bounded case the power bound in (2) is
+automatic: if $\norm{S(r)-\mathbf1}\le\lambda r$ on $[0,T]$ and $\norm{F(s)-S(s)}\le Ks^2$ for
+$0<s\le s_0$, then $\norm{F(t/n)^n-S(t)}\le e^{(\lambda+Ks_0)t}e^{\lambda t}Kt^2/n$ for $t\le T$,
+$t/n\le s_0$ (\lean{chernoff_rate_of_quadratic_tangency_bounded}); together with (1) this is the
+equivalence ``uniform rate $\Leftrightarrow$ quadratic tangency'' without any power-bound
+hypothesis. The key step is the linear-in-$\norm{A-B}$ telescoping
+bound $n\norm{A-B}\le\norm{A^n-B^n}+\norm{A-B}\bigl(\beta\sum_{j<n}\eps_j+n\gamma(\beta+1)\bigr)$
+(\lean{nsmul_norm_sub_le}).
+
+\begin{theorem}[Ces\`aro tangency; \stLean]\label{thm:cesaro}
+For $G\in\mathcal L(X)$, $n\ge1$, $t\ne0$:
+$\frac1n\sum_{k<n}G^k\bigl(\tfrac nt(Gf-f)\bigr)=\tfrac1t(G^nf-f)$ (\lean{cesaro_mean_eq}). If
+$f\in D(L^2)$, $t>0$ and $\norm{G^nf-S(t)f}\le\delta$, then
+\[
+\Bigl\|\frac1n\sum_{k<n}G^k\Bigl(\frac nt(Gf-f)\Bigr)-Lf\Bigr\|\le\frac\delta t+t\norm{L^2f}.
+\]
+\end{theorem}
+\noindent Lean: \lean{cesaro_tangency_semigroup} (with $G=F(t/n)$). With a rate
+$\delta=C_ft/n$ this is tangency in the sense of the iterated limit
+$\lim_{t\to0}\lim_{n\to\infty}$, with an explicit rate, and it needs no hypothesis on
+$D(F'(0))$; it is a quantitative analogue of the averaged (resolvent) identification of the
+generator in \cite[Lemma~2]{Neklyudov2008}. A rate of the form $Ct^2/n$ for all $n\ge1$ is
+degenerate: at $n=1$ it already gives
+$\norm{F(t)f-f-tLf}\le(C+\norm{L^2f})t^2$ (\lean{tangency_from_rate_at_one}).
+
+\begin{proposition}[Two counterexamples; \stLean]\label{prop:nekcex}
+\begin{enumerate}
+\item \emph{A strong $O(1/n)$ rate does not give pointwise tangency.} On $\ell^\infty(\N)$ (as
+  bounded functions on $\N$, acting by multiplication) let $F(\tau)=w_\tau$ with $w_\tau(k)=-1$ if
+  $(k+1)\tau\ge1$ and $w_\tau(k)=1$ otherwise, and $h(k)=1/(k+1)$. Then $\norm{F(\tau)^j}\le1$,
+  $\norm{F(t/n)^nh-h}\le2t/n$ for all $n\ge1$, $t>0$ (convergence to $S\equiv\Id$, $L=0$, with rate
+  $O(1/n)$), but $\tau^{-1}(F(\tau)h-h)$ has no limit as $\tau\downarrow0$; indeed
+  $\norm{F(\tau)h-h}\ge\tau$ for $0<\tau\le1$. The operator-norm rate fails
+  ($\norm{w_\tau^n-\Id}\ge2$ for odd $n$), consistent with Theorem~\ref{thm:qnek}.
+\item \emph{Data of Neklyudov's type carry no tangency information without his density hypothesis.}
+  On $X=\R$ let $F(\tau)=1$ for rational $\tau$ and $F(\tau)=-1$ for irrational $\tau$. Then
+  $\abs{F}\le1$ and $F(p/n)^n=1=S(p)$ for all $p\in\mathbb Q$, $n\ge1$ ($S\equiv1$), so the data
+  at times $p\in\mathbb Q_+$ coincide exactly with those of the limit semigroup, but $F$ has no
+  right derivative at $0$, i.e.\ $D(F'(0))=\{0\}$.
+\end{enumerate}
+\end{proposition}
+\noindent Lean: \lean{strong_rate_without_tangency} (with \lean{signFlip_rate},
+\lean{signFlip_no_rate}, \lean{signFlip_pow_odd_far}), \lean{rational_sampling_without_derivative}.
+In (2) the conclusion of \cite[Thm.~1]{Neklyudov2008} still holds trivially ($Z=0$ extends
+$F'(0)$, whose domain is $\{0\}$); what fails is any link between $F$ and the generator. So (2)
+shows that hypothesis~3) cannot be dropped if the conclusion is to say anything about $F$, not that
+Theorem~1 becomes false without it.
+
+\subsection{Strong rates on $D(L^2)$ and one-step tangency}\label{subsec:onestep}
+For unbounded generators the analogue of Theorem~\ref{thm:qnek}(1) fails. Let $L$ be normal and
+put $\norm f_{D(L^2)}=\norm{(\Id+\abs L^2)f}$. Consider the hypothesis
+\begin{equation}\label{eq:strongrate}
+\sup_{0\le t\le T}\norm{F(t/n)^nf-e^{tL}f}\le\frac Cn\,\norm f_{D(L^2)}\qquad
+(f\in D(L^2),\ n\ge1).
+\end{equation}
+
+\begin{proposition}[A diagonal counterexample; \stPaper]\label{prop:diagcex}
+On the complex Hilbert space $\ell^2(\N)$ let $(Lf)_k=i\omega_kf_k$ with real $\omega_k\to\infty$,
+$W_k=1+\omega_k^2$, $T,C>0$, $s_k=2T/(CW_k)$, and $(F(s)f)_k=e^{is\omega_k}m(s/s_k)f_k$, where
+$m:[0,\infty)\to[-1,1]$ is continuous, $m=1$ on $[0,1]$ and $m=-1$ on $[2,\infty)$. Then $F$ is a
+strongly continuous family of contractions with $F(0)=\Id$ satisfying \eqref{eq:strongrate}, but
+for every $\beta>1$ the quotient $\norm{(F(s)-e^{sL})f}/(s^\beta\norm f_{D(L^2)})$ is unbounded
+over $f\ne0$ as $s\downarrow0$.
+\end{proposition}
+\begin{proof}
+All operators are diagonal and $\norm{e_k}_{D(L^2)}=W_k$, so it suffices to bound the $k$-th
+coordinate of the error by $CW_k/n$. Let $t\le T$ and $s=t/n$. If $s\le s_k$, then
+$F_k(s)^n=e^{it\omega_k}$ and the error vanishes. If $s>s_k$, then $n<t/s_k\le CW_k/2$, so the
+error, which is at most $2$, is smaller than $CW_k/n$. At $s=2s_k$ the one-step error on $e_k$
+equals $2$, so the quotient equals $2(C/(4T))^\beta W_k^{\beta-1}\to\infty$, while $2s_k\to0$.
+Strong continuity follows from dominated convergence.
+\end{proof}
+
+\begin{proposition}[The commuting case; \stPaper]\label{prop:diagconv}
+Let $L$ be as in Proposition~\ref{prop:diagcex} and let $F(s)$ be diagonal contractions satisfying
+\eqref{eq:strongrate}. Then $\norm{(F(s)-e^{sL})f}\le(8C/T)\,s\,\norm f_{D(L^2)}$ for $0<s\le T/4$,
+and by Proposition~\ref{prop:diagcex} the exponent $1$ cannot be improved.
+\end{proposition}
+\begin{proof}
+Fix $k$, write $W=W_k$, $a=F_k(s)e^{-is\omega_k}$ and $N=\lfloor T/s\rfloor\ge4$. Applying
+\eqref{eq:strongrate} at $t=Ns$ with $n=N$ and at $t=(N-1)s$ with $n=N-1$ gives
+$\abs{a^N-1}\le CW/N$ and $\abs{a^{N-1}-1}\le CW/(N-1)$. If $CW/(N-1)\le\frac12$, then
+$\abs a^{N-1}\ge\frac12$ and $\abs{a-1}=\abs{a^N-a^{N-1}}/\abs a^{N-1}\le4CW/(N-1)$; otherwise
+$\abs{a-1}\le2<4CW/(N-1)$. As $N-1\ge T/(2s)$, we get $\abs{a-1}\le8CWs/T$, and summing over the
+coordinates gives the claim.
+\end{proof}
+\noindent For a fixed vector the normalisation ``for all $n\ge1$'' in \eqref{eq:strongrate} is
+inessential: if $T_n$ are bounded operators and $\rho(n)>0$, then $\norm{T_nf}\le M\rho(n)$ for all
+$n\ge n_0$ and some $M$ if and only if $\norm{T_nf}\le M'\rho(n)$ for all $n$ and some $M'$
+(an elementary observation); the form with $n\ge n_0$ is the one used in Problem~30 of
+\cite{MadouRemizovVafadar2024}. The same argument, with a dyadic decomposition in $\abs L$, applies with a different
+absolute constant to normal $L$ and $F(s)$ commuting with the spectral measure of $L$. Variants of
+\eqref{eq:strongrate} with $Ct^\gamma/n$ on the right are trivial for $\gamma\ge2$ (take $n=1$) and
+fail for $\gamma<2$ (the same construction, with the defect placed at $s\sim W_k^{-1/\gamma}$).
+Whether \eqref{eq:strongrate} implies $\norm{(F(s)-e^{sL})f}=O(s)\norm f_{D(L^2)}$ for
+non-commuting $F$ on a Banach space is open (Problem~\ref{op:onestep} in Section~\ref{sec:open}).
+
+\subsection{Comparison with Neklyudov 2008}\label{subsec:nekcompare}
+We quote \cite[Thm.~1]{Neklyudov2008} (Russian original, p.~582--583; our translation). Let $X$
+be a Banach space, $\mathcal L(X)$ the bounded operators with the strong operator topology, and
+$F'(0)\psi=\lim_{h\to0}h^{-1}(F(h)\psi-F(0)\psi)$ on the set $D(F'(0))$ of all $\psi$ for which
+the limit exists.
+\begin{quote}
+\emph{Let $t\in\R$ and let $\{n_k\}$ be a subsequence of the sequence $\{n!\}$. Let
+$F:[0,\infty)\to\mathcal L(X)$ satisfy: 1) $F(0)=I$, $\norm{F(s)}\le e^{as}$, $s>0$, where
+$a\in\R$; 2) $\lim_{k\to\infty}\{F(t/n_k)\}^{n_kp}f$ exists for all $f\in A\subset X$,
+$p\in\mathbb Q\cap[0,\infty)$, where $\overline A=X$; 3) $D(F'(0))$ is dense in $X$. Then there
+is a generator $Z$ of a $C_0$-semigroup $T_s$ such that: 1) $D(Z)\supset D(F'(0))$ and
+$Zf=F'(0)f$ for $f\in D(F'(0))$; 2) $T_{tp}f=\lim_{k\to\infty}\{F(t/n_k)\}^{n_kp}f$ for all
+$f\in X$ and $p\in\mathbb Q\cap[0,\infty)$.}
+\end{quote}
+(The closing remark of \cite{Neklyudov2008} allows condition 1) to be replaced by
+$F(0)=I$, $\norm{F^m(s/n)}\le M\exp(ams/n)$ for $n,m\in\N$, $s>0$, with fixed $M>1$, $a\in\R$.) This is an existence theorem: from convergence of
+Chernoff products on a dense set and density of $D(F'(0))$ it produces a semigroup whose generator
+extends $F'(0)$. It contains no rates and no stability.
+
+\emph{Where our results are stronger or complementary.}
+(a) \emph{Quantitative identification}: Theorems~\ref{thm:stability}, \ref{thm:unbdd},
+\ref{thm:sgchernoff} give Lipschitz bounds for the difference of generators in terms of the
+difference of finite-$n$ Chernoff data, uniformly in $n$, with explicit constants;
+Theorem~\ref{thm:genfromdata} recovers $Lf$ itself from the data without assuming $f\in D(L)$.
+(b) \emph{Bounded equivalence}: Theorem~\ref{thm:qnek} shows that a uniform operator-norm rate
+$O(1/n)$ is equivalent to quadratic tangency $F(s)=S(s)+O(s^2)$, with explicit constants and
+without a priori power bounds; Neklyudov's theorem has tangency as a hypothesis (via $F'(0)$) and
+no rate in either direction. (c) \emph{Role of the density hypothesis}: in his theorem the density
+of $D(F'(0))$ is assumed and not discussed; Proposition~\ref{prop:nekcex}(2) shows that without it
+the data at times in $t\mathbb Q_+$ can be reproduced exactly by an $F$ with $D(F'(0))=\{0\}$, and
+Proposition~\ref{prop:nekcex}(1) shows that a strong rate on a vector does not place it in
+$D(F'(0))$. Theorem~\ref{thm:cesaro} gives a form of tangency that survives in that example.
+
+\emph{Where we are not stronger.} We do not reprove, quantitatively or otherwise, the
+\emph{existence} part of his theorem for unbounded generators: in all our results for unbounded
+$L$ the limit semigroup (or the generator) is given, while Neklyudov constructs it from the
+convergence of Chernoff products alone, for semigroups with $\norm{F(s)}\le e^{as}$ (we treat only
+contraction semigroups). We also have no rate for the resolvent convergence
+$(z-Z_k)^{-1}\to(z-Z)^{-1}$, $Z_k=\frac{n_k}t(F(t/n_k)-I)$, that is the core of his Lemma~2, and
+nothing corresponding to his Corollaries~2--5 (precompactness criteria, Trotter case).
+
+\subsection{Zeros of $B$ and aliasing}\label{subsec:aliasing}
+Here $L,E$ are complex $N\times N$ matrices, and $B=t\int_0^te^{(t-s)L}Ee^{sL}\,ds$ as in
+Section~\ref{sec:duhamel}. Put $\varphi_t(a,b)=\int_0^te^{(t-s)a}e^{sb}\,ds$ for $a,b\in\C$.
+
+\begin{theorem}[Zeros of $B$ are aliased pairs; \stLean]\label{thm:Bzeros}
+Let $t\ne0$. (1) For $L=\mathrm{diag}(d)$: $B_{ij}=tE_{ij}\varphi_t(d_i,d_j)$, and
+$\varphi_t(a,b)=0$ iff $a\ne b$ and $e^{ta}=e^{tb}$, iff $a-b\in\frac{2\pi i}t(\mathbb Z\setminus\{0\})$.
+Hence $B=0$ iff every nonzero entry $E_{ij}$ sits on an aliased pair, i.e.\
+$d_i-d_j\in\frac{2\pi i}t(\mathbb Z\setminus\{0\})$. (2) For diagonalizable $L=P\,\mathrm{diag}(d)P^{-1}$
+the same holds with $E$ replaced by $P^{-1}EP$. (3) In particular, in (1) or (2), if $E\ne0$ and
+$e^{td_i}\ne e^{td_j}$ whenever $d_i\ne d_j$, then $B\ne0$; for diagonal $L$ this is stated in
+Lean also in the form: $t>0$ and $\abs{\operatorname{Im}d_i}<\pi/t$ for all $i$.
+\end{theorem}
+\noindent Lean: \lean{duhamelBias_diagonal_apply}, \lean{phiKernel_eq_zero_iff},
+\lean{phiKernel_eq_zero_iff_aliased}, \lean{duhamelBias_diagonal_eq_zero_iff_aliased},
+\lean{duhamelBias_diagonalizable_eq_zero_iff}, \lean{duhamelBias_diagonalizable_ne_zero},
+\lean{duhamelBias_diagonal_ne_zero_of_strip}. For $L=\mathrm{diag}(i,-i)$ and off-diagonal $E$,
+$B=0$ at $t=\pi$ (\lean{duhamelBias_diag_I_negI_pi}); this is the mechanism of
+Example~\ref{ex:quaternion}. Non-diagonalizable $L$ is not covered.
+
+\begin{theorem}[Single-time aliasing; \stLean]\label{thm:aliasing}
+Let $L_1=P\,\mathrm{diag}(a)P^{-1}$, $L_2=Q\,\mathrm{diag}(b)Q^{-1}$ with $P,Q$ invertible and
+$t\in\R$. Then $e^{tL_1}=e^{tL_2}$ iff $e^{tb_i}=e^{ta_j}$ for all $(i,j)$ with
+$(Q^{-1}P)_{ij}\ne0$. Consequently:
+\begin{enumerate}
+\item for diagonal pairs and $t\ne0$: $e^{t\,\mathrm{diag}(a)}=e^{t\,\mathrm{diag}(b)}$ iff
+  $a_i-b_i\in\frac{2\pi i}t\mathbb Z$ for all $i$;
+\item for every $t\ne0$ and every $L$ (not necessarily diagonalizable) there is $L'\ne L$ with
+  $e^{tL'}=e^{tL}$ (take $L'=L+\frac{2\pi i}t\Id$);
+\item for the diagonalizable $L_1,L_2$ above: if $t>0$ and all $a_i,b_i$ lie in the strip
+  $\abs{\operatorname{Im}\lambda}<\pi/t$, then $e^{tL_1}=e^{tL_2}$ implies $L_1=L_2$;
+\item for the diagonalizable $L_1,L_2$ above: if $t,t'\ne0$, $t/t'\notin\mathbb Q$,
+  $e^{tL_1}=e^{tL_2}$ and $e^{t'L_1}=e^{t'L_2}$, then $L_1=L_2$; the same holds if
+  $F_i(s/m)^m\to e^{sL_i}$ as $m\to\infty$ for $s\in\{t,t'\}$ and these Chernoff limits of
+  $F_1$ and $F_2$ agree at $s=t$ and $s=t'$;
+\item if $e^{sL_1}=e^{sL_2}$ for all $s\in(0,\eps)$, then $L_1=L_2$ for arbitrary complex matrices.
+\end{enumerate}
+\end{theorem}
+\noindent Lean: \lean{exp_conj_diagonal_eq_iff}, \lean{exp_smul_diagonal_eq_iff},
+\lean{exists_aliased_generator}, \lean{diagonalizable_generator_unique_of_strip},
+\lean{diagonalizable_generator_unique_two_times}, \lean{chernoff_two_times_determine_generator},
+\lean{generator_unique_of_trajectory}. Proposition~\ref{prop:aliasing} is the scalar case of (2).
+These statements are elementary consequences of the classification of matrix logarithms
+\cite{Culver1966,Higham2008} and belong to the aliasing literature
+\cite{Phillips1973,YueThunbergGoncalves2016}; we include them because Theorem~\ref{thm:Bzeros}
+shows that the \emph{same} lattice $\frac{2\pi i}t\mathbb Z$ governs both the non-identifiability of
+$L$ from one snapshot and the vanishing of the leading bias $B$.
+
+\begin{observation}[\stNum]
+Experiment N10 (18 checks) verifies the closed form of $B$ in an eigenbasis, $B=0$ exactly on aliased
+supports, the strip criterion, the quaternion case, the two-time separation and the example of
+Subsection~\ref{subsec:powerbound}.
+\end{observation}
+
+\subsection{The uniform power bound is necessary}\label{subsec:powerbound}
+
+\begin{proposition}[An $\ell^2$ example with $F(0)=\Id$; \stLean]\label{prop:l2}
+On $\ell^2(\N)$ let $m(\tau)=\lceil1/\tau\rceil+2$ and, for $\tau\ne0$, let $F_1(\tau)$ act on the
+coordinates $(u_0,u_1,u_{m(\tau)})=(a,b,c)$ by
+$(a,b,c)\mapsto(a,\ b+\tau a-3c/\tau^2,\ -2c+\tau^2b)$ and fix all other coordinates; $F_1(0)=\Id$,
+$F_2\equiv\Id$, $L_1u=u_0e_1$, $L_2=0$. Let $D$ be the dense subspace of finitely supported vectors.
+Then:
+\begin{enumerate}
+\item $L_1\ne L_2$ (both bounded); for $v\in D$, $\norm{F_1(\tau)v-v-\tau L_1v}\le\tau^2\norm v$ for
+  small $\tau>0$ (so also $o(\tau)$), and $F_2(\tau)v-v-\tau L_2v=0$;
+\item the orbit bound holds: $\norm{F_1(\tau)L_1v-L_1v}\le\tau\norm v$ for $0<\tau\le1$ and all $v$;
+\item $F_1(t/n)^n=F_2(t/n)^n=\Id$ for all $t>0$ and all $n\in3\N$, $n\ge1$ (indeed $F_1(\tau)^3=\Id$),
+  and $F_i(t/n)^ne_0\to e_0$ along all $n$;
+\item each $F_1(\tau)$ is power bounded, but $\sup_{0<\tau\le\delta}\sup_k\norm{F_1(\tau)^k}=\infty$
+  for every $\delta>0$ (indeed $\norm{F_1(\tau)}\ge3/\tau^2$).
+\end{enumerate}
+\end{proposition}
+\noindent Lean: \lean{orbit_bound_necessary_strong} (restated under the name
+\lean{power_bound_necessary_strong}); \lean{no_uniform_power_bound_via_inverse_theorem}
+derives (4) from the uniqueness theorem of Subsection~\ref{subsec:unbounded}. Thus every hypothesis
+of the uniqueness statements of Subsection~\ref{subsec:unbounded} except the \emph{uniform power
+bound} holds, and the conclusion fails: the uniform power bound cannot be dropped. Note what this
+example does \emph{not} show: the orbit bound holds in it, so it is not a counterexample to
+removing the orbit bound (Problem~\ref{op:orbit} stays open); the equality of the limits holds at
+$e_0$, while for core vectors with $v_1\ne0$ the sequence $F_1(t/n)^nv$ has period three and the
+data agree only along $n\in3\N$. For bounded $L$ and operator-norm tangency
+$\norm{F(\tau)-\Id-\tau L}\le C\tau^2$ the power bound is automatic for $k\tau\le T$, so such an
+example must use tangency on a core only.
+
+%% ======================================================================
+\section{Estimators: bias, correction and extrapolation}\label{sec:estimators}
+
+\subsection{The abstract perturbation step}
+\begin{lemma}[Bias expansion; \stLean]\label{lem:bias}
+Let $A:V\to W$ be bounded linear between real normed spaces with $\norm{Av}\ge\sigma\norm v$,
+$\sigma>0$. Let $K\ge0$, $n\ge1$, $Ac_1=-h$, and suppose
+\[
+A\Delta+q+n^{-1}(h+r)+s=0,\quad \norm q\le K\norm\Delta^2,\ \norm r\le K\norm\Delta,\
+\norm s\le K/n^2,
+\]
+with $\norm\Delta\le\rho$, $K\rho\le\sigma/4$, $K/n\le\sigma/4$. Put $E=2(\norm h+K)/\sigma$. Then
+\[
+\norm\Delta\le\frac En,\qquad \Bigl\|\Delta-\frac{c_1}{n}\Bigr\|\le\frac{K(E^2+E+1)}{\sigma n^2}.
+\]
+\end{lemma}
+\noindent Lean: \lean{inverse_chernoff_bias_expansion}; also \lean{gaussNewton_coercive}
+($\norm{Jv}\ge s\norm v\Rightarrow\norm{J^*Jv}\ge s^2\norm v$) and \lean{exists_bias_vector}
+(existence of $c_1$ in finite dimension). The lemma itself is a quantitative implicit-function
+argument and is folklore.
+
+\subsection{The leading bias of least-squares fits}
+Let $\theta\mapsto L(\theta)$ be a smooth finite-dimensional parametrization, $F_\theta$ a
+Chernoff function for $L(\theta)$ satisfying \eqref{eq:hyp2} locally uniformly in $\theta$, $u$ a
+test function (or a finite family), and $y=e^{tL(\theta^*)}u$ exact data. Let $\hat\theta_n$ be a local
+minimizer of $\theta\mapsto\norm{F_\theta(t/n)^nu-y}^2$ near $\theta^*$, and
+$J=\partial_\theta(e^{tL(\theta)}u)|_{\theta^*}$.
+
+\begin{proposition}[Projected Duhamel bias; \stPaper{} (sketch), abstract step \stLean]\label{prop:c1}
+If $J$ is injective, then $\hat\theta_n=\theta^*+c_1/n+O(n^{-2})$ with
+\[
+c_1=-(J^*J)^{-1}J^*\,B(\theta^*)u,\qquad B(\theta)=B(L(\theta),E_2(\theta),t).
+\]
+\end{proposition}
+\begin{proof}[Sketch]
+The normal equations read $J(\hat\theta)^*(F_{\hat\theta}(t/n)^nu-y)=0$. By
+Theorem~\ref{thm:duhamel}, $F_\theta(t/n)^nu=e^{tL(\theta)}u+n^{-1}B(\theta)u+O(n^{-2})$ locally
+uniformly in $\theta$; expanding around $\theta^*$ with $\Delta=\hat\theta_n-\theta^*$ gives the
+equation of Lemma~\ref{lem:bias} with $A=J^*J$ (coercive by injectivity), $h=J^*B(\theta^*)u$,
+quadratic remainder $q$, $r=O(\norm\Delta)$ from the $\theta$-dependence of $J$ and $B$, and
+$s=O(n^{-2})$. Local uniformity in $\theta$ of the constant in Theorem~\ref{thm:duhamel} and the
+existence of $\hat\theta_n$ near $\theta^*$ are assumed here and are not formalized.
+\end{proof}
+
+\begin{remark}[Comparison]
+The inverse-modified-equation result \cite[Thm.~3]{ZhuJinZhuTang2022} gives the \emph{local}
+version: a generator learned from one-step data equals $L-\tau E_2+O(\tau^2)$. Our $c_1$ refers to
+finite-time data and a restricted parametric family; the projection $(J^*J)^{-1}J^*$ and the
+Duhamel convolution replace the local term, and the two agree when the family contains the
+modified generator and $[L,E_2]=0$. Xue--Miao--Wu \cite[Thm.~3.2]{XueMiaoWu2010} give the order of
+the discretization bias of ODE parameter estimators, without the leading coefficient. With the
+commuting shortcut in place of $B$ the predicted $c_1$ was off by $8.5\%$ in the experiment of
+Section~\ref{sec:duhamel} (relative commutator $2.4\%$).
+\end{remark}
+
+\subsection{Bias correction and extrapolation}
+Let $V$ be a real normed space and $\hat\theta_n$ satisfy
+\begin{equation}\label{eq:exp1}
+\norm{\hat\theta_n-\theta^*-c_1/n}\le K/n^2 .
+\end{equation}
+
+\begin{proposition}[Explicit constants; \stLean]\label{prop:extrap}
+\begin{enumerate}
+\item Bias correction: $\norm{(\hat\theta_n-c_1/n)-\theta^*}\le K/n^2$
+  (\lean{bias_corrected_error}).
+\item Richardson: $\norm{(2\hat\theta_{2n}-\hat\theta_n)-\theta^*}\le 3K/(2n^2)$
+  (\lean{richardson_error}); for a ratio $p>1$,
+  $\norm{(p-1)^{-1}(p\hat\theta_{pn}-\hat\theta_n)-\theta^*}\le K(p+1)/(p(p-1)n^2)$
+  (\lean{richardson_ratio_error}).
+\item Sharpness of the raw rate: $\norm{c_1}/n-K/n^2\le\norm{\hat\theta_n-\theta^*}\le\norm{c_1}/n+K/n^2$
+  and $n\norm{\hat\theta_n-\theta^*}\to\norm{c_1}$, while $n\norm{2\hat\theta_{2n}-\hat\theta_n-\theta^*}\to0$
+  (\lean{raw_error_lower}, \lean{raw_error_upper}, \lean{tendsto_mul_raw_error},
+  \lean{tendsto_mul_richardson_error}). The order gain is real exactly when $c_1\ne0$.
+\item Under $\norm{\hat\theta_n-\theta^*-c_1/n-c_2/n^2}\le K/n^3$: the Richardson error equals
+  $-c_2/(2n^2)$ up to $5K/(4n^3)$ (\lean{richardson_second_order}), it is $\ge\norm{c_2}/(2n^2)-5K/(4n^3)$
+  (\lean{richardson_error_lower}), and Romberg
+  $\tfrac13(8\hat\theta_{4n}-6\hat\theta_{2n}+\hat\theta_n)$ has error $\le5K/(8n^3)$
+  (\lean{romberg_error}).
+\item The constant $K$ produced by Lemma~\ref{lem:bias} may be inserted directly
+  (\lean{bias_corrected_error_of_bias_expansion}, \lean{richardson_error_of_bias_expansion}).
+\end{enumerate}
+\end{proposition}
+
+\begin{proposition}[Noise criterion; \stLean]\label{prop:noise}
+Let the fits at $n$ and $2n$ be perturbed by $\eta_1,\eta_2$ with $\norm{\eta_1}\le\delta$ and
+$\norm{\eta_2-\eta_1}\le\eps$. Then the Richardson error is at most $3K/(2n^2)+\delta+2\eps$
+(\lean{noisy_richardson_error}), and it is strictly smaller than the raw error as soon as
+$\norm{c_1}/n>5K/(2n^2)+2\delta+2\eps$ (\lean{richardson_better_than_raw}).
+\end{proposition}
+When both fits use the \emph{same} noisy data, $\eta_2-\eta_1$ is small (in the experiment below
+the measured noise amplification of Richardson is $1.00$--$1.01$ for the same data and
+$2.24\approx\sqrt5$ for independent data).
+
+\subsection{Numerical application \stNum}\label{subsec:application}
+\emph{Model.} $u_t=a(x)u_{xx}+b(x)u_x+c(x)u$ on $\T^1$ with $a=a_0+a_1\cos x$,
+$b=b_0+b_1\sin x$, $c=c_0+c_1\cos x$, six parameters. Data: final-time profiles ($T=0.2$) of
+the initial states $1,\cos x,\sin x$ on a spectral grid of $N=25$ points; the same spatial
+discretization is used in the forward model, so only the time-discretization bias is studied.
+Forward models $F(T/n)^n$: Remizov shift scheme \cite[formula~(2)]{Remizov2018} with $a$ replaced by $\sqrt a$ (first order), Lie--Trotter (first order), Strang
+(second order; negative control with $c_1=0$). Estimators: raw $\hat\theta_n$; Richardson;
+Romberg; oracle ($c_1$ by the Duhamel formula at $\theta^*$); plug-in ($c_1$ at $\hat\theta_n$);
+``frozen'' ($c_1$ estimated once at $n_0=8$, a negative control). Errors are max-abs over the
+six parameters (Experiment N2; single-threaded; 48~s for the extended run).
+
+\begin{table}[ht]
+\centering\small
+\begin{tabular}{rcccccc}
+\toprule
+$n$ & raw & Richardson & Romberg & oracle & plug-in & frozen\\
+\midrule
+4    & $1.11\mathrm{e}{-2}$ & $1.04\mathrm{e}{-4}$ & $7.21\mathrm{e}{-7}$ & $2.12\mathrm{e}{-4}$ & $5.64\mathrm{e}{-4}$ & $5.11\mathrm{e}{-5}$\\
+16   & $2.83\mathrm{e}{-3}$ & $6.73\mathrm{e}{-6}$ & $1.17\mathrm{e}{-8}$ & $1.35\mathrm{e}{-5}$ & $3.61\mathrm{e}{-5}$ & $2.66\mathrm{e}{-5}$\\
+64   & $7.09\mathrm{e}{-4}$ & $4.23\mathrm{e}{-7}$ & $4.31\mathrm{e}{-10}$ & $8.48\mathrm{e}{-7}$ & $2.27\mathrm{e}{-6}$ & $9.19\mathrm{e}{-6}$\\
+256  & $1.77\mathrm{e}{-4}$ & $2.66\mathrm{e}{-8}$ & $9.37\mathrm{e}{-10}$ & $5.31\mathrm{e}{-8}$ & $1.42\mathrm{e}{-7}$ & $2.46\mathrm{e}{-6}$\\
+1024 & $4.44\mathrm{e}{-5}$ & $1.83\mathrm{e}{-9}$ & $1.12\mathrm{e}{-9}$ & $3.10\mathrm{e}{-9}$ & $9.10\mathrm{e}{-9}$ & $6.24\mathrm{e}{-7}$\\
+\bottomrule
+\end{tabular}
+\caption{Remizov scheme: parameter error versus $n$ (exact data). Observed orders over the scan:
+raw $1.000$, Richardson $1.995$, Romberg $2.973$, oracle $1.997$, plug-in $1.995$, frozen $0.998$
+(no gain). Romberg saturates near $10^{-9}$--$10^{-10}$ for $n\ge256$; we attribute this to the
+solver tolerance and round-off but did not investigate it. For Lie--Trotter the orders are
+$1.000$, $2.003$, $2.579$ (Romberg), $2.001$, $2.002$, $0.997$; for Strang, raw $1.999$ and
+Richardson $2.000$ with error exactly halved at three times the steps.}
+\label{tab:errors}
+\end{table}
+
+Further checks: $n\cdot$(raw error) at $n=65536$ equals $\norm{c_1}=0.04544$ (Remizov) and
+$0.00993$ (Lie) to the digits shown; $n^2\cdot$(Richardson error) at $n=64$ agrees with
+$\norm{c_2}/2$ to $0.5\%$ (Remizov) and $0.7\%$ (Lie); the ratio of the Richardson error to the
+Lean bound $3K_n/(2n^2)$ was between $0.32$ and $0.69$, with no violations over the scan.
+
+\begin{table}[ht]
+\centering\small
+\begin{tabular}{llrrrr}
+\toprule
+scheme & target & raw $n$ & Richardson $n$ (speed-up) & plug-in $n$ (speed-up) & comment\\
+\midrule
+Remizov & $10^{-4}$ & 455     & 5 \ ($1.39\times$)    & 10 \ ($1.90\times$)   & ms-scale timings\\
+Remizov & $10^{-6}$ & 45{,}432 & 42 \ ($87\times$)     & 97 \ ($109\times$)    & \\
+Remizov & $10^{-8}$ & 4{,}862{,}923 & 412 \ ($4377\times$) & 968 \ ($4938\times$) & raw: 38~s\\
+Lie     & $10^{-4}$ & 100     & 2 \ ($0.73\times$)    & 2 \ ($0.86\times$)    & \emph{slower}\\
+Lie     & $10^{-6}$ & 9{,}934 & 13 \ ($38\times$)     & 20 \ ($42\times$)     & \\
+Lie     & $10^{-8}$ & 993{,}037 & 120 \ ($2292\times$) & 195 \ ($2955\times$) & raw: 8~s\\
+Strang  & $10^{-4}$ & 2       & 2 \ ($0.60\times$)    & --                    & no help ($c_1=0$)\\
+Strang  & $10^{-6}$ & 20      & 14 \ ($0.68\times$)   & --                    & no help\\
+Strang  & $10^{-8}$ & 192     & 136 \ ($0.69\times$)  & --                    & no help\\
+\bottomrule
+\end{tabular}
+\caption{Steps needed for a target parameter accuracy and measured wall-time speed-up of the
+full Gauss--Newton calibration (extended run of Experiment N2; the default run gave $88\times$ instead of
+$87\times$ for Remizov at $10^{-6}$). Richardson uses fits at $n$ and $2n$ (warm start). The
+plug-in estimator is cheap here only because $N=25$ allows dense matrix exponentials; at the
+$10^{-4}$ level the timings are in milliseconds and dominated by overhead.}
+\label{tab:speedup}
+\end{table}
+
+\emph{Noise.} With additive data noise of level $\sigma$, Richardson helps only while the bias
+dominates: at $n=16$ the crossover is $\sigma\approx1.2\cdot10^{-3}$, at $n=256$ it is
+$\sigma\approx7.7\cdot10^{-5}$; for larger $\sigma$ all estimators have error $\approx2.3\sigma$ and
+Richardson on independent data is worse by $\approx\sqrt5$. The criterion of
+Proposition~\ref{prop:noise} was applicable in 30 of 40 noisy fits ($n=256$,
+$\sigma=10^{-7}$--$10^{-4}$) and never violated. The linearization behind it was checked
+(relative deviation $\le1.3\cdot10^{-3}$).
+
+%% ======================================================================
+\section{Coefficient identification and test-function numbers}\label{sec:probes}
+
+\subsection{Generator data: counting}
+\begin{proposition}[Pointwise count; \stLean]\label{prop:count}
+$K<N$ linear observations of $N$ unknowns are never injective
+(\lean{observation_not_injective_of_lt}). A second-order operator on $\R^d$ has
+$N_2(d)=(d+1)(d+2)/2$ coefficients (\lean{secondOrderCoeffCount_mul_two}, \lean{card_coeffIdx}).
+For every $K<N_2(d)$, every family of $K$ test functions and every point $x$ there are coefficient fields
+$\theta_1,\theta_2$ with $\theta_1(x)\ne\theta_2(x)$ and identical generator action on all test functions,
+while the test functions $1,y_k,y_ky_l$ identify all coefficients (\lean{probe_count_sharp}).
+\end{proposition}
+
+\begin{remark}[Comparison with Bal--Uhlmann]
+For interior data of solutions $L u_j=0$, Bal and Uhlmann \cite{BalUhlmann2013} show that
+$I_n=\tfrac12 n(n+3)$ solutions suffice for reconstruction up to a well-characterized gauge
+(multiplication by a function). Our data are the \emph{action} $Lu_m$, so there is no
+multiplicative gauge and the count is $N_2(n)=I_n+1$. Their setting (elliptic equation, boundary
+control of the solutions, stability) is substantially harder; ours is pointwise linear algebra
+with freely chosen test functions.
+\end{remark}
+
+\subsection{Explicit reconstruction}
+\begin{proposition}[Inversion formulas; \stLean]\label{prop:inversion}
+\begin{enumerate}
+\item On $\T^1$, for $L=a\partial^2+b\partial+c$ and test functions $1,\cos,\sin$:
+  $c=L1$, $a=L1-(L\cos)\cos x-(L\sin)\sin x$, $b=(L\sin)\cos x-(L\cos)\sin x$
+  (\lean{torus_coefficient_reconstruction}, \lean{torus_coefficients_unique}).
+\item On $\R$ with test functions $1,x,x^2$ (\lean{line_coefficient_reconstruction}).
+\item On $\R^d$ with test functions $1,y_k,y_ky_l$: $c=L1$, $b_k=Ly_k-x_kL1$,
+  $a_{kl}=\bigl(L(y_ky_l)-x_lLy_k-x_kLy_l+x_kx_lL1\bigr)/m_{kl}$ with $m_{kk}=2$, $m_{kl}=1$
+  ($k\ne l$) (\lean{coeff_reconstruction}, \lean{coeff_eq_of_polyProbe},
+  \lean{coeff_unique_of_polyProbe}).
+\item On $\T^d$, the $d^2+d+1$ test functions $1,\cos x_i,\sin x_i,\cos(x_i+x_j),\sin(x_i+x_j)$ determine
+  all coefficients at every point (\lean{mode_symbol_reconstruction},
+  \lean{coeff_eq_of_torus_probes}, \lean{coeff_unique_of_torus_probes}); for $d=2$ these are $7$
+  test functions.
+\item On $\T^2$, the five test functions $1,\cos x_1,\sin x_1,\cos x_2,\sin x_2$ together with \emph{any}
+  sixth periodic $C^2$ test function have a singular 2-jet matrix somewhere (Rolle)
+  (\lean{torus_two_six_standard_probes_degenerate}).
+\end{enumerate}
+\end{proposition}
+
+\begin{theorem}[Trajectory version on $\T^1$; \stLean, conditional]\label{thm:torusfull}
+Let $V_i(m,t,x)$ be functions such that $t\mapsto V_i(m,t,x)$ has right derivative
+$(L_iu_m)(x)$ at $t=0$ for the test functions $u_m\in\{1,\cos,\sin\}$, where $L_i=a_i\partial^2+b_i\partial+c_i$.
+If $V_1(m,t,x)=V_2(m,t,x)$ for $0\le t<\delta$, then $(a_1,b_1,c_1)=(a_2,b_2,c_2)$.
+\end{theorem}
+\noindent Lean: \lean{generator_value_of_trajectory}, \lean{inverse_chernoff_torus_full}. The
+generator property on the test functions (the right derivative) is a \emph{hypothesis}; it is the
+standard fact $\frac{d}{dt}e^{tL}u|_{t=0}=Lu$ for $u\in D(L)$, which is not formalized here for
+unbounded $L$.
+
+\begin{observation}[\stNum]
+From Remizov-scheme Chernoff data of the test functions $1,\cos,\sin$ the inversion formula recovers
+$(a,b,c)$ with error $O(t)$ (observed order $1.00$; exact inversion error $2.5\cdot10^{-13}$)
+(Experiment N1, part V2).
+\end{observation}
+
+\subsection{Continuous gauges}
+\begin{theorem}[Two test functions never suffice, ellipticity preserved; \stLean]\label{thm:gauge}
+Let $X$ be compact, $\theta:X\to\R^3$ continuous with $\theta_0>0$ (ellipticity), and
+$J_1,J_2:X\to\R^3$ continuous (jets of two test functions). Then there is a continuous $\theta'\ne\theta$
+with $\theta'_0>0$ and $\theta'\cdot J_m=\theta\cdot J_m$ on $X$ for $m=1,2$.
+\end{theorem}
+\noindent Lean: \lean{two_probes_never_identify} (a cross-product gauge field,
+\lean{exists_continuous_gauge_field}). More generally, for $K<N$ continuous jet fields on any
+topological space there is a continuous field, nonzero somewhere, orthogonal to all of them
+(generalized cross product; \lean{exists_continuous_orthogonal_field}); on compact spaces the
+perturbed coefficients can be kept in any open set such as an ellipticity cone
+(\lean{exists_gauge_in_open}); the version for second-order operators on $\R^d$ is
+\lean{exists_continuous_coeff_gauge}. Hence $K_{\min}=3$ on $\T^1$ and $K_{\min}=N_2(d)$ on $\R^d$
+\emph{for generator data at a point}; for trajectory data the count is different
+(Section~\ref{sec:oneprobe}). We did not find the ellipticity-preserving statement in the
+literature, but it is elementary.
+
+\begin{observation}[\stNum]
+For the circle gauge $w=(-1,0,-1)$ (i.e.\ $L-\eps(\partial^2+1)$) the generator data on $\cos$
+and $\sin$ agree to $10^{-14}$ while those on $1$ differ by $0.05$; the trajectories of $\cos$
+differ at order $1.98$ in $t$ (Experiment N1, part V2b).
+\end{observation}
+
+\subsection{Test-function numbers of closed manifolds}
+\begin{definition}
+Let $X$ be a closed smooth $d$-manifold and $N=N_r(d)$. The \emph{test-function number} $P_r(X)$ is the
+least $K$ for which there are smooth $f_1,\dots,f_K$ on $X$ whose $r$-jets span $J^r_x$ at every
+$x\in X$.
+\end{definition}
+Exactly then every operator of order $r$ with continuous coefficients is determined at every
+point by the values $Lf_m(x)$; trivially $P_r(X)\ge N$. With $F=(f_1,\dots,f_K):X\to\R^K$ the
+condition for $r=1$ is that $F(x),\partial_1F(x),\dots,\partial_dF(x)$ are linearly independent.
+
+\begin{lemma}[Radial projection; \stLean]\label{lem:radial}
+If $F(x)\ne0$ and $G=F/\abs F$, then $\partial_iG=\abs F^{-1}\bigl(\partial_iF-\abs F^{-2}\ip{\partial_iF}{F}F\bigr)$,
+and $F,\partial_1F,\dots,\partial_dF$ are independent iff $\partial_1G,\dots,\partial_dG$ are,
+i.e.\ iff $dG_x$ is injective. If $\abs F\equiv1$ and the $\partial_iF$ are independent, the
+1-jets span.
+\end{lemma}
+\noindent Lean: \lean{linearIndependent_cons_iff_proj}, \lean{hasDerivAt_normalize},
+\lean{jet_frame_iff_normalized_partials}, \lean{linearIndependent_cons_of_orthogonal}.
+
+\begin{theorem}[First-order test-function number; \stPaper]\label{thm:P1}
+Let $\mu(X)=\min\{m: X\text{ immerses in }S^m\}$. Then $P_1(X)=1+\mu(X)$.
+\end{theorem}
+\begin{proof}
+($\ge$) If $f_1,\dots,f_K$ work, then $F\ne0$ everywhere (otherwise the value column vanishes)
+and by Lemma~\ref{lem:radial} $F/\abs F:X\to S^{K-1}$ is an immersion; so $\mu\le K-1$.
+($\le$) If $\iota:X\to S^m\subset\R^{m+1}$ is an immersion, take $F=\iota$; since $\abs F\equiv1$,
+$\partial_iF\perp F$ and the $\partial_iF$ are independent, so the 1-jets span
+(Lemma~\ref{lem:radial}). Hence $P_1\le m+1$.
+\end{proof}
+\noindent We could not find this statement in the literature; given its simplicity it is likely
+folklore (cf.\ free and nondegenerate maps in \cite{Gromov1986,EliashbergMishachev2002}).
+
+\begin{corollary}[Rigidity; \stPaper]\label{cor:rigid}
+Let $d\ge2$. Then $P_1(X)=d+1$ iff every component of $X$ is diffeomorphic to $S^d$. If some
+component is not, then $P_1(X)=1+\imm(X)$, where $\imm(X)$ is the least $m$ such that $X$ immerses
+in $\R^m$. In particular $P_1(\T^d)=d+2$ for $d\ge2$ and $P_1(\Sigma)=4$ for every closed surface
+$\Sigma\not\cong S^2$; for $d=1$, $P_1=2=N$.
+\end{corollary}
+\begin{proof}
+If $P_1=d+1$, then $G=F/\abs F:X\to S^d$ is an immersion between manifolds of equal dimension,
+hence a local diffeomorphism; on a compact component it is proper, hence a finite covering
+\cite[Prop.~4.46]{Lee2013}, and since $S^d$ is simply connected for $d\ge2$ it is a
+diffeomorphism. Conversely the $d+1$ coordinates of $S^d\subset\R^{d+1}$ work. If $\mu(X)=m>d$,
+an immersion into $S^m$ misses a point by Sard's theorem and stereographic projection gives an
+immersion into $\R^m$; conversely $\R^m\subset S^m$. For $\T^d$ use $\T^d\subset\R^{d+1}$ and
+the rigidity statement; for surfaces use embeddings or immersions (Boy's surface, Klein bottle) in
+$\R^3$. For $d$ even there is a second proof via $\chi(X)=\deg G\cdot\chi(S^d)=2\deg G\ne0$.
+\end{proof}
+
+\begin{proposition}[Explicit first-order families; \stLean]
+On $\T^2$ the four test functions $1,(2+\cos b)\cos a,(2+\cos b)\sin a,\sin b$, and on $\T^3$ the five
+test functions $1,(4+(2+\cos z)\cos y)\cos x,(4+(2+\cos z)\cos y)\sin x,(2+\cos z)\sin y,\sin z$ determine a
+first-order operator $cu+\sum b_i\partial_iu$ at every point
+(\lean{torus_two_first_order_unique}, \lean{torus_three_first_order_unique}). Numerically the
+smallest singular values of the jet matrices are $\ge0.447$ and $\ge0.164$ \stNum.
+\end{proposition}
+
+\begin{remark}
+A first-order operator on $\T^2$ thus cannot be recovered from \emph{any} three test functions, although
+the parameter count is $3$. The topological step (proper local diffeomorphism $\Rightarrow$
+covering; $\pi_1(S^d)=0$) is not formalized: Lean reaches only the statement ``three test functions work
+iff $F/\abs F:\T^2\to S^2$ has injective differential everywhere''. Consistently, for $300$
+random trigonometric triples the determinant $\det(F,F_a,F_b)$ changed sign in every case \stNum.
+An earlier formulation ``$P_1=d+1$ iff $X\cong S^d$ or $\RP^d$'' is wrong: a covering
+$\RP^d\to S^d$ ($d\ge2$) would be a homeomorphism, so $P_1(\RP^d)\ge d+2$.
+\end{remark}
+
+\begin{proposition}[Second order on $\T^2$ and $S^2$; \stLean{} verification of known results]\label{prop:P2}
+\begin{enumerate}
+\item $P_2(\T^2)=6$. The test functions $u_0=1$ and $(u_1,\dots,u_5)=R(x)v(y)$ with
+  $R(x)=\mathrm{diag}(\mathrm{rot}\,x,\mathrm{rot}\,2x,1)$ and
+  $v(y)=(1+\sin y,1,-2-\sin y,1+\cos y+\sin y,\cos y-3\sin y)$ (the free map of De Leo
+  \cite[\S2.1]{DeLeo2026}) have jet determinant $6+2\cos2y+\sin2y\ge 6-\sqrt5>3$, independent of
+  $x$. Lean: \lean{torusJet_det}, \lean{torusJet_det_ge}, \lean{torus_two_coefficients_unique}
+  (coordinates $(a,b)$), and independently \lean{frame_alg}, \lean{frame_det_eq},
+  \lean{jet_probe_injective}, \lean{coeff_unique_of_six_probes}, \lean{torus_two_probe_number}
+  (via an adjugate certificate, in the framework of Proposition~\ref{prop:inversion}).
+\item $P_2(S^2)=6$: the test functions $1,x^2,y^2,xy,xz,yz$ have jet determinant $-4\cos^4a$ in the chart
+  $(\sin a,\cos a\sin b,\cos a\cos b)$, and with a permuted chart every point is covered
+  (\lean{sphereJet_det}, \lean{sphParam_cross}, \lean{sphere_quadratic_frame}).
+\end{enumerate}
+\end{proposition}
+\noindent \emph{Credit.} Both values are known: for $\T^2$ (and $\T^d$, $d\le5$, and all closed
+surfaces) the corresponding free maps in the critical dimension are due to De Leo \cite{DeLeo2026}
+(preprint; we have not checked the cases $d\ge3$); for spheres this is the Veronese map. Free maps
+and the critical dimension are discussed in \cite[\S1.1.4, \S2.4]{Gromov1986} and
+\cite{EliashbergMishachev2002}. Our contribution is the formal verification for $\T^2$ and $S^2$
+and the interpretation as exact test-function numbers. In the sphere case the Lean statement is about
+jet ranks in charts; the identities between the explicit tangent vectors and the derivatives of
+the chart, and the identification as an operator on the manifold, are not formalized.
+
+\begin{proposition}[Equivariant families fail; \stLean{} for $d=2$, \stPaper{} in general]
+If $F(x)=\exp(\sum_ix_iA_i)v$ is an orbit of a linear $\T^d$-action on $\R^N$, $d\ge2$, the jet
+determinant is constant and vanishes. Lean ($d=2$, three characters): \lean{charJet_eq_mul},
+\lean{charParts_det}, \lean{charJet_det_eq_zero}. The short general argument (counting odd and
+even weight rows) is probably folklore.
+\end{proposition}
+
+\begin{proposition}[General bounds; \stPaper]\label{prop:bounds}
+\begin{enumerate}
+\item $P_r(X)\le N+d$ (Thom jet transversality \cite[Thm.~II.4.9]{GolubitskyGuillemin1973}: the
+  rank-deficient jets have codimension $K-N+1$).
+\item $P_r(S^d)=N_r(d)$ for all $r,d$: the degree-$r$ monomials in $x_0,\dots,x_d$ restricted to
+  $S^d$ have $r$-jets forming a basis at every point; for even $r$ they descend to $\RP^d$, so
+  $P_r(\RP^d)=N$ for even $r$. $P_r(\T^1)=r+1$.
+\item (Stiefel--Whitney obstruction.) If $f_1,\dots,f_K$ work, $\varepsilon^K\to J^rX$ is a
+  fibrewise surjection with kernel $\eta$ of rank $K-N$, so $w(\eta)=\bar w(J^rX)$; hence
+  $\bar w_m(J^rX)\ne0$ implies $P_r(X)\ge N+m$ \cite{MilnorStasheff1974}.
+\end{enumerate}
+\end{proposition}
+
+\begin{corollary}[$P_3(\RP^2)\ge12$; \stPaper, lower bound only]\label{cor:RP2}
+For $r$ odd, $J^r\RP^d\cong N\cdot\lambda$ as real bundles ($\lambda$ the tautological line bundle),
+since $J^r(\lambda^{\otimes r})$ is trivial (homogeneous polynomials of degree $r$) and
+$J^r(\lambda)\cong J^r\otimes\lambda$ after splitting the jet filtration. For $r=3$, $d=2$:
+$N=10$, $w=(1+a)^{10}=1+a^2$ in $H^*(\RP^2;\mathbb Z/2)$, $\bar w=1+a^2$, so $\bar w_2\ne0$ and
+$P_3(\RP^2)\ge N+2=12$. (Check: for $r=1$ the same computation gives $P_1(\RP^2)\ge4$, consistent
+with Corollary~\ref{cor:rigid}.) We have not found this bound in the literature; the exact value
+of $P_3(\RP^2)$ is open.
+\end{corollary}
+
+\begin{observation}[$P_2(\T^3)=10$; \stNum{} with a computer-algebra certificate]\label{obs:T3}
+A ``twisted'' family of ten trigonometric test functions on $\T^3$ has jet determinant
+$-4\,q_A(t)q_B(t)$ (sympy), with $q_B\ge4-\tfrac12-2\sqrt2>0$ and $\min q_A\approx0.389$
+(grid plus a floating-point Lipschitz check); the ratio $\det/(4q_Aq_B)\equiv-1$ on a $33^3$ grid
+(Experiment N7, part G). This agrees with the claim of \cite{DeLeo2026} for $\T^3$ but is not a proof:
+the positivity of $q_A$ is certified only in floating point, and nothing is formalized.
+\end{observation}
+
+%% ======================================================================
+\section{One test function: cyclicity and conditioning}\label{sec:oneprobe}
+
+Let $E$ be a real Banach space, $L$ bounded, $u\in E$, and $\mathrm{traj}_L u(t)=e^{tL}u$.
+
+\begin{theorem}[What one trajectory determines; \stLean]\label{thm:cyclic}
+\begin{enumerate}
+\item For $\delta>0$: $e^{tL_1}u=e^{tL_2}u$ on $[0,\delta)$ iff $L_1^ku=L_2^ku$ for all $k$
+  (\lean{traj_eqOn_Ico_iff_pow_apply_eq}); then $L_1=L_2$ on the (algebraic) Krylov space
+  $\spn\{L_1^ku\}$ (\lean{eqOn_krylov_of_pow_apply_eq}).
+\item If $u$ is cyclic for $L_1$, equal trajectories force $L_1=L_2$
+  (\lean{eq_of_traj_eqOn_of_krylov_eq_top}).
+\item If $\dim E<\infty$: trajectory data of a single test function on $[0,\delta)$ identify $L_1$ among all
+  operators iff $u$ is cyclic for $L_1$ (\lean{traj_identifies_iff_krylov_eq_top},
+  \lean{exists_ne_traj_eq_of_krylov_ne_top}).
+\end{enumerate}
+\end{theorem}
+\noindent This is elementary and closely related to classical Krylov/controllability criteria;
+we include it to separate generator data from trajectory data. A trajectory sees second-order
+information that generator data miss: if $Pu=0$ but $P(Lu)\ne0$ then $L-\eps P$ has the same
+generator datum on $u$ but a different trajectory (\lean{gauge_second_order},
+\lean{gauge_separated_by_trajectory}); for the circle gauge with $L=\partial^2+\cos x$ the
+difference of $L^2\cos$ at $0$ is exactly $\eps$ (\lean{circle_gauge_pair_second_order}).
+Numerically, in a six-parameter family on $\T^1$ the generator data of the single test function $\cos$
+have rank $4$ while trajectory data on $[0,0.2]$ have rank $6$ \stNum{} (Experiment N1, part V5; Experiment N5,
+part C1).
+
+\begin{theorem}[Instability on short windows; \stLean]\label{thm:cond}
+\begin{enumerate}
+\item If $\norm{L_1},\norm{L_2}\le R$, then for every $m$
+\[
+\norm{e^{tL_1}u-e^{tL_2}u}\le\sum_{k=0}^{m}\frac{\abs t^k}{k!}\norm{(L_1^k-L_2^k)u}
++\frac{\abs t^{m+1}R^m}{m!}e^{\abs tR}\norm{L_1-L_2}\norm u
+\]
+(\lean{norm_traj_sub_traj_le}, \lean{norm_traj_sub_traj_le_of_pow_apply_eq}).
+\item Let $c_k(G)=\sum_{i<k}L^iGL^{k-1-i}u$ be the first variation of $L^ku$
+  (\lean{krylovDeriv}). If $c_k(G)=0$ for $k\le m$, the derivative $d$ of
+  $\eps\mapsto e^{t(L+\eps G)}u$ at $0$ satisfies
+  $\norm d\le\abs t^{m+1}(\norm L+\norm G)^m/m!\,e^{\abs t(\norm L+\norm G)}\norm G\norm u$
+  (\lean{norm_deriv_traj_le_of_krylovDeriv_eq_zero}).
+\item If $\dim E<\infty$ and $\Gamma:P\to\mathrm{End}(E)$ is linear with
+  $m\cdot\dim E<\dim P$, there is $v\ne0$ with $c_k(\Gamma v)=0$ for $k\le m$, hence the column
+  of the trajectory Jacobian in direction $v$ is $O(\abs t^{m+1})$ with the constant above
+  (\lean{exists_param_krylovDeriv_eq_zero}, \lean{exists_param_norm_deriv_traj_le}).
+\end{enumerate}
+\end{theorem}
+Consequently the smallest singular value of the trajectory Jacobian on $[0,\delta]$ is at most
+of order $\delta^{m+1}/m!$ in that situation. These are \emph{upper} bounds (instability); no
+lower bound is proved. The dimension condition in (3) is restrictive for fine discretizations;
+the numerics below indicate that the true exponents are governed by ranks of the moment
+variations.
+
+\begin{observation}[Exponents and a $\delta^3$ law; \stNum]\label{obs:delta3}
+Experiment N5: spectral grid $N=40$ on $\T^1$, $L(\theta)=a\partial^2+b\partial+c$ with
+coefficients in Fourier modes $0..M$ ($p=3(2M+1)$ parameters), test function $\cos x$, windows
+$\delta\in[2\cdot10^{-3},0.3]$. Let $r_j$ be the rank of $[c_1;\dots;c_j]$ over the parameter
+directions. The prediction ``exactly $r_j-r_{j-1}$ singular values of the window Jacobian scale
+like $\delta^j$'' matched the fitted slopes for all $M=0,\dots,6$ (e.g.\ $M=3$: nine slopes
+$\approx1$, eleven $\approx2$, one $\approx3$). In particular, for $M\ge3$ ($p\ge21$) the smallest
+singular value scales like $\delta^3$ (fitted slopes $2.996$--$2.999$). At fixed $\delta$ the
+ratio $\sigma_{\min}/\sigma_{\max}$ decays with $p$: at $\delta=0.0195$ from $1.6\cdot10^{-3}$ ($p=3$)
+to $7.0\cdot10^{-8}$ ($p=39$). Along an exact kernel direction of $c_1,\dots,c_m$ the measured
+sensitivity had order $m+1$ ($1.996$ for $m=1$, $2.996$ for $m=2$) and was below the Lean bound of
+Theorem~\ref{thm:cond}(2). The moment-rank prediction is a heuristic; we have no proof.
+\end{observation}
+
+%% ======================================================================
+\section{Nonlinear schemes}\label{sec:nonlinear}
+
+Operators act on functions $X\to\R$ and are only assumed linear; $P$ is \emph{strictly positive}
+if it maps positive functions to positive functions. The Cole--Hopf operator is
+$\mathrm{CH}_Pu=-\nu\log P(e^{-u/\nu})$ \cite{Hopf1950,Cole1951}.
+
+\begin{theorem}[Cole--Hopf transfer; \stLean]\sloppy
+Let $\nu\ne0$ and $P$ strictly positive.
+\begin{enumerate}
+\item $e^{-\mathrm{CH}_P^nu/\nu}=P^ne^{-u/\nu}$, so nonlinear Chernoff data
+  $\mathrm{CH}_{F(t/n)}^nu$ determine the linear data $F(t/n)^nw$ exactly
+  (\lean{coleHopf_iterate}, \lean{coleHopf_data_transfer}); the Cole--Hopf map determines $P$
+  (\lean{linearMap_eq_of_eq_on_pos}, \lean{coleHopf_operator_unique}).
+\item Equal nonlinear data at arbitrarily small times force equal linear generators (first-order
+  hypothesis for each test function; \lean{coleHopf_generator_unique}).
+\item (Stability.) If $\nu>0$, the nonlinear data on $\log$-transformed positive $w$ differ by at
+  most $\eps$ and are bounded below by $-R$, and $\abs{G_iw-w-tL_iw}\le Q_it^2$, then
+  $\abs{(L_1w-L_2w)(x)}\le e^{R/\nu}\eps/(\nu t)+t(Q_1+Q_2)$; Lean:
+  \lean{coleHopf_inverse_stability}.
+\item The nonlinear generator is $N(u)=-\nu L(e^{-u/\nu})/e^{-u/\nu}$ and determines $L$
+  (\lean{hasDerivWithinAt_coleHopf}, \lean{coleHopfGen_unique}).
+\end{enumerate}
+\end{theorem}
+
+\begin{theorem}[Viscosity on $\T^1$; \stLean]
+For $L=a\partial^2+b\partial+c$: $N(u)=au''+bu'-(a/\nu)u'^2-\nu c$ (\lean{chOp_eq}). With the
+five test functions $0,\pm s\cos,\pm s\sin$ and $D_c=(N(s\cos)-N(-s\cos))/(2s)$,
+$D_s=(N(s\sin)-N(-s\sin))/(2s)$:
+\begin{gather*}
+a=-(D_c\cos x+D_s\sin x),\qquad b=D_s\cos x-D_c\sin x,\qquad \nu c=-N(0),\\
+\frac a\nu=\frac{2N(0)-\frac12\sum_{\pm}\bigl(N(\pm s\cos)+N(\pm s\sin)\bigr)}{s^2}
+\end{gather*}
+(\lean{torus_viscosity_reconstruction}). If $a\not\equiv0$, these data determine
+$(\nu,a,b,c)$; the trajectory version takes the generator property as a hypothesis, as in
+Theorem~\ref{thm:torusfull} (\lean{torus_viscosity_unique}, \lean{inverse_coleHopf_torus_full}).
+An $\eps$-perturbation of the data moves the estimate of $a/\nu$ by at most $4\eps/s^2$
+(\lean{viscosity_estimate_stability}): the viscosity is visible only at second order in the
+amplitude. Gauges: if $a\equiv0$ only $\nu c$ is identifiable (\lean{chOp_first_order_gauge});
+deterministic transport is blind to $\nu$ (\lean{coleHopf_funLeft}); scaling covariance
+\lean{coleHopf_scaling}.
+\end{theorem}
+
+\begin{theorem}[Porous-medium exponent; \stLean]
+For $N_m(u)=D(u^m)$ with $D$ linear: $N_m(\kappa u)=\kappa^mN_m(u)$ (\lean{porousOp_homogeneous});
+$m=\log\bigl(N(\kappa u)(x)/N(u)(x)\bigr)/\log\kappa$ (\lean{porous_exponent_reconstruction}); with
+observations within $\eps<\mu\le N(u)(x),N(\kappa u)(x)$ the estimate is within
+$2\eps/((\mu-\eps)\abs{\log\kappa})$ (\lean{porous_exponent_stability}); equality of the operators on
+positive functions with $D_1\ne0$, $m_1\ne0$ forces $m_1=m_2$, $D_1=D_2$
+(\lean{porous_joint_unique}, \lean{inverse_porous_full}); constant test functions do not determine the exponent
+(\lean{porousOp_const_gauge}). See \cite{Vazquez2007} for the forward theory.
+\end{theorem}
+
+\begin{observation}[\stNum]
+Experiment N4: the Cole--Hopf transfer is exact to $6.6\cdot10^{-16}$; from Chernoff data at
+$t=0.01$ the first-order reconstruction has errors $5.4\cdot10^{-3}$ ($a$) and $4.1\cdot10^{-3}$
+($\nu$), observed order $0.98$, and with Richardson in $t$ $\hat\nu=0.50002$ (true $0.5$). The
+amplitude-dependence of the $a/\nu$ error has slope $-2.02$ in $s$, matching the $4\eps/s^2$ bound.
+The porous exponents $m=1.5,2,3$ are recovered to $10^{-6}$--$10^{-4}$.
+\end{observation}
+
+%% ======================================================================
+\section{Formalization}\label{sec:formal}
+
+\subsection*{Scope}
+The results tagged \stLean{} are proved in seventeen Lean~4 modules of the library
+\texttt{Chernoff\allowbreak Product\allowbreak Notes} on top of Mathlib \cite{Lean4,Mathlib2020}: $9{,}348$ physical
+lines and $496$ \texttt{theorem}/\texttt{lemma} declarations (Appendix~\ref{app:table}); in
+addition, the short module \texttt{Literal\allowbreak Statement\allowbreak Bridges} contains two short corollaries
+that restate existing results in the form used in the text. The three
+modules of Section~\ref{sec:semigroups} that involve $C_0$-semigroups
+(\texttt{Inverse\allowbreak Chernoff\allowbreak Unbounded\allowbreak Stability}, \texttt{Chernoff\allowbreak Unbounded\allowbreak Rate},
+\texttt{Inverse\allowbreak Chernoff\allowbreak Quantitative\allowbreak Neklyudov}) use the semigroup core of the \texttt{FracLap}
+library \cite{FracLap} (Apache-2.0): strongly continuous contraction semigroups, their
+generators, resolvents and the Hille--Yosida correspondence. The full library builds without
+errors; for every audited declaration \texttt{\#print axioms} reports only \texttt{propext},
+\texttt{Classical.choice}, \texttt{Quot.sound}. There is no \texttt{sorry}, no
+\texttt{native\_decide}, and no additional axiom.
+
+\emph{Versions} (as pinned in \texttt{lean-toolchain} and \texttt{lake-manifest.json}):
+\begin{center}\small
+\begin{tabular}{ll}
+Lean toolchain & \texttt{leanprover/lean4:v4.36.0}\\
+Mathlib (tag \texttt{v4.36.0}) & \texttt{fc4f59e577feb1a4956671bc04ac18aaaf8cd842}\\
+FracLap & \texttt{9415a2eb9b9e70bddbf5c5f664006271c9e08d99}
+\end{tabular}
+\end{center}
+The sources are not yet archived with a stable reference (Zenodo or similar).
+
+\subsection*{Modelling choices}
+\begin{itemize}
+\item Bounded generators live in a normed $\R$-algebra (complete where exponentials are used);
+  in Subsection~\ref{subsec:unbounded} unbounded generators are \texttt{LinearPMap}s with a core
+  given as a submodule and everything is vector-wise; in Section~\ref{sec:semigroups} they are
+  generators of \texttt{FracLap}'s \texttt{StronglyContinuousContractionSemigroup} on a real
+  Banach space, and Chernoff functions are maps $\R_{\ge0}\to(X\to_L X)$.
+\item Aliasing and the zeros of $B$ (Subsection~\ref{subsec:aliasing}) are stated for complex
+  square matrices, diagonalizable ones written as $P\,\mathrm{diag}(d)P^{-1}$ with $P$ a unit.
+\item Functions on $\T^d$ are $2\pi$-periodic functions on $\R^d$; derivatives are classical
+  partial derivatives in coordinates (\texttt{deriv} along coordinate lines); the mixed second
+  derivative is taken as $\partial_a\partial_b$ or symmetrized.
+\item Counting statements are pointwise linear algebra on jet vectors; ``identification''
+  means injectivity of $\theta\mapsto(L_\theta u_m(x))_m$.
+\end{itemize}
+
+\subsection*{What is not formalized}
+\begin{enumerate}
+\item The assembly of Proposition~\ref{prop:c1}: that the normal equations of a least-squares fit
+  to Chernoff data satisfy the hypotheses of Lemma~\ref{lem:bias}, including local uniformity in
+  $\theta$ of the Duhamel constant.
+\item The generator property $\frac{d}{dt}e^{tL}u|_{0^+}=Lu$ on test functions for unbounded $L$; it is a
+  hypothesis of Theorem~\ref{thm:torusfull} and of the Cole--Hopf and porous trajectory theorems.
+\item $B\ne0$ for non-diagonalizable $L$ and $[L,E_2]\ne0$ at a given (not small) $t$; for
+  unbounded generators, the verification of the regularity hypotheses of
+  Theorem~\ref{thm:sgduhamel} for concrete schemes.
+\item For the positivity barrier: the reduction of ``order $3$'' (resp.\ ``order $2$'') to the
+  averaged word-coefficient identities of Theorem~\ref{thm:posbarrier} (resp.\
+  Proposition~\ref{prop:eulerbarrier}), and the computation of $E_3$ for $L=\partial^2+c$.
+\item The topological part of Theorem~\ref{thm:P1} and Corollary~\ref{cor:rigid} (proper local
+  diffeomorphisms are coverings; simple connectivity of $S^d$; $\T^2\not\cong S^2$), the
+  transversality bound, the Stiefel--Whitney bound and Corollary~\ref{cor:RP2},
+  $P_r(S^d)=N_r(d)$ for general $(r,d)$, and $P_2(\T^3)=10$.
+\item For $S^2$: the equality of the explicit tangent vectors with the derivatives of the chart
+  and the identification of the operator on the manifold (only jet ranks in charts are proved).
+\item All numerical statements (Experiments N1--N10, Appendix~\ref{app:stands}), which are labelled \stNum.
+\end{enumerate}
+
+%% ======================================================================
+\section{Open problems}\label{sec:open}
+
+\begin{enumerate}
+\item\label{op:orbit} Can the orbit bound be removed from Theorems~\ref{thm:unbdd} and
+  \ref{thm:sgchernoff} for Chernoff functions with $F(0)=\Id$, strong continuity and a uniform
+  power bound, or is there a genuine counterexample in that class
+  (Remark~\ref{rem:counterexample})? The $\ell^2$ example of Proposition~\ref{prop:l2} has
+  $F(0)=\Id$ and satisfies the orbit bound; it violates the uniform power bound instead.
+\item\label{op:Bnonzero} Describe the zero set of $B$ (and of $B_k$) for non-diagonalizable $L$
+  and for unbounded generators, beyond small times (Proposition~\ref{prop:Bksmall}) and the
+  diagonalizable case (Theorem~\ref{thm:Bzeros}); verify the hypotheses of
+  Theorem~\ref{thm:sgduhamel} for concrete Chernoff functions such as the shift scheme (compare
+  \cite{Koudjinan2026a,IserlesKropielnicka2024}).
+\item Prove a \emph{lower} bound on the smallest singular value of the single-test-function trajectory
+  Jacobian, and prove or refute the moment-rank prediction of Observation~\ref{obs:delta3}
+  (in particular the $\delta^3$ law).
+\item Determine $P_3(\RP^2)$ (we only know $\ge12$), $P_r(\T^d)$ for $r\ge3$, and $P_2(\T^d)$ for
+  $d\ge6$ ($N$ or $N+1$; this is Gromov's question on free maps of tori in the critical
+  dimension). Known: $P_2(\T^d)=N$ for $d\le2$ \stLean, $d=3$
+  (Observation~\ref{obs:T3}), and $d\le5$ by \cite{DeLeo2026} (not checked by us for $d\ge3$);
+  $P_1(\T^d)=d+2>d+1$ for $d\ge2$. Find also the best uniform lower bound for the smallest
+  singular value of the jet matrix as a function of $d$. (If only uniqueness of continuous
+  coefficients is required, $K=N$ test functions suffice for every $d$, since a generic analytic choice
+  has a jet determinant that does not vanish identically; the question concerns stable
+  reconstruction.)
+\item\label{op:onestep} Does the strong rate \eqref{eq:strongrate} imply one-step tangency
+  $\norm{(F(s)-e^{sL})f}=O(s)\norm f_{D(L^2)}$ for arbitrary contraction-valued $F$, not commuting
+  with $L$, on a Banach space? In the commuting normal case this holds and is sharp
+  (Propositions~\ref{prop:diagcex} and~\ref{prop:diagconv}); a bound of order $s^\beta$, $\beta>1$,
+  fails already there.
+\item Formalize the topological step of Theorem~\ref{thm:P1} (requires covering-space results for
+  proper local homeomorphisms and $\pi_1(S^d)=0$ in Mathlib).
+\item Quantify the interplay of data noise and extrapolation beyond the criterion of
+  Proposition~\ref{prop:noise} (optimal choice of $n$ given $\sigma$).
+\item A quantitative version of the \emph{existence} part of \cite[Thm.~1]{Neklyudov2008}: from
+  rates of convergence of Chernoff products alone (without a given limit semigroup), construct the
+  generator with a rate, e.g.\ for the resolvents $(z-Z_k)^{-1}\to(z-Z)^{-1}$; extend
+  Section~\ref{sec:semigroups} beyond contraction semigroups; derive the domain inclusion
+  $D(L_1^2)\subseteq D(L_2)$ of Theorem~\ref{thm:sgeq} from the data.
+\item Positivity barriers beyond Theorem~\ref{thm:posbarrier}: mixtures whose total $A$- or
+  $B$-times differ between terms; transport steps nonlinear in the coefficient values; positive
+  schemes of order $\ge2$ built from finite jets when the diffusion is degenerate without a smooth
+  square root.
+\end{enumerate}
+
+%% ======================================================================
+\appendix
+\section{Formalization table}\label{app:table}
+
+Namespace prefix \texttt{ChernoffProductNotes.} omitted. Lines are physical source lines.
+
+{\small
+\begin{longtable}{>{\raggedright\arraybackslash}p{0.22\textwidth}>{\raggedright\arraybackslash}p{0.43\textwidth}>{\raggedright\arraybackslash}p{0.27\textwidth}}
+\toprule
+Module (lines) & Main theorems & Paper\\
+\midrule
+\endhead
+\texttt{Inverse\allowbreak Chernoff\allowbreak Full\allowbreak Theorem} (695)
+& \lean{chernoff_power_first_order}, \lean{inverse_chernoff_stability},
+  \lean{inverse_chernoff_uniqueness}, \lean{inverse_chernoff_uniqueness_of_limits},
+  \lean{chernoff_single_time_aliasing}
+& Lem.~\ref{lem:firstorder}, Thm.~\ref{thm:stability}, Cor.~\ref{cor:uniq}, Prop.~\ref{prop:aliasing}\\
+& \lean{observation_not_injective_of_lt}, \lean{secondOrderCoeffCount_mul_two},
+  \lean{torus_coefficient_reconstruction}, \lean{torus_coefficients_unique},
+  \lean{line_coefficient_reconstruction}
+& Prop.~\ref{prop:count}, \ref{prop:inversion}\\
+& \lean{exists_continuous_gauge_field}, \lean{two_probes_never_identify}
+& Thm.~\ref{thm:gauge}\\
+& \lean{generator_value_of_trajectory}, \lean{inverse_chernoff_torus_full}
+& Thm.~\ref{thm:torusfull}\\
+& \lean{inverse_chernoff_bias_expansion}, \lean{gaussNewton_coercive}, \lean{exists_bias_vector},
+  \lean{alpha_collapse}
+& Lem.~\ref{lem:bias}, Cor.~\ref{cor:alpha}\\
+\midrule
+\texttt{Inverse\allowbreak Chernoff\allowbreak Duhamel\allowbreak Bias} (640)
+& \lean{chernoff_power_duhamel_expansion}, \lean{exists_chernoff_power_duhamel_expansion},
+  \lean{duhamelBias}, \lean{duhamelConst}, \lean{norm_riemannSum_sub_duhamelBias_le},
+  \lean{norm_pow_sub_pow_sub_sum_le}
+& Thm.~\ref{thm:duhamel}\\
+& \lean{alpha_collapse_of_duhamelBias_ne_zero}, \lean{duhamelBias_of_commute},
+  \lean{duhamelBias_ne_zero_of_commute}, \lean{duhamelBias_ne_commutative_formula}
+& Cor.~\ref{cor:alpha}, Ex.~\ref{ex:2x2}\\
+\midrule
+\texttt{Inverse\allowbreak Chernoff\allowbreak Unbounded} (585)
+& \lean{chernoff_orbit_first_order}, \lean{inverse_chernoff_vector_stability},
+  \lean{inverse_chernoff_vector_stability_sq}, \lean{orbit_bound_of_tangent},
+  \lean{inverse_chernoff_vector_uniqueness}, \lean{inverse_chernoff_vector_uniqueness_of_limits},
+  \lean{inverse_chernoff_core_uniqueness}, \lean{inverse_chernoff_closure_eq}
+& Thm.~\ref{thm:unbdd} and corollary\\
+& \lean{tangency_without_orbit_bound_not_unique} (\lean{flipShear})
+& Rem.~\ref{rem:counterexample}\\
+& \lean{implicitEuler_tangency}, \lean{implicitEuler_orbit},
+  \lean{implicitEuler_generator_unbounded}, \lean{implicitEuler_inverse_uniqueness}
+& Example in \S\ref{subsec:unbounded}\\
+\midrule
+\texttt{Inverse\allowbreak Chernoff\allowbreak Bias\allowbreak Correction} (331)
+& \lean{bias_corrected_error}, \lean{richardson_error}, \lean{richardson_ratio_error},
+  \lean{bias_corrected_error_of_bias_expansion}, \lean{richardson_error_of_bias_expansion},
+  \lean{raw_error_lower}, \lean{raw_error_upper}, \lean{tendsto_mul_raw_error},
+  \lean{tendsto_mul_richardson_error}, \lean{richardson_second_order},
+  \lean{richardson_error_lower}, \lean{romberg_error}
+& Prop.~\ref{prop:extrap}\\
+& \lean{noisy_richardson_error}, \lean{richardson_better_than_raw}
+& Prop.~\ref{prop:noise}\\
+\midrule
+\texttt{Inverse\allowbreak Chernoff\allowbreak Multi\allowbreak Dim} (855)
+& \lean{card_coeffIdx}, \lean{diffOp_eq}, \lean{coeff_reconstruction},
+  \lean{coeff_eq_of_polyProbe}, \lean{coeff_unique_of_polyProbe}, \lean{exists_kernel_of_lt},
+  \lean{probe_count_sharp}
+& Prop.~\ref{prop:count}, \ref{prop:inversion}(3)\\
+& \lean{mode_symbol_reconstruction}, \lean{coeff_eq_of_torus_probes},
+  \lean{coeff_unique_of_torus_probes}, \lean{torus_two_six_standard_probes_degenerate}
+& Prop.~\ref{prop:inversion}(4),(5)\\
+& \lean{exists_continuous_orthogonal_field}, \lean{exists_gauge_in_open},
+  \lean{exists_continuous_coeff_gauge}
+& after Thm.~\ref{thm:gauge}\\
+& \lean{traj_eq_iff_pow_apply_eq}, \lean{gauge_second_order},
+  \lean{gauge_separated_by_trajectory}, \lean{circle_gauge_pair_second_order}
+& \S\ref{sec:oneprobe}\\
+\midrule
+\texttt{Inverse\allowbreak Chernoff\allowbreak One\allowbreak Probe\allowbreak Conditioning} (461)
+& \lean{traj_eqOn_Ico_iff_pow_apply_eq}, \lean{eqOn_krylov_of_pow_apply_eq},
+  \lean{eq_of_traj_eqOn_of_krylov_eq_top}, \lean{exists_ne_traj_eq_of_krylov_ne_top},
+  \lean{traj_identifies_iff_krylov_eq_top}
+& Thm.~\ref{thm:cyclic}\\
+& \lean{norm_traj_sub_taylor_le}, \lean{norm_traj_sub_traj_le},
+  \lean{norm_traj_sub_traj_le_of_pow_apply_eq}, \lean{krylovDeriv},
+  \lean{norm_pow_add_smul_apply_sub_le}, \lean{norm_deriv_traj_le_of_krylovDeriv_eq_zero},
+  \lean{exists_param_krylovDeriv_eq_zero}, \lean{exists_param_norm_deriv_traj_le}
+& Thm.~\ref{thm:cond}\\
+\midrule
+\texttt{Inverse\allowbreak Chernoff\allowbreak Nonlinear} (642)
+& \lean{expTransform_coleHopf}, \lean{coleHopf_iterate}, \lean{coleHopf_data_transfer},
+  \lean{linearMap_eq_of_eq_on_pos}, \lean{coleHopf_operator_unique},
+  \lean{coleHopf_generator_unique}, \lean{coleHopf_inverse_stability},
+  \lean{hasDerivWithinAt_coleHopf}, \lean{coleHopfGen_unique}
+& \S\ref{sec:nonlinear}\\
+& \lean{chOp_eq}, \lean{torus_viscosity_reconstruction}, \lean{torus_viscosity_unique},
+  \lean{inverse_coleHopf_torus_full}, \lean{viscosity_estimate_stability},
+  \lean{chOp_first_order_gauge}, \lean{coleHopf_funLeft}, \lean{coleHopf_scaling}
+& \S\ref{sec:nonlinear}\\
+& \lean{porousOp_homogeneous}, \lean{porous_exponent_reconstruction},
+  \lean{porous_exponent_stability}, \lean{porous_joint_unique}, \lean{porousOp_const_gauge},
+  \lean{inverse_porous_full}
+& \S\ref{sec:nonlinear}\\
+\midrule
+\texttt{Inverse\allowbreak Chernoff\allowbreak Jet\allowbreak Frames} (465)
+& \lean{jet2_sep}, \lean{coeff_eq_of_det_ne_zero}, \lean{torusProbe_periodic},
+  \lean{torusJet_det}, \lean{torusJet_det_ge}, \lean{torusJet_det_ne_zero},
+  \lean{torus_two_coefficients_unique}
+& Prop.~\ref{prop:P2}(1)\\
+& \lean{charJet_eq_mul}, \lean{charParts_det}, \lean{charJet_det_eq_zero}
+& equivariant obstruction\\
+& \lean{quadMono_span_on_sphere}, \lean{sphereJet_det}, \lean{sphParam_cross},
+  \lean{exists_angle}, \lean{sphere_quadratic_frame}
+& Prop.~\ref{prop:P2}(2)\\
+\midrule
+\texttt{Inverse\allowbreak Chernoff\allowbreak Torus\allowbreak Probes} (330)
+& \lean{probe_periodic}, \lean{frame_alg}, \lean{frame_det_ge}, \lean{frame_det_eq},
+  \lean{jet_probe_injective}, \lean{coeff_eq_of_six_probes}, \lean{coeff_unique_of_six_probes},
+  \lean{torus_two_probe_number}
+& Prop.~\ref{prop:P2}(1)\\
+\midrule
+\texttt{Inverse\allowbreak Chernoff\allowbreak Probe\allowbreak Bounds} (365)
+& \lean{linearIndependent_cons_iff_proj}, \lean{linearIndependent_cons_of_orthogonal},
+  \lean{hasDerivAt_normalize}, \lean{jet_frame_iff_normalized_partials}
+& Lem.~\ref{lem:radial}\\
+& \lean{torus2Probe_periodic}, \lean{torus2_jets_independent},
+  \lean{torus_two_first_order_unique}, \lean{torus3Probe_periodic},
+  \lean{torus3_jets_independent}, \lean{torus_three_first_order_unique}
+& explicit first-order families\\
+\midrule
+\texttt{Chernoff\allowbreak Exact\allowbreak Rate\allowbreak Order\allowbreak K} (753)
+& \lean{chernoff_power_exact_expansion}, \lean{exactRateConst}, \lean{exists_chernoff_power_exact_expansion},
+  \lean{chernoff_exact_rate}, \lean{exact_rate_of_expansion}, \lean{exactBias_one}
+& Thm.~\ref{thm:orderk}, Cor.~\ref{cor:exactrate}\\
+& \lean{chernoff_richardson_order_k}, \lean{exists_chernoff_richardson_order_k}
+& Prop.~\ref{prop:richk}\\
+& \lean{norm_exactBias_div_sub_le}, \lean{exactBias_ne_zero_of_small}, \lean{exists_exactBias_ne_zero},
+  \lean{exists_time_exact_rate}, \lean{exists_time_alpha_collapse_order_one},
+  \lean{exactBias_of_commute}, \lean{exactBias_ne_zero_iff_of_commute}
+& Prop.~\ref{prop:Bksmall}\\
+& \lean{exactBias_quaternion_pi_eq_zero}, \lean{quaternion_chernoff_faster_at_pi},
+  \lean{duhamelIntegral_eq_zero_of_anticommute}
+& Ex.~\ref{ex:quaternion}\\
+\midrule
+\texttt{Chernoff\allowbreak Positivity\allowbreak Order\allowbreak Barrier} (274)
+& \lean{thirdDefect_eq_sum_stairIntegral}, \lean{thirdDefect_ge_sum_cube}, \lean{thirdDefect_ge_inv},
+  \lean{mixture_third_order_residual_lower_bound}, \lean{mixture_forward_splitting_order_barrier},
+  \lean{strang_thirdDefect}
+& Thm.~\ref{thm:posbarrier}\\
+& \lean{two_eulerPair}, \lean{euler_mixture_not_second_order},
+  \lean{richardson_signed_mixture_second_order}, \lean{gaussian_hankel_four_det}
+& Prop.~\ref{prop:eulerbarrier}, Obs.\ in \S\ref{subsec:positivity}\\
+\midrule
+\texttt{Inverse\allowbreak Chernoff\allowbreak Unbounded\allowbreak Stability} (604)
+& \lean{inverse_semigroup_stability}, \lean{taylor_remainder_le},
+  \lean{inverse_chernoff_unbounded_stability}, \lean{inverse_chernoff_vector_stability},
+  \lean{chernoff_expansion}, \lean{semigroup_chernoff_hypotheses}
+& Thms.~\ref{thm:sgstab}, \ref{thm:sgchernoff}\\
+& \lean{generator_eq_of_chernoff_tendsto}, \lean{chernoff_vector_eq},
+  \lean{generator_apply_eq_of_chernoff_agree}, \lean{agree_of_agree_on}
+& Thm.~\ref{thm:genfromdata}\\
+& \lean{isGeneratorCore_sqDomain}, \lean{generator_extends_of_core},
+  \lean{generatorDomain_le_of_extends}, \lean{semigroup_eq_of_core},
+  \lean{semigroup_eq_of_chernoff_data}, \lean{semigroup_eq_of_chernoff_data_sqDomain},
+  \lean{semigroup_eq_of_trajectories_agree_sqDomain}
+& Thm.~\ref{thm:sgeq}\\
+\midrule
+\texttt{Chernoff\allowbreak Unbounded\allowbreak Rate} (727)
+& \lean{discrete_duhamel}, \lean{chernoff_rate_unbounded_of_invariant}, \lean{chernoff_rate_unbounded},
+  \lean{chernoff_rate_family}
+& Thm.~\ref{thm:sgrate}\\
+& \lean{chernoff_leading_term_discrete}, \lean{chernoff_leading_term_integral},
+  \lean{chernoff_duhamel_bias_family}
+& Thm.~\ref{thm:sgduhamel}\\
+& \lean{backwardEuler_consistency_two}, \lean{backwardEuler_consistency_three},
+  \lean{backward_euler_rate}, \lean{backward_euler_duhamel_bias}
+& Prop.~\ref{prop:beuler}\\
+\midrule
+\texttt{Inverse\allowbreak Chernoff\allowbreak Quantitative\allowbreak Neklyudov} (657)
+& \lean{nsmul_norm_sub_le}, \lean{chernoff_rate_forces_quadratic_tangency_at},
+  \lean{chernoff_rate_forces_quadratic_tangency}, \lean{chernoff_rate_forces_generator_tangency},
+  \lean{chernoff_rate_of_quadratic_tangency}
+& Thm.~\ref{thm:qnek}\\
+& \lean{cesaro_mean_eq}, \lean{cesaro_tangency_semigroup}, \lean{tangency_from_rate_at_one}
+& Thm.~\ref{thm:cesaro}\\
+& \lean{strong_rate_without_tangency}, \lean{signFlip_rate}, \lean{signFlip_no_rate},
+  \lean{signFlip_pow_odd_far}, \lean{rational_sampling_without_derivative}
+& Prop.~\ref{prop:nekcex}\\
+\midrule
+\texttt{Inverse\allowbreak Chernoff\allowbreak Aliasing\allowbreak And\allowbreak Bias\allowbreak Zeros} (568)
+& \lean{duhamelBias_diagonal_apply}, \lean{phiKernel_eq_zero_iff}, \lean{phiKernel_eq_zero_iff_aliased},
+  \lean{duhamelBias_diagonal_eq_zero_iff_aliased}, \lean{duhamelBias_diagonalizable_eq_zero_iff},
+  \lean{duhamelBias_diagonalizable_ne_zero}, \lean{duhamelBias_diagonal_ne_zero_of_strip},
+  \lean{duhamelBias_diag_I_negI_pi}
+& Thm.~\ref{thm:Bzeros}\\
+& \lean{exp_conj_diagonal_eq_iff}, \lean{exp_smul_diagonal_eq_iff}, \lean{exists_aliased_generator},
+  \lean{diagonalizable_generator_unique_of_strip}, \lean{diagonalizable_generator_unique_two_times},
+  \lean{chernoff_two_times_determine_generator}, \lean{generator_unique_of_trajectory}
+& Thm.~\ref{thm:aliasing}\\
+\midrule
+\texttt{Inverse\allowbreak Chernoff\allowbreak Orbit\allowbreak Bound\allowbreak Necessity} (396)
+& \lean{orbit_bound_necessary_strong}, \lean{no_uniform_power_bound_via_inverse_theorem}
+& Prop.~\ref{prop:l2}\\
+\midrule
+\texttt{Literal\allowbreak Statement\allowbreak Bridges} (146)
+& \lean{chernoff_rate_of_quadratic_tangency_bounded}
+& Thm.~\ref{thm:qnek} (remark after it)\\
+& \lean{power_bound_necessary_strong}
+& Prop.~\ref{prop:l2}\\
+\bottomrule
+\end{longtable}
+}
+
+\section{Numerical experiments}\label{app:stands}
+All experiments are single-threaded Python/NumPy/SciPy scripts with pass/fail checks; all checks
+passed. They are labelled \stNum{} throughout. Runtimes are given where they were recorded.
+\begin{center}\small
+\begin{tabular}{l>{\raggedright\arraybackslash}p{0.68\textwidth}l}
+\toprule
+experiment & content & runtime\\
+\midrule
+N1 & stability, inversion, gauge, Duhamel $B$ and $c_1$, $\alpha$-collapse, ranks (13 checks) & 0.26 s\\
+N2 & bias correction / Richardson / Romberg application (33 checks; default and extended run) & 1.4 s / 48 s\\
+N3 & jet frames on $\T^2$, $S^2$--$S^5$, characters, Clifford-torus search (11 checks) & 1.0 s\\
+N4 & Cole--Hopf transfer, viscosity, porous exponent (16 checks) & 0.01 s\\
+N5 & conditioning for one test function, moment-rank exponents (13 checks) & 0.7 s\\
+N6 & $P_2(\T^2)=6$ cross-check on a $1024^2$ grid (6 checks) & 1.4 s\\
+N7 & first-order families of test functions, radial projection, a frame of ten test functions on $\T^3$ (7 checks) & 14 s\\
+N8 & mixtures of splittings, Euler-type mixtures, word coefficients (14 checks) & ---\\
+N9 & order-$k$ expansion, exact rate, order-$k$ Richardson, quaternion example (20 checks) & ---\\
+N10 & zeros of $B$, aliasing, strip criterion, two-time separation, the $\ell^2$ example (18 checks) & ---\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+%% ======================================================================
+\begin{thebibliography}{99}
+
+\bibitem{BalUhlmann2013}
+G.~Bal and G.~Uhlmann, \emph{Reconstruction of coefficients in scalar second-order elliptic
+equations from knowledge of their solutions}, Comm. Pure Appl. Math. \textbf{66} (2013);
+arXiv:1111.5051.
+
+\bibitem{BerdinskyUshakov2026}
+Y.~N.~Berdinsky and A.~S.~Ushakov, \emph{Henstock--Kurzweil path integral in financial
+mathematics: a machine-verified pricing of European and barrier options}, arXiv:2608.19223
+(2026).
+
+\bibitem{Butko2019}
+Ya.~A.~Butko, \emph{The method of Chernoff approximation}, arXiv:1905.07309 (2019).
+
+\bibitem{Chernoff1968}
+P.~R.~Chernoff, \emph{Note on product formulas for operator semigroups}, J. Funct. Anal.
+\textbf{2} (1968), 238--242.
+
+\bibitem{Chernoff1976}
+P.~R.~Chernoff, \emph{On the converse of the Trotter product formula}, Illinois J. Math.
+\textbf{20} (1976), no.~2, 348--353, doi:10.1215/ijm/1256049905. Not read in the original.
+
+\bibitem{Cole1951}
+J.~D.~Cole, \emph{On a quasi-linear parabolic equation occurring in aerodynamics}, Quart. Appl.
+Math. \textbf{9} (1951), 225--236.
+
+\bibitem{BlanesCasas2005}
+S.~Blanes and F.~Casas, \emph{On the necessity of negative coefficients for operator splitting
+schemes of order higher than two}, Appl. Numer. Math. \textbf{54} (2005), no.~1, 23--37,
+doi:10.1016/j.apnum.2004.10.005.
+
+\bibitem{Chin2008}
+S.~A.~Chin, \emph{Multi-product splitting and Runge--Kutta--Nystr\"om integrators},
+arXiv:0809.0914 (2008, revised 2009).
+
+\bibitem{Culver1966}
+W.~J.~Culver, \emph{On the existence and uniqueness of the real logarithm of a matrix}, Proc.
+Amer. Math. Soc. \textbf{17} (1966), 1146--1151.
+
+\bibitem{DeLeo2026}
+R.~De~Leo, \emph{Free maps in critical dimension on low-dimensional tori and closed surfaces},
+arXiv:2605.24610 (2026), preprint.
+
+\bibitem{EliashbergMishachev2002}
+Y.~Eliashberg and N.~Mishachev, \emph{Introduction to the $h$-Principle}, Grad. Stud. Math.
+\textbf{48}, Amer. Math. Soc., 2002.
+
+\bibitem{EngelNagel2000}
+K.-J.~Engel and R.~Nagel, \emph{One-Parameter Semigroups for Linear Evolution Equations},
+Grad. Texts in Math. \textbf{194}, Springer, 2000.
+
+\bibitem{EthierKurtz1986}
+S.~N.~Ethier and T.~G.~Kurtz, \emph{Markov Processes: Characterization and Convergence}, Wiley,
+1986. Ch.~1, Thm.~6.5 not read in the original.
+
+\bibitem{FracLap}
+B.~M.~Wr\'oblewski, \emph{FracLap: a Lean~4 + Mathlib formalization of the fractional Laplacian},
+GitHub repository \url{https://github.com/bwrob/frac-lap-lean}, commit \texttt{9415a2e}
+(November 2026), Apache License~2.0.
+
+\bibitem{GalkinRemizov2025}
+O.~E.~Galkin and I.~D.~Remizov, \emph{Upper and lower estimates for rate of convergence in the
+Chernoff product formula for semigroups of operators}, Israel J. Math. (2025); arXiv:2104.01249.
+
+\bibitem{GolubitskyGuillemin1973}
+M.~Golubitsky and V.~Guillemin, \emph{Stable Mappings and Their Singularities}, Grad. Texts in
+Math. \textbf{14}, Springer, 1973.
+
+\bibitem{GomilkoTomilov2013}
+A.~Gomilko and Yu.~Tomilov, \emph{On rates in Euler's formula for $C_0$-semigroups},
+arXiv:1301.4406 (2013).
+
+\bibitem{Gragg1964}
+W.~B.~Gragg, \emph{Repeated extrapolation to the limit in the numerical solution of ordinary
+differential equations}, Ph.D. thesis, UCLA, 1964.
+
+\bibitem{Gromov1986}
+M.~Gromov, \emph{Partial Differential Relations}, Springer, 1986.
+
+\bibitem{HairerLubich1984}
+E.~Hairer and Ch.~Lubich, \emph{Asymptotic expansions of the global error of fixed-stepsize
+methods}, Numer. Math. \textbf{45} (1984), 345--360.
+
+\bibitem{HNW1993}
+E.~Hairer, S.~P.~N{\o}rsett and G.~Wanner, \emph{Solving Ordinary Differential Equations I},
+2nd ed., Springer, 1993.
+
+\bibitem{Higham2008}
+N.~J.~Higham, \emph{Functions of Matrices: Theory and Computation}, SIAM, 2008.
+
+\bibitem{Hopf1950}
+E.~Hopf, \emph{The partial differential equation $u_t+uu_x=\mu u_{xx}$}, Comm. Pure Appl. Math.
+\textbf{3} (1950), 201--230.
+
+\bibitem{IserlesKropielnicka2024}
+A.~Iserles and K.~Kropielnicka, \emph{An elementary approach to splittings of unbounded
+operators}, arXiv:2401.06635 (2024).
+
+\bibitem{Koudjinan2026a}
+C.~E.~Koudjinan, \emph{(Super-)fast convergence rates for Chernoff approximations via centered
+differences and Richardson extrapolation}, arXiv:2610.16094 (2026).
+
+\bibitem{Koudjinan2026b}
+C.~E.~Koudjinan, \emph{On the extension of non-faithful and non-normal traces of von Neumann
+algebras to their affiliated operators}, arXiv:2611.30036 (2026).
+
+\bibitem{Lean4}
+L.~de~Moura and S.~Ullrich, \emph{The Lean 4 theorem prover and programming language}, in:
+CADE-28, Lecture Notes in Comput. Sci. \textbf{12699}, Springer, 2021, 625--635.
+
+\bibitem{Lee2013}
+J.~M.~Lee, \emph{Introduction to Smooth Manifolds}, 2nd ed., Grad. Texts in Math.
+\textbf{218}, Springer, 2013.
+
+\bibitem{Mathlib2020}
+The mathlib Community, \emph{The Lean mathematical library}, in: Proc. CPP 2020, ACM, 2020,
+367--381.
+
+\bibitem{MadouRemizovVafadar2024}
+K.~R.~Madou, I.~D.~Remizov and R.~Vafadar (eds.), \emph{Open problems in one-parameter operator
+semigroups theory}, arXiv:2410.00416 (2024).
+
+\bibitem{Matolcsi2007}
+M.~Matolcsi, \emph{On the relation of closed forms and Trotter's product formula}, J. Funct.
+Anal. (2007); arXiv:math/0611933.
+
+\bibitem{MauroyGoncalves2020}
+A.~Mauroy and J.~Gon\c{c}alves, \emph{Koopman-based lifting techniques for nonlinear systems
+identification}, IEEE Trans. Automat. Control \textbf{65} (2020); arXiv:1709.02003.
+
+\bibitem{MilnorStasheff1974}
+J.~W.~Milnor and J.~D.~Stasheff, \emph{Characteristic Classes}, Ann. of Math. Stud.
+\textbf{76}, Princeton Univ. Press, 1974.
+
+\bibitem{Neklyudov2008}
+A.~Yu.~Neklyudov, \emph{Inversion of Chernoff's theorem} (Russian: \emph{Obrashchenie teoremy
+Chernova}), Mat. Zametki \textbf{83}:4 (2008), 581--589; English transl. Math. Notes \textbf{83}
+(2008), no.~3--4, 530--538, doi:10.1134/S0001434608030267.
+
+\bibitem{Neklyudov2008a}
+A.~Yu.~Neklyudov, \emph{Chernoff and Trotter type product formulas}, arXiv:0803.1283 (2008).
+
+\bibitem{Neklyudov2008b}
+A.~Yu.~Neklyudov, \emph{Chernoff and Trotter--Kato theorems for locally convex spaces},
+arXiv:0804.0916 (2008).
+
+\bibitem{Nendel2025}
+M.~Nendel, \emph{Chernoff--Mehler approximation for L\'evy processes with drift},
+arXiv:2511.19414 (2025).
+
+\bibitem{Pastori2022}
+L.~Pastori, T.~Olsacher, C.~Kokail and P.~Zoller, \emph{Characterization and verification of
+Trotterized digital quantum simulation via Hamiltonian and Liouvillian learning},
+arXiv:2203.15846 (2022).
+
+\bibitem{Phillips1973}
+P.~C.~B.~Phillips, \emph{The problem of identification in finite parameter continuous time
+models}, J. Econometrics \textbf{1} (1973), no.~4, 351--362, doi:10.1016/0304-4076(73)90021-3.
+
+\bibitem{Remizov2018}
+I.~D.~Remizov, \emph{Approximations to the solution of Cauchy problem for a linear evolution
+equation via the space shift operator (second-order equation example)}, Appl. Math. Comput.
+\textbf{328} (2018), 243--246, doi:10.1016/j.amc.2018.01.057.
+
+\bibitem{RemizovVedenin2026}
+I.~D.~Remizov and A.~V.~Vedenin, \emph{Quasi-Feynman formulas that provide fast converging
+Chernoff approximations to solution of parabolic differential equation on the real line},
+arXiv:2606.27232 (2026).
+
+\bibitem{RendonWatkinsWiebe2024}
+G.~Rendon, J.~Watkins and N.~Wiebe, \emph{Improved accuracy for Trotter simulations using Chebyshev
+interpolation}, Quantum \textbf{8} (2024), 1266, doi:10.22331/q-2024-02-26-1266; arXiv:2212.14144.
+
+\bibitem{Richardson1927}
+L.~F.~Richardson and J.~A.~Gaunt, \emph{The deferred approach to the limit}, Philos. Trans. Roy.
+Soc. London Ser. A \textbf{226} (1927), 299--361.
+
+\bibitem{Roache1998}
+P.~J.~Roache, \emph{Verification and Validation in Computational Science and Engineering},
+Hermosa, 1998.
+
+\bibitem{Sheng1989}
+Q.~Sheng, \emph{Solving linear partial differential equations by exponential splitting}, IMA J.
+Numer. Anal. \textbf{9} (1989), no.~2, 199--212, doi:10.1093/imanum/9.2.199.
+
+\bibitem{Suzuki1991}
+M.~Suzuki, \emph{General theory of fractal path integrals with applications to many-body theories
+and statistical physics}, J. Math. Phys. \textbf{32} (1991), no.~2, 400--407, doi:10.1063/1.529425.
+
+\bibitem{Vazquez2007}
+J.~L.~V\'azquez, \emph{The Porous Medium Equation: Mathematical Theory}, Oxford Univ. Press,
+2007.
+
+\bibitem{WatsonWatkins2024}
+J.~D.~Watson and J.~Watkins, \emph{Exponentially reduced circuit depths using Trotter error
+mitigation}, arXiv:2408.14385 (2024).
+
+\bibitem{XiaXuWang2026}
+B.~Xia, J.~Xu and Y.~Wang, \emph{Trotter error bounds in Lean 4 with a cancellation-aware
+analysis of the fourth-order Suzuki formula}, arXiv:2611.27359 (2026).
+
+\bibitem{XueMiaoWu2010}
+H.~Xue, H.~Miao and H.~Wu, \emph{Sieve estimation of constant and time-varying coefficients in
+nonlinear ordinary differential equation models by considering both numerical error and
+measurement error}, Ann. Statist. \textbf{38} (2010), 2351--2387; arXiv:1010.4162.
+
+\bibitem{YueThunbergGoncalves2016}
+Z.~Yue, J.~Thunberg and J.~Gon\c{c}alves, \emph{Inverse problems for matrix exponential in system
+identification: system aliasing}, arXiv:1605.06973 (2016).
+
+\bibitem{Zagrebnov2020}
+V.~A.~Zagrebnov, \emph{Notes on the Chernoff product formula}, J. Funct. Anal. \textbf{279}
+(2020), 108696; arXiv:1911.09480.
+
+\bibitem{ZhuJinZhuTang2022}
+A.~Zhu, P.~Jin, B.~Zhu and Y.~Tang, \emph{Inverse modified differential equations for discovery
+of dynamics}, arXiv:2009.01058 (2020--2021).
+
+\end{thebibliography}
+
+\end{document}

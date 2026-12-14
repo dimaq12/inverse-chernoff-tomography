@@ -1,0 +1,70 @@
+# Identification of differential operators from Chernoff approximations
+
+Lean 4 formalisation accompanying the paper
+[*Identification of differential operators from Chernoff approximations: stability, numbers of test functions and the Duhamel bias*](paper/inverse_chernoff_identification.pdf).
+
+Let $(e^{tL})_{t \ge 0}$ be a $C_0$-semigroup and $(F(t))_{t \ge 0}$ a Chernoff family tangent to
+$L$, i.e. $F'(0)f = Lf$ on a core. Given Chernoff data $F(t/n)^n u$ for finitely many test
+functions $u = f_1, \dots, f_K$, we ask what they determine about $L$, how stably, from how many
+test functions, and with which leading bias at finite $n$. For bounded generators we prove a
+Lipschitz stability estimate uniform in $n$, show by single-time aliasing that the small-time
+hypothesis is needed, and extend the estimate to unbounded generators on a core under an orbit
+bound. We formalise the expansion $F(t/n)^n = e^{tL} + n^{-1} B + O(n^{-2})$ with the Duhamel
+coefficient $B$, the exact rate $n^{-k}$ for tangency of order $k$, and a quantitative form of
+Neklyudov's inversion of Chernoff's theorem: for bounded generators a uniform operator-norm rate
+$\|F(t/n)^n - e^{tL}\| = O(1/n)$ on $[0,T]$ is equivalent to quadratic tangency
+$F(s) = e^{sL} + O(s^2)$. For second-order operators we give reconstruction formulas from the
+2-jet matrix of the test functions and show that fewer than $(d+1)(d+2)/2$ test functions never
+suffice.
+
+## Main results
+
+| Result | Lean declaration |
+|---|---|
+| Lipschitz stability, bounded generators | `ChernoffProductNotes.InverseChernoff.inverse_chernoff_stability` |
+| single-time aliasing | `ChernoffProductNotes.InverseChernoff.chernoff_single_time_aliasing` |
+| stability on a core, unbounded generators | `ChernoffProductNotes.InverseChernoffUnbounded.inverse_chernoff_vector_stability` |
+| Duhamel expansion | `ChernoffProductNotes.InverseChernoffDuhamel.chernoff_power_duhamel_expansion` |
+| exact rate for tangency of order $k$ | `ChernoffProductNotes.ChernoffExactRate.chernoff_exact_rate` |
+| order barrier for convex mixtures | `ChernoffProductNotes.ChernoffPositivityBarrier.mixture_forward_splitting_order_barrier` |
+| rate $O(1/n)$ forces quadratic tangency | `ChernoffProductNotes.QuantitativeNeklyudov.chernoff_rate_forces_quadratic_tangency` |
+| quadratic tangency gives rate $O(1/n)$ | `ChernoffProductNotes.QuantitativeNeklyudov.chernoff_rate_of_quadratic_tangency_bounded` |
+| zeros of $B$ are aliased spectral pairs | `ChernoffProductNotes.InverseChernoffAliasing.duhamelBias_diagonalizable_eq_zero_iff` |
+| fewer than $(d+1)(d+2)/2$ test functions never suffice | `ChernoffProductNotes.InverseChernoff.two_probes_never_identify` |
+
+Declarations are given by their full names; the formalisation table of the paper lists the
+module containing each declaration.
+Statements of the paper without the label "Lean" are proved on paper only.
+
+## Building
+
+The library uses Lean `leanprover/lean4:v4.36.0` and Mathlib (`v4.36.0`, pinned in `lake-manifest.json`), together with the package FracLap (pinned commit).
+
+```
+lake exe cache get && lake build
+```
+
+The axiom audit prints the axioms of every public theorem and definition of the library:
+
+```
+lake env lean AxiomAudit.lean
+```
+
+All 728 entries depend at most on the standard axioms `propext`, `Classical.choice` and
+`Quot.sound`; there is no `sorry` and no use of `native_decide` (`Lean.ofReduceBool`).
+
+## Contents
+
+| Path | Description |
+|---|---|
+| `ChernoffProductNotes/` | Lean 4 library, 21 modules (namespace `ChernoffProductNotes`) |
+| `ChernoffProductNotes.lean` | root file importing all modules |
+| `AxiomAudit.lean` | `#print axioms` for every public declaration |
+| `paper/inverse_chernoff_identification.tex`, `.pdf` | the paper |
+
+The modules are the minimal set closed under `import` containing the modules cited in the
+paper.
+
+## License
+
+Apache License 2.0, see `LICENSE`.
