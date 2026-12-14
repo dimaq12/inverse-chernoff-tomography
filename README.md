@@ -38,6 +38,13 @@ preserves uniform ellipticity.
 | one-dimensional operators on a compact space: two test functions never identify the coefficients, keeping ellipticity | `ChernoffProductNotes.InverseChernoff.two_probes_never_identify` |
 | compact spaces: fewer test functions than coefficients leave a gauge with values in any open set | `ChernoffProductNotes.InverseChernoffMultiDim.exists_gauge_in_open` |
 | $\mathbb R^d$: fewer than $(d+1)(d+2)/2$ test functions leave a globally bounded gauge preserving uniform ellipticity | `ChernoffProductNotes.InverseChernoffMultiDim.exists_bounded_elliptic_coeff_gauge` |
+| resolvent rates $O(\sqrt\tau)$ on $D(L)$ and $O(\tau)$ on $D(L^2)$ from a Chernoff product rate | `ChernoffProductNotes.NeklyudovResolventRate.resolvent_rate_of_product_rate` |
+| existence of the limit contraction semigroup with resolvent rates under a Lipschitz condition on a dense set (no density of $D(F'(0))$) | `ChernoffProductNotes.NeklyudovResolventRate.neklyudov_quantitative_existence` |
+| one test function: stability through the scaled Krylov frame | `ChernoffProductNotes.InverseChernoffConditioning.krylov_stability` |
+| one test function: matching instability by a rank-one perturbation | `ChernoffProductNotes.InverseChernoffConditioning.krylov_instability` |
+| noisy data: minimax lower bound (Le Cam two-point method) | `ChernoffProductNotes.InverseChernoffConditioning.minimax_lower_sqrt` |
+| noisy data: matching upper bound | `ChernoffProductNotes.InverseChernoffConditioning.minimax_upper_sqrt` |
+| $d+2$ periodic functions with spanning 1-jets on $\mathbb T^d$, every $d$ | `ChernoffProductNotes.InverseChernoffTorusProbeNumberGeneral.probeNumber_torus_le` |
 
 Declarations are given by their full names; the formalisation table of the paper lists the
 module containing each declaration.
@@ -57,14 +64,14 @@ The axiom audit prints the axioms of every public theorem and definition of the 
 lake env lean AxiomAudit.lean
 ```
 
-All 675 entries depend at most on the standard axioms `propext`, `Classical.choice` and
+All 888 entries depend at most on the standard axioms `propext`, `Classical.choice` and
 `Quot.sound`; there is no `sorry` and no use of `native_decide` (`Lean.ofReduceBool`).
 
 ## Contents
 
 | Path | Description |
 |---|---|
-| `ChernoffProductNotes/` | Lean 4 library, 20 modules (namespace `ChernoffProductNotes`) |
+| `ChernoffProductNotes/` | Lean 4 library, 24 modules (namespace `ChernoffProductNotes`) |
 | `ChernoffProductNotes.lean` | root file importing all modules |
 | `AxiomAudit.lean` | `#print axioms` for every public declaration |
 | `scripts/` | Python scripts reproducing the numerical experiments of the paper (see `scripts/README.md`) |

@@ -39,6 +39,7 @@
 
 %% Lean identifiers: url-style command (verbatim underscores, line breaks allowed at "_")
 \DeclareUrlCommand\lean{\urlstyle{tt}}
+\makeatletter\g@addto@macro\UrlBreaks{\do\_}\makeatother
 \setlength{\emergencystretch}{3em}
 
 \begin{document}
@@ -243,7 +244,12 @@ $S(t)=e^{tL}$ the two conditions are equivalent as soon as $F(0)=\Id$ and
 $\sup_{0\le s\le T}\norm{F(s)}<\infty$ (Theorem~\ref{thm:qnek}). For unbounded generators, Theorem~\ref{thm:cesaro} recovers $Lf$ via
 Ces\`aro means on $D(L^2)$, while Proposition~\ref{prop:nekcex} shows that strong $O(1/n)$
 convergence on a vector need not imply pointwise differentiability at $\tau=0$, and that rational-time
-agreement carries no tangency information without Neklyudov's density assumption. Moreover,
+agreement carries no tangency information without Neklyudov's density assumption. In
+Subsection~\ref{subsec:nekresolvent} we prove resolvent rates for the Chernoff generators
+$Z_\tau=\tau^{-1}(F(\tau)-I)$ of contraction families, of order $O(\sqrt\tau)$ on $D(L)$ and $O(\tau)$
+on $D(L^2)$ (Theorem~\ref{thm:resrate}), and an existence theorem in which the density of $D(F'(0))$
+is replaced by bounded Lipschitz limit curves on a dense set, with explicit resolvent rates
+(Theorem~\ref{thm:nekexist}). Moreover,
 Propositions~\ref{prop:diagcex} and~\ref{prop:diagconv} show for normal generators that a
 uniform $O(1/n)$ rate on $D(L^2)$ does not imply one-step consistency of any order $s^\beta$ with
 $\beta>1$, and that for contraction families in the functional calculus of $L$ it forces sharp
@@ -284,7 +290,8 @@ $J^r_x$ everywhere. For first-order operators we prove $P_1(X) = 1+\mu(X)$, wher
 least dimension of a sphere into which $X$ immerses (Theorem~\ref{thm:P1}; we have not found it
 stated, but it is likely folklore), deducing the sphere
 rigidity $P_1(X)=d+1 \iff X\cong \bigsqcup S^d$ for $d\ge 2$ and $P_1(\T^d)=d+2$
-(Corollary~\ref{cor:rigid}). For second-order operators we formally verify the known values $P_2(\T^2)=P_2(S^2)=6$,
+(Corollary~\ref{cor:rigid}); the upper bound $P_1(\T^d)\le d+2$, which comes from the standard
+embedding $\T^d\subset\R^{d+1}$, is formalized for every $d$ (Proposition~\ref{prop:torusall}). For second-order operators we formally verify the known values $P_2(\T^2)=P_2(S^2)=6$,
 which come from De~Leo's free map \cite{DeLeo2026} and the Veronese map (Proposition~\ref{prop:P2}), recall
 that De~Leo's free maps in critical dimension on all tori give $P_2(\T^d)=N_2(d)$ for every $d\ge1$
 \cite{DeLeo2026all}, show that
@@ -292,8 +299,12 @@ orbits of linear $\T^d$-actions always have identically vanishing jet determinan
 combine jet transversality with dual Stiefel--Whitney classes to obtain $P_3(\RP^2)\ge 12$
 (Proposition~\ref{prop:bounds} and Corollary~\ref{cor:RP2}). Section~\ref{sec:oneprobe} treats
 identification from a single test-function trajectory, proving equivalence with Krylov cyclicity in
-finite dimension (Theorem~\ref{thm:cyclic}) and deriving short-window upper bounds on the smallest
-Jacobian singular value when leading Krylov variations vanish (Theorem~\ref{thm:cond}). Finally,
+finite dimension (Theorem~\ref{thm:cyclic}), deriving short-window upper bounds on the smallest
+Jacobian singular value when leading Krylov variations vanish (Theorem~\ref{thm:cond}), showing that
+the moment-level conditioning is governed in both directions by the smallest singular value of the
+scaled Krylov matrix (Theorems~\ref{thm:krylov2} and~\ref{thm:trajcond}), and recording the minimax
+rates $\sqrt{\sigma\Lambda}$ and $\sigma^{2/3}\Lambda_3^{1/3}$ for recovering $Lu$ from noisy
+trajectory data, with lower bounds from Le Cam's two-point method (Theorem~\ref{thm:minimax}). Finally,
 Section~\ref{sec:nonlinear} transfers uniqueness and stability across the Cole--Hopf transform
 \cite{Hopf1950,Cole1951}---yielding explicit five-function recovery of viscosity and coefficients
 on $\T^1$---and establishes scale-homogeneity recovery and stability for the porous-medium exponent
@@ -307,11 +318,13 @@ $C_0$-semigroups in Section~\ref{sec:semigroups}, on the semigroup infrastructur
 Trotter--Suzuki approximations have recently been formalized in Lean~4
 \cite{BerdinskyUshakov2026,XiaXuWang2026}, the declarations accompanying this paper appear to be the
 first machine-checked identification and discretization-bias theorems for Chernoff approximations.
-All formalized results reside in the twenty modules of the library
-\texttt{Chernoff\allowbreak Product\allowbreak Notes} that make up the standalone package (the eighteen thematic modules
+All formalized results reside in the twenty-four modules of the library
+\texttt{Chernoff\allowbreak Product\allowbreak Notes} that make up the standalone package (the twenty-one thematic modules
 and the short bridge module \texttt{Literal\allowbreak Statement\allowbreak Bridges} catalogued in Appendix~\ref{app:table},
 together with the module \texttt{Galkin\allowbreak Remizov\allowbreak Rate\allowbreak And\allowbreak Saturation} imported by
-\texttt{Chernoff\allowbreak Exact\allowbreak Rate\allowbreak Order\allowbreak K}), contain no \texttt{sorry},
+\texttt{Chernoff\allowbreak Exact\allowbreak Rate\allowbreak Order\allowbreak K} and the module
+\texttt{Infinite\allowbreak Dim\allowbreak Chernoff\allowbreak Theorem} imported by
+\texttt{Inverse\allowbreak Chernoff\allowbreak Neklyudov\allowbreak Resolvent\allowbreak Rate}), contain no \texttt{sorry},
 and depend only on the standard Lean axioms; the standalone package is available at
 \url{https://github.com/dimaq12/inverse-chernoff-tomography} (archived at \url{https://doi.org/10.5281/zenodo.25173374}), and within the companion collection \url{https://github.com/dimaq12/chernoff-approximations-lean} (archived at \url{https://doi.org/10.5281/zenodo.25173366}).
 
@@ -331,7 +344,8 @@ following convention throughout Sections~\ref{sec:stability}--\ref{sec:nonlinear
   counterexample and of the commuting normal dichotomy in Propositions~\ref{prop:diagcex}
   and~\ref{prop:diagconv} from their formalized scalar inequalities; and the
   differential-topological arguments in Section~\ref{sec:probes}, namely
-  Theorem~\ref{thm:P1} ($P_1(X)=1+\mu(X)$), Corollary~\ref{cor:rigid}, general equivariant families
+  Theorem~\ref{thm:P1} ($P_1(X)=1+\mu(X)$), Corollary~\ref{cor:rigid} (apart from the upper bound
+  $P_1(\T^d)\le d+2$ of Proposition~\ref{prop:torusall}), general equivariant families
   for $d>2$, Proposition~\ref{prop:bounds}, and Corollary~\ref{cor:RP2} ($P_3(\RP^2)\ge 12$).
 \item Floating-point and computer-algebra tests are confined to numbered \emph{Numerical
   observation} environments (summarized in Appendix~\ref{app:stands}) and play no logical role in
@@ -1242,14 +1256,119 @@ $t\mathbb Q_+$ is compatible with $D(F'(0))=\{0\}$, and even a strong $O(1/n)$ c
 fixed vector need not place that vector in $D(F'(0))$, although Ces\`aro tangency
 (Theorem~\ref{thm:cesaro}) continues to hold on $D(L^2)$.
 
-On the other hand, we do not establish a quantitative version of the \emph{existence} part of
-Neklyudov's theorem for unbounded generators: throughout Section~\ref{sec:semigroups} the limit
-contraction semigroup is assumed given, whereas \cite{Neklyudov2008} constructs the semigroup from
-product convergence alone under exponential growth $\norm{F(s)}\le e^{as}$. Nor do we derive
-convergence rates for the Yosida-type resolvents $(z-Z_k)^{-1}\to(z-Z)^{-1}$ of
-$Z_k = \frac{n_k}{t}(F(t/n_k)-I)$ underlying \cite[Lemma~2]{Neklyudov2008}, or analogues of his
-precompactness and Trotter-product corollaries \cite[Cors.~2--5]{Neklyudov2008} (cf.\
-Problem~8 in Section~\ref{sec:open}).
+Outside Subsection~\ref{subsec:nekresolvent}, the limit contraction semigroup is assumed given
+throughout Section~\ref{sec:semigroups}, whereas \cite{Neklyudov2008} constructs the semigroup from
+product convergence under exponential growth $\norm{F(s)}\le e^{as}$. The next subsection proves
+convergence rates for the resolvents $(\mu-Z_\tau)^{-1}$ of $Z_\tau=\tau^{-1}(F(\tau)-I)$, the
+operators underlying \cite[Lemma~2]{Neklyudov2008}, together with an existence theorem for contraction
+families in which density of $D(F'(0))$ is replaced by a quantitative hypothesis on the powers of
+$F$. We do not treat analogues of the precompactness and Trotter-product corollaries
+\cite[Cors.~2--5]{Neklyudov2008} (cf.\ Problem~8 in Section~\ref{sec:open}).
+
+\subsection{Resolvent rates and existence without density of $D(F'(0))$}\label{subsec:nekresolvent}
+For a contraction $A\in\mathcal L(X)$ and $\tau>0$ we write $Z_\tau(A)=\tau^{-1}(A-\Id)$, and
+$Z_\tau=Z_\tau(F(\tau))$ for a Chernoff family $F$. Since $e^{sZ_\tau(A)}=e^{-s/\tau}e^{(s/\tau)A}$
+is a contraction for $s\ge0$, the Laplace transform $\int_0^\infty e^{-\mu s}e^{sZ_\tau(A)}\,ds$
+(an operator-valued Bochner integral) is, for every $\mu>0$, a two-sided inverse of $\mu-Z_\tau(A)$
+of norm at most $\mu^{-1}$ (\lean{ChernoffProductNotes.NeklyudovResolventRate.laplaceResolvent_chernoffGen_inverse});
+we denote it by $(\mu-Z_\tau(A))^{-1}$. The proofs below combine Chernoff's inequality
+$\norm{A^nf-e^{n\tau Z_\tau(A)}f}\le\sqrt n\,\norm{Af-f}$ \cite{Chernoff1968}
+(\lean{ChernoffProductNotes.NeklyudovResolventRate.chernoff_sqrt_quantitative}) with the Poisson
+representation $e^{sZ_\tau(A)}g=\sum_{k\ge0}e^{-s/\tau}\frac{(s/\tau)^k}{k!}A^kg$: if the powers $A^kg$
+follow a curve $u$ on the grid $k\tau$, then $e^{sZ_\tau(A)}g$ follows the Poisson average of $u$, whose
+distance from $u(s)$ is at most $c\sqrt{\tau s}$ for a $c$-Lipschitz curve and at most
+$2\tau s\norm{L^2g}$ for an orbit $u(s)=S(s)g$ with $g\in D(L^2)$, where the first moment of the
+Poisson weights cancels
+(\lean{ChernoffProductNotes.NeklyudovResolventRate.norm_poisson_smoothing_sub_le_of_lipschitz} and
+\lean{ChernoffProductNotes.NeklyudovResolventRate.norm_poisson_smoothing_semigroup_le}). Taking
+Laplace transforms turns a pointwise error $\alpha+\beta s$ into a resolvent error
+$\alpha/\mu+\beta/\mu^2$.
+
+\begin{theorem}[Resolvent rates for Chernoff generators]\label{thm:resrate}
+Let $S$ be a strongly continuous contraction semigroup on $X$ with generator $L$, let $\mu>0$, and
+let $(\mu-L)^{-1}g=\int_0^\infty e^{-\mu s}S(s)g\,ds$ denote its resolvent.
+\begin{enumerate}
+\item Let $A\in\mathcal L(X)$ with $\norm A\le1$, $\tau>0$, $g\in D(L)$, and $a,b\in\R$ satisfy
+  $\norm{A^kg-S(k\tau)g}\le a+b\,k\tau$ for all $k\in\N$. Then
+  \[
+  \norm{(\mu-Z_\tau(A))^{-1}g-(\mu-L)^{-1}g}\le\frac{a+\frac12\norm{Lg}\sqrt\tau}{\mu}
+  +\frac{b+\frac12\norm{Lg}\sqrt\tau}{\mu^2}.
+  \]
+  If in addition $g\in D(L^2)$, the right-hand side may be replaced by
+  $a/\mu+(b+2\tau\norm{L^2g})/\mu^2$.
+\item Let $F:[0,\infty)\to\mathcal L(X)$ satisfy $\norm{F(\tau)}\le1$ for all $\tau\ge0$. If
+  $g\in D(L^2)$ and $K_1\ge0$, $K_2\in\R$ satisfy
+  $\norm{F(t/n)^ng-S(t)g}\le K_1t/n+K_2t^2/n$ for all $t\ge0$ and $n\ge1$, then for every $\tau>0$
+  \[
+  \norm{(\mu-Z_\tau)^{-1}g-(\mu-L)^{-1}g}\le\tau\Bigl(\frac{K_1}{\mu}+\frac{K_2+2\norm{L^2g}}{\mu^2}\Bigr).
+  \]
+  If instead $g\in D(L)$ and $K\ge0$ satisfies $\norm{F(t/n)^ng-S(t)g}\le Kt/n$ for all $t\ge0$ and
+  $n\ge1$, then for every $\tau>0$
+  \[
+  \norm{(\mu-Z_\tau)^{-1}g-(\mu-L)^{-1}g}\le\frac{K\tau+\frac12\norm{Lg}\sqrt\tau}{\mu}
+  +\frac{\norm{Lg}\sqrt\tau}{2\mu^2}.
+  \]
+\end{enumerate}
+\end{theorem}
+Theorem~\ref{thm:resrate} is formalized as
+\lean{ChernoffProductNotes.NeklyudovResolventRate.resolvent_rate_sqrt},
+\lean{ChernoffProductNotes.NeklyudovResolventRate.resolvent_rate_linear},
+\lean{ChernoffProductNotes.NeklyudovResolventRate.resolvent_rate_of_product_rate}, and
+\lean{ChernoffProductNotes.NeklyudovResolventRate.resolvent_rate_of_product_rate_sqrt}. Thus a
+Chernoff product rate of the type in Theorem~\ref{thm:sgrate} gives resolvent convergence of order
+$O(\tau)$ on $D(L^2)$ and of order $O(\sqrt\tau)$ on $D(L)$, with explicit constants and with no
+assumption on $F$ at $\tau=0$ beyond what is implied by the rate hypothesis at $t=0$. In the
+next result no reference semigroup is given: the limit curves are only assumed to be bounded and
+Lipschitz.
+
+\begin{theorem}[Existence of the limit semigroup with resolvent rates]\label{thm:nekexist}
+Let $F:[0,\infty)\to\mathcal L(X)$ satisfy $\norm{F(\tau)}\le1$ for all $\tau\ge0$, and let
+$\tau_n>0$ with $\tau_n\to0$. Let $D\subseteq X$ be dense, and suppose that every $g\in D$ comes with
+a continuous curve $u_g:\R\to X$ and constants $c_g\ge0$, $M_g$ and sequences $A_g(n),B_g(n)\to0$ such
+that $u_g(0)=g$, $\norm{u_g(s)}\le M_g$ and $\norm{u_g(s)-u_g(s')}\le c_g\abs{s-s'}$ for all
+$s,s'\ge0$, and
+\[
+\norm{F(\tau_n)^kg-u_g(k\tau_n)}\le A_g(n)+B_g(n)\,k\tau_n\qquad(n,k\in\N).
+\]
+Then there exists a strongly continuous contraction semigroup $T$ on $X$, with generator $L_T$, such
+that
+\begin{enumerate}
+\item for all $\mu>0$, $g\in D$, and $n\in\N$,
+  \[
+  \norm{(\mu-Z_{\tau_n})^{-1}g-(\mu-L_T)^{-1}g}\le\frac{A_g(n)+\frac12c_g\sqrt{\tau_n}}{\mu}
+  +\frac{B_g(n)+\frac12c_g\sqrt{\tau_n}}{\mu^2};
+  \]
+\item $(\mu-Z_{\tau_n})^{-1}x\to(\mu-L_T)^{-1}x$ for every $\mu>0$ and every $x\in X$;
+\item $T(t)g=u_g(t)$ for all $g\in D$ and $t\ge0$.
+\end{enumerate}
+\end{theorem}
+{\rightskip=0pt plus 3em\relax Theorem~\ref{thm:nekexist} is formalized as
+\lean{ChernoffProductNotes.NeklyudovResolventRate.neklyudov_quantitative_existence}. The bound in~(1)
+is the semigroup-free estimate
+\lean{ChernoffProductNotes.NeklyudovResolventRate.resolvent_rate_lipschitz}; together with the uniform
+bound $\norm{(\mu-Z_{\tau_n})^{-1}}\le\mu^{-1}$ it yields strong limits $R_\mu$ on all of $X$
+(\lean{ChernoffProductNotes.NeklyudovResolventRate.exists_strong_limit}). These limits satisfy the
+resolvent identity and $\norm{R_\mu}\le\mu^{-1}$, and they have dense range because
+$\norm{\nu R_\nu g-g}\le c_g/\nu$ for $g\in D$; by the Hille--Yosida theorem of \texttt{FracLap}
+\cite{FracLap} they are the resolvents of a contraction semigroup $T$. Part~(3) follows from a
+Trotter--Kato step for bounded approximants \cite{Trotter1958}
+(\lean{ChernoffProductNotes.NeklyudovResolventRate.tendsto_exp_of_tendsto_resolvent}): resolvent
+convergence implies $e^{tZ_{\tau_n}}x\to T(t)x$, and on $D$ the Poisson smoothing estimate identifies
+this limit with $u_g(t)$.\par}
+
+Compared with \cite[Thm.~1]{Neklyudov2008}, Theorem~\ref{thm:nekexist} asks for contractions instead
+of $\norm{F(s)}\le e^{as}$, requires neither $F(0)=\Id$ nor any differentiability of $F$ at $0$, and
+replaces the density of $D(F'(0))$ by the requirement that, on a dense set, the powers follow bounded
+Lipschitz curves along the grids $k\tau_n$ with an error that is affine in time and vanishes as
+$n\to\infty$. This is a regularity requirement on the limit rather than on $F$ near $0$: an orbit of
+a contraction semigroup is Lipschitz on $[0,\infty)$ exactly when the initial vector lies in the
+Favard class, which contains $D(L_T)$ and coincides with it on reflexive spaces
+\cite[Ch.~II, \S5]{EngelNagel2000}. In particular the example of
+Proposition~\ref{prop:nekcex}(2), where $D(F'(0))=\{0\}$, is covered: there $F(\tau_n)=1$ along any
+sequence of rational $\tau_n$, and Theorem~\ref{thm:nekexist} applies with $u_g\equiv g$. Conversely,
+our hypothesis controls all grid points $k\tau_n$ uniformly with an explicit error, which is more than
+the convergence along factorial subsequences at rational multiples of $t$ assumed by Neklyudov; we
+make no claim that Theorem~\ref{thm:nekexist} contains his theorem.
 
 \subsection{Zeros of $B$ and aliasing}\label{subsec:aliasing}
 Let $L$ and $E$ be complex $N\times N$ matrices, let
@@ -1513,7 +1632,7 @@ estimators are evaluated by maximum absolute error across the six unknown coeffi
 nonlinear least-squares fit $\hat\theta_n$, dyadic Richardson extrapolation, three-level Romberg
 extrapolation, oracle Duhamel subtraction ($c_1$ evaluated at $\theta^*$), plug-in Duhamel
 subtraction ($c_1$ evaluated at $\hat\theta_n$), and a ``frozen'' control in which $c_1$ is estimated
-only once at coarse resolution $n_0=8$ (single-threaded runtime $48\text{\,s}$ for the extended scan).
+only once at coarse resolution $n_0=8$ (single-threaded runtime $134\text{\,s}$ for the extended run).
 
 \begin{table}[ht]
 \centering\small
@@ -1522,30 +1641,34 @@ only once at coarse resolution $n_0=8$ (single-threaded runtime $48\text{\,s}$ f
 $n$ & raw & Richardson & Romberg & oracle & plug-in & frozen\\
 \midrule
 4    & $1.11\mathrm{e}{-2}$ & $1.04\mathrm{e}{-4}$ & $7.21\mathrm{e}{-7}$ & $2.12\mathrm{e}{-4}$ & $5.64\mathrm{e}{-4}$ & $5.11\mathrm{e}{-5}$\\
-16   & $2.83\mathrm{e}{-3}$ & $6.73\mathrm{e}{-6}$ & $1.17\mathrm{e}{-8}$ & $1.35\mathrm{e}{-5}$ & $3.61\mathrm{e}{-5}$ & $2.66\mathrm{e}{-5}$\\
-64   & $7.09\mathrm{e}{-4}$ & $4.23\mathrm{e}{-7}$ & $4.31\mathrm{e}{-10}$ & $8.48\mathrm{e}{-7}$ & $2.27\mathrm{e}{-6}$ & $9.19\mathrm{e}{-6}$\\
-256  & $1.77\mathrm{e}{-4}$ & $2.66\mathrm{e}{-8}$ & $9.37\mathrm{e}{-10}$ & $5.31\mathrm{e}{-8}$ & $1.42\mathrm{e}{-7}$ & $2.46\mathrm{e}{-6}$\\
-1024 & $4.44\mathrm{e}{-5}$ & $1.83\mathrm{e}{-9}$ & $1.12\mathrm{e}{-9}$ & $3.10\mathrm{e}{-9}$ & $9.10\mathrm{e}{-9}$ & $6.24\mathrm{e}{-7}$\\
+16   & $2.83\mathrm{e}{-3}$ & $6.73\mathrm{e}{-6}$ & $1.07\mathrm{e}{-8}$ & $1.35\mathrm{e}{-5}$ & $3.61\mathrm{e}{-5}$ & $2.66\mathrm{e}{-5}$\\
+64   & $7.09\mathrm{e}{-4}$ & $4.24\mathrm{e}{-7}$ & $6.75\mathrm{e}{-10}$ & $8.48\mathrm{e}{-7}$ & $2.27\mathrm{e}{-6}$ & $9.19\mathrm{e}{-6}$\\
+256  & $1.77\mathrm{e}{-4}$ & $2.63\mathrm{e}{-8}$ & $1.95\mathrm{e}{-9}$ & $5.32\mathrm{e}{-8}$ & $1.42\mathrm{e}{-7}$ & $2.46\mathrm{e}{-6}$\\
+1024 & $4.44\mathrm{e}{-5}$ & $1.77\mathrm{e}{-9}$ & $1.26\mathrm{e}{-9}$ & $3.11\mathrm{e}{-9}$ & $9.09\mathrm{e}{-9}$ & $6.24\mathrm{e}{-7}$\\
 \bottomrule
 \end{tabular}
 \caption{Remizov shift scheme: parameter recovery error versus step count $n$ on noise-free data.
-Empirical convergence orders across the scan are $1.000$ (raw), $1.995$ (Richardson), $2.973$
-(Romberg), $1.997$ (oracle), $1.995$ (plug-in), and $0.998$ (frozen, showing no order improvement).
-Romberg reaches a floor near $10^{-9}$--$10^{-10}$ for $n\ge256$, consistent with optimizer
-tolerance and floating-point round-off. For Lie--Trotter splitting, the corresponding empirical
-orders are $1.000$, $2.003$, $2.579$ (Romberg), $2.001$, $2.002$, and $0.997$; for Strang splitting,
-raw and Richardson fits both exhibit order $1.999$--$2.000$, with Richardson merely halving the error
-at triple the step evaluations.}
+Empirical convergence orders, computed as $\log_4$ of error ratios over windows above the
+round-off floor ($n=1024\to4096$ for raw and frozen, $n=16\to64$ for Richardson, oracle and plug-in,
+$n=4\to16$ for Romberg), are $1.000$ (raw), $1.994$ (Richardson), $3.036$ (Romberg), $1.996$
+(oracle), $1.996$ (plug-in), and $0.995$ (frozen, showing no order improvement). Romberg reaches a
+floor of order $10^{-9}$ from $n=64$ on, consistent with optimizer tolerance and floating-point
+round-off. For Lie--Trotter splitting, the corresponding empirical orders are $1.000$, $2.004$,
+$2.996$ (Romberg), $2.002$, $2.002$, and $0.996$; for Strang splitting, raw and Richardson fits both
+exhibit order $2.000$, with Richardson merely halving the error at triple the step evaluations.}
 \label{tab:errors}
 \end{table}
 
 Quantitative agreement with Proposition~\ref{prop:c1} and Proposition~\ref{prop:extrap} is sharp: at
 $n=65{,}536$, the rescaled raw error $n\norm{\hat\theta_n-\theta^*}_\infty$ matches the theoretical
-Duhamel norm $\norm{c_1}_\infty = 0.04544$ (Remizov) and $0.00993$ (Lie--Trotter) to all five
-decimal places; at $n=64$, $n^2$ times the Richardson error agrees with $\frac12\norm{c_2}_\infty$
-to within $0.5\%$ (Remizov) and $0.7\%$ (Lie--Trotter); and the ratio of the observed Richardson
-error to the formalized upper bound $3K_n/(2n^2)$ remains between $0.32$ and $0.69$ across the
-entire scan.
+Duhamel norm: $n\norm{\hat\theta_n-\theta^*}_\infty=0.04545$ against $\norm{c_1}_\infty = 0.04544$
+(Remizov), and $0.00993$ against $0.00993$ (Lie--Trotter); at $n=64$, $n^2$ times the Richardson
+error agrees with $\frac12\norm{c_2}_\infty$ to within $0.05\%$ (Remizov) and $0.13\%$ (Lie--Trotter),
+where $c_2$ is estimated from the fits at $n=64$ and $128$; and the ratio of the observed Richardson
+error to the formalized upper bound $3K_n/(2n^2)$, with $K_n$ the larger of the two second-order
+remainder constants at $n$ and $2n$, lies between $0.32$ and $0.34$ for all $n\le256$ and both
+schemes. For $n\ge512$ the Richardson error sits at the round-off floor and the ratio fluctuates
+(between $0.16$ and $0.82$ in our run), but it never exceeds~$1$.
 
 \begin{table}[ht]
 \centering\small
@@ -1553,20 +1676,22 @@ entire scan.
 \toprule
 scheme & target & raw $n$ & Richardson $n$ (speed-up) & plug-in $n$ (speed-up) & comment\\
 \midrule
-Remizov & $10^{-4}$ & 455     & 5 \ ($1.39\times$)    & 10 \ ($1.90\times$)   & ms-scale timings\\
-Remizov & $10^{-6}$ & 45{,}432 & 42 \ ($87\times$)     & 97 \ ($109\times$)    & \\
-Remizov & $10^{-8}$ & 4{,}862{,}923 & 412 \ ($4377\times$) & 968 \ ($4938\times$) & raw: 38~s\\
-Lie     & $10^{-4}$ & 100     & 2 \ ($0.73\times$)    & 2 \ ($0.86\times$)    & \emph{slower}\\
-Lie     & $10^{-6}$ & 9{,}934 & 13 \ ($38\times$)     & 20 \ ($42\times$)     & \\
-Lie     & $10^{-8}$ & 993{,}037 & 120 \ ($2292\times$) & 195 \ ($2955\times$) & raw: 8~s\\
+Remizov & $10^{-4}$ & 455     & 5 \ ($1.73\times$)    & 10 \ ($2.46\times$)   & ms-scale timings\\
+Remizov & $10^{-6}$ & 45{,}449 & 42 \ ($111\times$)    & 97 \ ($141\times$)    & \\
+Remizov & $10^{-8}$ & 4{,}128{,}768 & 414 \ ($3752\times$) & 967 \ ($4136\times$) & raw: 108~s\\
+Lie     & $10^{-4}$ & 100     & 2 \ ($0.90\times$)    & 2 \ ($1.08\times$)    & Richardson \emph{slower}\\
+Lie     & $10^{-6}$ & 9{,}934 & 13 \ ($51\times$)     & 20 \ ($61\times$)     & \\
+Lie     & $10^{-8}$ & 993{,}268 & 120 \ ($2180\times$) & 194 \ ($2963\times$) & raw: 22~s\\
 Strang  & $10^{-4}$ & 2       & 2 \ ($0.60\times$)    & --                    & no help ($c_1=0$)\\
-Strang  & $10^{-6}$ & 20      & 14 \ ($0.68\times$)   & --                    & no help\\
-Strang  & $10^{-8}$ & 192     & 136 \ ($0.69\times$)  & --                    & no help\\
+Strang  & $10^{-6}$ & 20      & 14 \ ($0.67\times$)   & --                    & no help\\
+Strang  & $10^{-8}$ & 192     & 136 \ ($0.70\times$)  & --                    & no help\\
 \bottomrule
 \end{tabular}
 \caption{Minimum step number $n$ required to reach a prescribed parameter tolerance and measured
-wall-time speed-up of the full Gauss--Newton calibration (extended run of Experiment~N2; the default
-run recorded $88\times$ in place of $87\times$ for Remizov at $10^{-6}$). Richardson fits use step
+wall-time speed-up of the full Gauss--Newton calibration (extended run of Experiment~N2). Step counts
+are reproducible; wall-time ratios depend on the machine and vary slightly between runs (the default
+run recorded $112\times$ and $142\times$ for Remizov at $10^{-6}$), and the raw step counts at
+$10^{-8}$ sit close to the round-off floor. Richardson fits use step
 counts $n$ and $2n$ with warm-started optimization. Note that plug-in Duhamel subtraction is
 inexpensive here only because the $25$-point discretization permits dense matrix exponentials, while
 at tolerance $10^{-4}$ millisecond runtimes are dominated by fixed call overhead.}
@@ -1580,7 +1705,7 @@ $n=256$. Above this noise floor, all estimators settle near $2.3\sigma$ on share
 Richardson fitted to independent noisy realizations degrades by a factor of $\approx\sqrt5$). Across
 $40$ noisy trials at $n=256$ spanning $\sigma\in[10^{-7},10^{-4}]$, the sufficient condition of
 Proposition~\ref{prop:noise} was satisfied in $30$ runs and was never violated, with the underlying
-first-order noise linearization accurate to relative error $1.3\cdot10^{-3}$.
+first-order noise linearization accurate to relative error at most $2.3\cdot10^{-3}$ (attained at $\sigma=10^{-7}$).
 
 %% ======================================================================
 \section{Coefficient identification and test-function numbers}\label{sec:probes}
@@ -1776,7 +1901,7 @@ the $d+1$ ambient coordinates of $S^d\subset\R^{d+1}$ give $P_1(S^d)=d+1$. When 
 smooth immersion $X\to S^m$ misses at least one point by Sard's theorem, so stereographic projection
 produces an immersion into $\R^m$, while inverse stereographic projection embeds $\R^m$ into $S^m$;
 hence $\mu(X)=\imm(X)$. The values $P_1(\T^d)=d+2$ ($d\ge2$) follow from the standard embedding
-$\T^d\subset\R^{d+1}$ together with sphere rigidity, and $P_1(\Sigma)=4$ follows because every closed
+$\T^d\subset\R^{d+1}$ (see also Proposition~\ref{prop:torusall} below) together with sphere rigidity, and $P_1(\Sigma)=4$ follows because every closed
 surface immerses in $\R^3$ (including nonorientable surfaces such as $\RP^2$ via Boy's surface or the
 Klein bottle). For even $d$, sphere rigidity also follows directly from the Euler characteristic
 relation $\chi(X)=\deg(G)\chi(S^d)=2\deg(G)\ne 0$ on each component.
@@ -1791,6 +1916,45 @@ $(2+\cos z)\sin y$, and $\sin z$ likewise form a global $1$-jet frame
 \end{proposition}
 In Experiment~N7, the smallest singular values of the resulting $1$-jet matrices are bounded below
 by $0.447$ on $\T^2$ and $0.164$ on $\T^3$.
+
+Both families are coordinates of iterated tori of revolution, and the construction extends to every
+dimension. Define $\iota_d:\R^d\to\R^{d+1}$ recursively by $\iota_0=0$ and
+\[
+\iota_{d+1}(x_0,y)=\bigl((2^d+\iota_d(y)_0)\cos x_0,\ (2^d+\iota_d(y)_0)\sin x_0,\ \iota_d(y)_1,\dots,
+\iota_d(y)_d\bigr)\qquad(x_0\in\R,\ y\in\R^d),
+\]
+so that $\iota_2(a,b)=((2+\cos b)\cos a,(2+\cos b)\sin a,\sin b)$; every coordinate of $\iota_d$ is
+bounded by $2^d-1$ in absolute value, so the radius of revolution $2^d+\iota_d(y)_0$ is at least $1$.
+
+\begin{proposition}[First-order frames on all tori]\label{prop:torusall}
+Let $d\in\N$. The $d+2$ functions $1,\iota_{d,0},\dots,\iota_{d,d}$ on $\R^d$, where
+$\iota_{d,m}=\iota_d(\cdot)_m$ are the coordinates of $\iota_d$, are smooth and
+$2\pi$-periodic in each variable, and at every $x\in\R^d$ the value column
+$(f_m(x))_{m}$ and the $d$ partial-derivative columns $(\partial_if_m(x))_{m}$ of these functions are
+linearly independent in $\R^{d+2}$. Consequently, two first-order operators
+$c(x)u+\sum_ib_i(x)\partial_iu$ on $\T^d$, with arbitrary (not necessarily continuous) coefficient
+fields, coincide as soon as they agree on these $d+2$ functions at every point, and
+$P_1(\T^d)\le d+2$ for every $d$.
+\end{proposition}
+{\rightskip=0pt plus 3em\relax The proof rests on the observation that the partial derivatives of $\iota_d$ are nonzero and pairwise
+orthogonal at every point, since the Gram matrix of $\iota_{d+1}$ is block diagonal with blocks
+$(2^d+\iota_d(y)_0)^2$ and the Gram matrix of $\iota_d$; this is the classical fact that the standard
+embedding $\T^d\subset\R^{d+1}$ is an immersion. Proposition~\ref{prop:torusall} then follows at
+once: the constant function isolates the zeroth-order coefficient, and orthogonality of the partial
+derivatives of $\iota_d$ forces the first-order coefficients to vanish. We include it only because it is formalized uniformly in $d$:
+\lean{ChernoffProductNotes.InverseChernoffTorusProbeNumberGeneral.probeNumber_torus_le}, built from
+\lean{ChernoffProductNotes.InverseChernoffTorusProbeNumberGeneral.abs_iterTorus_le},
+\lean{ChernoffProductNotes.InverseChernoffTorusProbeNumberGeneral.iterTorus_frame},
+\lean{ChernoffProductNotes.InverseChernoffTorusProbeNumberGeneral.contDiff_torusProbe},
+\lean{ChernoffProductNotes.InverseChernoffTorusProbeNumberGeneral.torusProbe_periodic}, and
+\lean{ChernoffProductNotes.InverseChernoffTorusProbeNumberGeneral.torus_jet_frame_linearIndependent},
+with the coefficient statement
+\lean{ChernoffProductNotes.InverseChernoffTorusProbeNumberGeneral.torus_first_order_unique} and the
+identification with the $\T^2$ family in
+\lean{ChernoffProductNotes.InverseChernoffTorusProbeNumberGeneral.iterTorus_two}. As in the rest of
+the paper, partial derivatives are taken along coordinate lines. Combined with the sphere rigidity of
+Corollary~\ref{cor:rigid}, whose covering-space argument is not formalized, it gives
+$P_1(\T^d)=d+2$ for $d\ge2$; for $d=1$ the bound is not sharp, since $P_1(\T^1)=2$.\par}
 
 \begin{remark}
 Corollary~\ref{cor:rigid} shows that on $\T^2$ \emph{no} triple of smooth periodic functions can
@@ -1972,7 +2136,8 @@ orthogonal to low-order Krylov variations appear only at high powers of $t$.
 Under the dimension condition of~(3), the smallest singular value of the trajectory Jacobian on
 $[0,\delta]$ is therefore at most $O(\delta^{m+1}/m!)$ as $\delta\downarrow 0$. Note that
 Theorem~\ref{thm:cond} supplies upper bounds on singular values (quantifying ill-conditioning) rather
-than lower bounds, and that on fine spatial grids where $\dim E\gg \dim P$ the actual decay exponents
+than lower bounds (two-sided bounds for the unparametrized problem follow in
+Theorems~\ref{thm:krylov2} and~\ref{thm:trajcond}), and that on fine spatial grids where $\dim E\gg \dim P$ the actual decay exponents
 are governed by the local differential ranks of the variations $c_1,\dots,c_j$, as illustrated next.
 
 \begin{observation}[Singular-value scaling and a $\delta^3$ saturation law]\label{obs:delta3}
@@ -1985,13 +2150,159 @@ of the window trajectory Jacobian scale as $\delta^j$ as $\delta\downarrow 0$. A
 cutoffs $M=0,\dots,6$, the fitted log-log slopes match this count closely (for example, at $M=3$ one
 observes nine singular values of slope $\approx 1$, eleven of slope $\approx 2$, and one of slope
 $\approx 3$). In particular, for every $M\ge 3$ ($p\ge 21$) the smallest singular value scales as
-$\delta^3$ (fitted exponents $2.996$--$2.999$), while at a fixed short horizon $\delta=0.0195$ the
-conditioning ratio $\sigma_{\min}/\sigma_{\max}$ deteriorates from $1.6\cdot10^{-3}$ ($p=3$) to
+$\delta^3$ (fitted exponents $2.998$--$2.999$), while at a fixed short horizon $\delta=0.0195$ the
+conditioning ratio $\sigma_{\min}/\sigma_{\max}$ deteriorates from $1.5\cdot10^{-3}$ ($p=3$) to
 $7.0\cdot10^{-8}$ ($p=39$). Along exact null vectors of $[c_1,\dots,c_m]$, the measured trajectory
 sensitivity exhibits slope $1.996$ ($m=1$) and $2.996$ ($m=2$), strictly respecting the formalized
-upper bound of Theorem~\ref{thm:cond}(2). Proving a matching lower bound and justifying the
-$\delta^3$ saturation analytically remain open (Section~\ref{sec:open}, Problem~3).
+upper bound of Theorem~\ref{thm:cond}(2). For such parametrized families, proving a matching lower
+bound and justifying the $\delta^3$ saturation analytically remain open (Section~\ref{sec:open},
+Problem~3).
 \end{observation}
+
+\subsection{Two-sided conditioning through the scaled Krylov frame}
+We now let $L_2$ range over all bounded operators. Fix weights $\gamma_k>0$ and write
+$w_k=\gamma_kL_1^ku$ for the weighted Krylov vectors of the probe and
+$\eps_k=\gamma_k(L_1^ku-L_2^ku)$ for the weighted moment discrepancies. For a window $[0,T]$ the
+natural choice is the Taylor weight $\gamma_k=T^k/k!$, for which $w_0,\dots,w_{m-1}$ are the columns of
+the scaled Krylov matrix $K_T=[u,\,TL_1u,\,\dots,\,T^{m-1}L_1^{m-1}u/(m-1)!]$.
+
+\begin{theorem}[Moment-level conditioning]\label{thm:krylov2}
+Let $E$ be a real normed space, $L_1,L_2\in\mathcal L(E)$, $u\in E$, and $m\in\N$.
+\begin{enumerate}
+\item \emph{Stability.} Let $s>0$ and $q\ge0$ with $\gamma_k\le q\gamma_{k+1}$ for $k<m$, let
+  $\norm{L_2}\le R$, and suppose that every $v\in E$ admits a representation
+  $v=\sum_{k<m}c_kw_k$ with $s\sum_{k<m}\abs{c_k}\le\norm v$. If $\norm{\eps_k}\le D$ for all $k\le m$,
+  then $s\norm{L_1-L_2}\le(q+R)D$.
+\item \emph{Instability.} Let $\rho\ge0$ with $\gamma_{k+1}\le\rho\gamma_k$ for all $k$, let
+  $\delta,s'\ge0$ and $\norm{L_1}+\delta\le R$, and let $\psi\in E^*$ and $x\in E$ have norm one with
+  $\abs{\psi(w_k)}\le s'$ for $k<m$. Then $L_2=L_1+\delta\,\psi(\cdot)\,x$ satisfies
+  $\norm{L_2-L_1}=\delta$, $\norm{L_2}\le R$, and $\norm{\eps_k}\le\delta s'\rho(1+\rho R)^k$ for all
+  $k\le m$.
+\item If $\dim E=m$ and $w_0,\dots,w_{m-1}$ span $E$ (that is, $u$ is cyclic for $L_1$), a constant
+  $s>0$ as in~(1) exists.
+\end{enumerate}
+\end{theorem}
+Theorem~\ref{thm:krylov2} is formalized as
+\lean{ChernoffProductNotes.InverseChernoffConditioning.krylov_stability},
+\lean{ChernoffProductNotes.InverseChernoffConditioning.krylov_instability}, and
+\lean{ChernoffProductNotes.InverseChernoffConditioning.exists_krylov_frame_bound}. The proof of~(1)
+rests on the identity $\gamma_k(L_1-L_2)L_1^ku=(\gamma_k/\gamma_{k+1})\eps_{k+1}-L_2\eps_k$. For the
+Taylor weights one may take $q=m/T$ and $\rho=T$. If $E=\R^m$ carries the Euclidean norm, the
+elementary inequalities $\norm{K_Tc}\ge\sigma_{\min}(K_T)\norm c_2\ge\sigma_{\min}(K_T)\norm c_1/\sqrt m$
+show that $s=\sigma_{\min}(K_T)/\sqrt m$ is admissible in~(1), while a left singular vector of $K_T$ for
+$\sigma_{\min}(K_T)$ gives $\psi$ with $s'=\sigma_{\min}(K_T)$ in~(2) (this translation is on paper
+only). Hence the ratio between the moment discrepancy $\max_{k\le m}\norm{\eps_k}$ and
+$\norm{L_1-L_2}$ is governed, in both directions, by $\sigma_{\min}(K_T)$, up to the factor
+$\sqrt m\,(m+TR)(1+TR)^m$.
+
+The passage from moments to trajectory samples costs the node constant of a Vandermonde system. For
+nodes $\tau_0,\dots,\tau_m\in[0,1]$ let $V=(\tau_j^k)_{j,k=0}^m$ be the Vandermonde matrix; distinct nodes
+admit a left inverse $W$ with $WV=\Id$
+(\lean{ChernoffProductNotes.InverseChernoffConditioning.exists_vandermonde_left_inverse}).
+
+\begin{theorem}[Trajectory-level conditioning]\label{thm:trajcond}
+Let $E$ be a real Banach space, $L_1\in\mathcal L(E)$, $u\in E$, $m\in\N$, and $T>0$, and use the
+Taylor weights $\gamma_k=T^k/k!$.
+\begin{enumerate}
+\item \emph{Stability from samples.} Let $L_2\in\mathcal L(E)$ with $\norm{L_1},\norm{L_2}\le R$, let
+  $s>0$ be a frame constant for $w_0,\dots,w_{m-1}$ as in Theorem~\ref{thm:krylov2}(1), let
+  $\tau_0,\dots,\tau_m\in[0,1]$ and $W$ satisfy $WV=\Id$ and $\sum_j\abs{W_{kj}}\le\Lambda$ for all
+  $k$, and suppose that $\norm{e^{\tau_jTL_1}u-e^{\tau_jTL_2}u}\le\eps$ for all $j$. If the window is
+  short in the sense that
+  $(m/T+R)\,\Lambda\,T(TR)^me^{TR}\norm u/m!\le s/2$, then
+  $\norm{L_1-L_2}\le2(m/T+R)\Lambda\eps/s$.
+\item \emph{Instability.} If $\delta,s'\ge0$, $\norm{L_1}+\delta\le R$, and $\psi\in E^*$, $x\in E$
+  have norm one with $\abs{\psi(w_k)}\le s'$ for $k<m$, then $L_2=L_1+\delta\,\psi(\cdot)\,x$ has
+  $\norm{L_2-L_1}=\delta$ and, for all $\abs t\le T$,
+  \[
+  \norm{e^{tL_1}u-e^{tL_2}u}\le\delta\Bigl((m+1)s'T(1+TR)^m+\norm u\,\frac{T(TR)^m}{m!}e^{TR}\Bigr).
+  \]
+\item \emph{Universal instability.} If $\dim E=m+1$, then for every $\delta\ge0$ and
+  $R\ge\norm{L_1}+\delta$ there is $L_2$ with $\norm{L_2-L_1}=\delta$ and, for all $\abs t\le T$,
+  \[
+  \norm{e^{tL_1}u-e^{tL_2}u}\le\delta T\norm u\Bigl((m+2)(1+TR)^{m+1}\frac{(T\norm{L_1})^m}{m!}
+  +\frac{(TR)^{m+1}}{(m+1)!}e^{TR}\Bigr).
+  \]
+\end{enumerate}
+\end{theorem}
+Theorem~\ref{thm:trajcond} is formalized as
+\lean{ChernoffProductNotes.InverseChernoffConditioning.traj_sample_stability},
+\lean{ChernoffProductNotes.InverseChernoffConditioning.traj_instability}, and
+\lean{ChernoffProductNotes.InverseChernoffConditioning.exists_traj_universal_instability}. Part~(3)
+shows that in dimension $m+1$ the inverse modulus of continuity of one-probe identification on $[0,T]$
+is at least of order $m!/(T\norm{L_1})^m$, up to the factor $(1+TR)^{m+1}$, whatever the probe. Between
+the two sides of Theorem~\ref{thm:trajcond} there remain the node constant $\Lambda$, which grows
+exponentially in $m$ for monomial Vandermonde systems on $[0,1]$, and the short-window condition of
+part~(1); both come from the passage from samples to moments rather than from the Krylov geometry.
+
+\subsection{Noisy data: minimax rates for the generator action}
+Suppose now that a single trajectory is observed with deterministic noise, $y=e^{tL}u+\eta$ with
+$\norm\eta\le\sigma$, and that the quantity of interest is the generator action $Lu$. We work on a real
+Hilbert space $H$ with bounded dissipative generators, $\ip{Lv}v\le0$ for all $v\in H$, for which
+$e^{sL}$ is a contraction for $s\ge0$
+(\lean{ChernoffProductNotes.InverseChernoffConditioning.norm_traj_le_of_dissipative}). The lower
+bounds rest on the deterministic form of Le Cam's two-point method \cite{LeCam1973}
+(see \cite[Ch.~2]{Tsybakov2009} for the statistical version, and \cite{MicchelliRivlin1977} for the
+corresponding notion of radius of information in optimal recovery): if two parameters have data within
+$2\sigma$, every estimator errs by at least half the distance of their targets at one of them, for
+some admissible noise (\lean{ChernoffProductNotes.InverseChernoffConditioning.two_point_lower_bound}).
+The two parameters are $L=0$ and the rank-one dissipative generator $-\mu P_w$, $P_wv=\ip wvw$, whose
+trajectories from $u$ differ by at most $\ip wu$ at every time.
+
+\begin{theorem}[Minimax rates for the generator action]\label{thm:minimax}
+Let $H$ be a real Hilbert space, $u\in H$, and $\sigma>0$, and call an estimator any map
+$\mathrm{est}:H\to H$.
+\begin{enumerate}
+\item \emph{Lower bounds.} Suppose that $w\in H$ satisfies $\norm w=1$ and $\ip wu=2\sigma$, and let
+  $\Lambda\ge0$, $t\ge0$, and $k\ge1$. For every estimator there exist a dissipative $L\in\mathcal L(H)$
+  with $\norm{L^ku}\le\Lambda$ and a vector $\eta$ with $\norm\eta\le\sigma$ such that
+  $\norm{\mathrm{est}(e^{tL}u+\eta)-Lu}\ge\sigma(\Lambda/(2\sigma))^{1/k}$; for $k=2$ this reads
+  $\sqrt{2\sigma\Lambda}/2$.
+\item \emph{Fixed-time floor.} If $\norm u=1$ and $t>0$, then for every estimator there exist a
+  dissipative $L$ with $\norm{L^ku}\le(2\sigma/t)^k$ for all $k\ge1$ and $\norm\eta\le\sigma$ with
+  $\norm{\mathrm{est}(e^{tL}u+\eta)-Lu}\ge\sigma/t$.
+\item \emph{Upper bound, $k=2$.} If $L$ is dissipative, $\norm{L^2u}\le\Lambda$, $\norm\eta\le\sigma$, and
+  $t>0$, then $\norm{t^{-1}(e^{tL}u+\eta-u)-Lu}\le\sigma/t+\Lambda t/2$; for $\Lambda>0$ and
+  $t=\sqrt{2\sigma/\Lambda}$ the error is at most $\sqrt{2\sigma\Lambda}$.
+\item \emph{Upper bound, $k=3$.} If $L$ is dissipative, $\norm{L^3u}\le\Lambda_3$, $h>0$, and
+  $\norm{\eta_1},\norm{\eta_2}\le\sigma$, then the Richardson quotient
+  $Q_h=\frac4h\bigl(e^{(h/2)L}u+\eta_2-u\bigr)-\frac1h\bigl(e^{hL}u+\eta_1-u\bigr)$ satisfies
+  $\norm{Q_h-Lu}\le5\sigma/h+\Lambda_3h^2/4$; if $\Lambda_3h^3=10\sigma$, then
+  $\norm{Q_h-Lu}\le15\sigma/(2h)=\frac{15}{2}10^{-1/3}\sigma^{2/3}\Lambda_3^{1/3}$.
+\end{enumerate}
+\end{theorem}
+{\rightskip=0pt plus 3em\relax Theorem~\ref{thm:minimax} is formalized as
+\lean{ChernoffProductNotes.InverseChernoffConditioning.minimax_lower_pow} (with the case $k=2$
+stated separately as \lean{ChernoffProductNotes.InverseChernoffConditioning.minimax_lower_sqrt} and
+the general data-model version
+\lean{ChernoffProductNotes.InverseChernoffConditioning.minimax_lower_of_data}),
+\lean{ChernoffProductNotes.InverseChernoffConditioning.minimax_lower_noise_floor},
+\lean{ChernoffProductNotes.InverseChernoffConditioning.minimax_upper_difference_quotient},
+\lean{ChernoffProductNotes.InverseChernoffConditioning.minimax_upper_sqrt},
+\lean{ChernoffProductNotes.InverseChernoffConditioning.richardson_quotient_error}, and
+\lean{ChernoffProductNotes.InverseChernoffConditioning.richardson_quotient_balanced}; the upper bounds
+use the Taylor estimate $\norm{e^{tL}v-\sum_{j<k}t^jL^jv/j!}\le t^k\norm{L^kv}/k!$ for contraction
+semigroups, in which only the $k$-th moment and not $\norm L$ enters
+(\lean{ChernoffProductNotes.InverseChernoffConditioning.norm_traj_sub_taylor_le_of_contraction}).\par}
+
+Over the class $\{L\text{ dissipative},\ \norm{L^2u}\le\Lambda\}$ the minimax error for $Lu$ is thus of
+order $\sqrt{\sigma\Lambda}$, determined up to the factor~$2$, and over
+$\{L\text{ dissipative},\ \norm{L^3u}\le\Lambda_3\}$ it is of order $\sigma^{2/3}\Lambda_3^{1/3}$, with
+constants $2^{-1/3}$ and $\frac{15}{2}10^{-1/3}$ differing by a factor of about $4.4$. These are the
+familiar rates of numerical differentiation from noisy data, and we make no claim of novelty for
+them; the point is that they hold uniformly over dissipative generators on an arbitrary Hilbert space
+and are machine-checked. Three caveats apply. A unit vector $w$ with $\ip wu=2\sigma$ exists when
+$\dim H\ge2$ and $2\sigma\le\norm u$; in Lean it is a hypothesis. The lower bounds of~(1) are formalized
+for data at a single time, uniformly in that time, whereas the Richardson quotient of~(4) uses two
+observation times; the two-point construction applies verbatim to data at finitely many times, since
+the two trajectories are within $\ip wu$ of each other at every time
+(\lean{ChernoffProductNotes.InverseChernoffConditioning.norm_traj_zero_sub_traj_rankOneGen}), but this
+extension is on paper only. Finally, we have no lower bound of the fixed-time form $t\Lambda$ valid for
+all estimators. For Chernoff data $F(t/n)^nu+\eta$ with $\norm{F^k}\le M$ for $k<n$ and
+$\norm{F-\Id-(t/n)L}\le C(t/n)^2$, where $F=F(t/n)$, the difference quotient obeys
+$\norm{t^{-1}(F^nu+\eta-u)-Lu}\le\sigma/t+\bigl(M(\norm L+Ct/n)^2/2+C/n\bigr)\norm u\,t$
+(\lean{ChernoffProductNotes.InverseChernoffConditioning.chernoff_quotient_error}), so that the same
+balancing applies with the bias constant of Lemma~\ref{lem:firstorder}.
 
 %% ======================================================================
 \section{Nonlinear schemes}\label{sec:nonlinear}
@@ -2065,12 +2376,13 @@ information on $m$ at all (\lean{porousOp_const_gauge}).
 
 \begin{observation}
 In Experiment~N4, numerical Cole--Hopf conjugation agrees with linear Chernoff iteration to
-$6.6\cdot10^{-16}$. From finite-difference Chernoff data at $t=0.01$, the five-function formula on
+$8.3\cdot10^{-16}$ (relative error). From finite-difference Chernoff data at $t=0.01$, the five-function formula on
 $\T^1$ recovers $a(x)$ to $5.4\cdot10^{-3}$ and $\nu$ to $4.1\cdot10^{-3}$ (empirical order $0.98$ in
 $t$), while a single Richardson step in $t$ refines the viscosity estimate to $\hat\nu=0.50002$
 against the true value $\nu=0.5$. Varying the amplitude $s$ under fixed perturbation level $\eps$
 yields an empirical error slope of $-2.02$ for $a/\nu$, matching the $4\eps/s^2$ stability bound, and
-porous-medium exponents $m\in\{1.5,2,3\}$ are recovered to within $10^{-6}$--$10^{-4}$.
+porous-medium exponents $m=1.5$, $2$, and $3$ are recovered with errors $2.4\cdot10^{-7}$,
+$1.5\cdot10^{-6}$, and $1.1\cdot10^{-4}$, respectively.
 \end{observation}
 
 %% ======================================================================
@@ -2078,15 +2390,18 @@ porous-medium exponents $m\in\{1.5,2,3\}$ are recovered to within $10^{-6}$--$10
 
 \subsection*{Scope and dependencies}
 All formalized results cited in Sections~\ref{sec:stability}--\ref{sec:nonlinear} are proved in the
-twenty Lean~4 modules of the library \texttt{Chernoff\allowbreak Product\allowbreak Notes}
----the eighteen thematic modules and the short bridge module
+twenty-four Lean~4 modules of the library \texttt{Chernoff\allowbreak Product\allowbreak Notes}
+---the twenty-one thematic modules and the short bridge module
 \texttt{Literal\allowbreak Statement\allowbreak Bridges} catalogued in Appendix~\ref{app:table}, together with
-the transitively imported module \texttt{Galkin\allowbreak Remizov\allowbreak Rate\allowbreak And\allowbreak Saturation}---built on Mathlib
-\cite{Lean4,Mathlib2020}. The three modules of Section~\ref{sec:semigroups} dealing with unbounded
+the transitively imported modules \texttt{Galkin\allowbreak Remizov\allowbreak Rate\allowbreak And\allowbreak Saturation}
+and \texttt{Infinite\allowbreak Dim\allowbreak Chernoff\allowbreak Theorem}---built on Mathlib
+\cite{Lean4,Mathlib2020}. The four modules of Section~\ref{sec:semigroups} dealing with unbounded
 contraction semigroups
 (\texttt{Inverse\allowbreak Chernoff\allowbreak Unbounded\allowbreak Stability},
-\texttt{Chernoff\allowbreak Unbounded\allowbreak Rate}, and
-\texttt{Inverse\allowbreak Chernoff\allowbreak Quantitative\allowbreak Neklyudov}) additionally import
+\texttt{Chernoff\allowbreak Unbounded\allowbreak Rate},
+\texttt{Inverse\allowbreak Chernoff\allowbreak Quantitative\allowbreak Neklyudov}, and
+\texttt{Inverse\allowbreak Chernoff\allowbreak Neklyudov\allowbreak Resolvent\allowbreak Rate}), as well as
+\texttt{Infinite\allowbreak Dim\allowbreak Chernoff\allowbreak Theorem}, additionally import
 the semigroup core of the \texttt{FracLap} library \cite{FracLap} (Apache-2.0), which formalizes
 strongly continuous contraction semigroups, infinitesimal generators, resolvents, and the
 Hille--Yosida theorem. The complete formal development compiles without errors; across every public
@@ -2151,6 +2466,10 @@ proved on paper (or tested numerically) rather than formalized in Lean:
   Proposition~\ref{prop:equivariant} for $d>2$, the Thom
   transversality and Stiefel--Whitney bounds of Proposition~\ref{prop:bounds} (including
   $P_r(S^d)=N_r(d)$ for general $r,d$), and Corollary~\ref{cor:RP2} ($P_3(\RP^2)\ge 12$).
+\item In Section~\ref{sec:oneprobe}, the translation of the frame constants of
+  Theorem~\ref{thm:krylov2} into the smallest singular value of the scaled Krylov matrix in Euclidean
+  space, and the extension of the lower bounds of Theorem~\ref{thm:minimax} from single-time data to
+  data at finitely many times.
 \item On $S^2$ (Proposition~\ref{prop:P2}(2)), the equality of the explicit tangent vectors used in
   Lean with the derivatives of the chart, and the identification of the chart-level jet vectors with
   an intrinsically defined differential operator across overlapping coordinate charts.
@@ -2178,11 +2497,15 @@ We close by listing nine open questions suggested by the preceding results.
   Proposition~\ref{prop:Bksmall} and Theorem~\ref{thm:Bzeros}; and verify the mapping assumptions on
   $s\mapsto QS(s)f$ in Theorem~\ref{thm:sgduhamel} for concrete variable-coefficient shift schemes
   (compare \cite{Koudjinan2026a,IserlesKropielnicka2024}).
-\item \emph{Lower bounds for single-trajectory conditioning.} Establish a quantitative lower bound
-  matching Theorem~\ref{thm:cond} for the smallest singular value of the single-test-function
-  trajectory Jacobian over $[0,\delta]$, and prove or disprove the moment-rank scaling law (in
-  particular the $\delta^3$ saturation exponent for $M\ge 3$) observed in
-  Observation~\ref{obs:delta3}.
+\item \emph{Lower bounds for single-trajectory conditioning of parametrized families.} For the
+  unparametrized problem, Theorems~\ref{thm:krylov2} and~\ref{thm:trajcond} bound the conditioning
+  from both sides through the scaled Krylov frame, up to the Vandermonde node constant $\Lambda$ and
+  a short-window condition. For a linear parametrization $\theta\mapsto L(\theta)$ on a fine spatial
+  grid ($\dim E\gg\dim P$), establish a quantitative lower bound matching Theorem~\ref{thm:cond} for
+  the smallest singular value of the single-test-function trajectory Jacobian over $[0,\delta]$, and
+  prove or disprove the moment-rank scaling law (in particular the $\delta^3$ saturation exponent for
+  $M\ge 3$) observed in Observation~\ref{obs:delta3}. Can the exponential node constant be avoided
+  by sampling the whole trajectory instead of $m+1$ points?
 \item \emph{Higher-order test-function numbers of closed manifolds.} De~Leo's free maps in
   critical dimension on $\T^d$ for every $d\ge1$ \cite{DeLeo2026all}, together with the constant
   function, give $P_2(\T^d)=N_2(d)$ for all $d$ (we have checked this formally only for $d\le2$ and
@@ -2213,14 +2536,20 @@ We close by listing nine open questions suggested by the preceding results.
   available in convenient form.
 \item \emph{Optimal step selection under measurement noise.} Extend Proposition~\ref{prop:noise} to
   derive minimax-optimal choices of the step count $n(\sigma)$ balancing $O(n^{-2})$ extrapolated
-  discretization bias against noise amplification at noise level $\sigma$.
-\item \emph{Quantitative existence in Neklyudov's theorem.} Develop a quantitative counterpart to
-  the \emph{existence} direction of \cite[Thm.~1]{Neklyudov2008}: assuming Cauchy convergence rates
-  for Chernoff powers alone without a pre-existing limit semigroup, construct the generator $Z$ with
-  explicit resolvent convergence rates $(z-Z_k)^{-1}\to(z-Z)^{-1}$, extend
-  Section~\ref{sec:semigroups} from contraction semigroups to general exponentially bounded
-  $C_0$-semigroups, and determine when the domain inclusion $D(L_1^2)\subseteq D(L_2)$ in
-  Theorem~\ref{thm:sgeq} follows automatically from finite-$n$ data.
+  discretization bias against noise amplification at noise level $\sigma$. (Theorem~\ref{thm:minimax}
+  settles the simpler problem of choosing the observation time for the generator action $Lu$ from
+  noisy semigroup data, but not the joint choice of $n$ and $t$ for parameter estimators fitted to
+  Chernoff data.)
+\item \emph{Quantitative existence in Neklyudov's theorem beyond Lipschitz limits.}
+  Theorem~\ref{thm:nekexist} constructs the limit semigroup with explicit resolvent rates for
+  contraction families whose powers follow bounded Lipschitz curves on a dense set. Can the Lipschitz
+  requirement be weakened to Cauchy convergence rates for the Chernoff powers alone (for instance to
+  H\"older limit curves, at the price of a slower resolvent rate), and can the contraction hypothesis
+  be relaxed to Neklyudov's growth bound $\norm{F(s)}\le e^{as}$ or to
+  $\norm{F(s/n)^m}\le Me^{ams/n}$? More generally, extend Section~\ref{sec:semigroups} from
+  contraction semigroups to general exponentially bounded $C_0$-semigroups, and determine when the
+  domain inclusion $D(L_1^2)\subseteq D(L_2)$ in Theorem~\ref{thm:sgeq} follows automatically from
+  finite-$n$ data.
 \item \emph{Broader positivity barriers.} Investigate order barriers beyond
   Theorem~\ref{thm:posbarrier} for positive mixtures whose terms have unequal total $A$- or
   $B$-durations, for nonlinear state-dependent transport steps, and for positive finite-jet schemes
@@ -2236,10 +2565,16 @@ All declarations below reside in sub-namespaces of
 \texttt{ChernoffProductNotes.\allowbreak InverseChernoff} for the module
 \texttt{Inverse\allowbreak Chernoff\allowbreak Full\allowbreak Theorem}); these namespace prefixes are
 omitted in the table and in the text, and the fully qualified names are listed in the file
-\texttt{AxiomAudit.lean} of the repository.
+\texttt{AxiomAudit.lean} of the repository. For the three modules
+\texttt{Inverse\allowbreak Chernoff\allowbreak Neklyudov\allowbreak Resolvent\allowbreak Rate},
+\texttt{Inverse\allowbreak Chernoff\allowbreak Conditioning\allowbreak And\allowbreak Minimax}, and
+\texttt{Inverse\allowbreak Chernoff\allowbreak Torus\allowbreak Probe\allowbreak Number\allowbreak General},
+whose namespaces \texttt{Neklyudov\allowbreak Resolvent\allowbreak Rate} and
+\texttt{Inverse\allowbreak Chernoff\allowbreak Conditioning} differ from the module names in two cases,
+the fully qualified names are given.
 
 {\small
-\begin{longtable}{>{\raggedright\arraybackslash}p{0.22\textwidth}>{\raggedright\arraybackslash}p{0.43\textwidth}>{\raggedright\arraybackslash}p{0.27\textwidth}}
+\begin{longtable}{>{\raggedright\arraybackslash}p{0.22\textwidth}>{\raggedright\arraybackslash}p{0.44\textwidth}>{\raggedright\arraybackslash}p{0.26\textwidth}}
 \toprule
 Module & Main theorems & Paper\\
 \midrule
@@ -2438,6 +2773,64 @@ Module & Main theorems & Paper\\
 & \lean{orbit_bound_necessary_strong}, \lean{no_uniform_power_bound_via_inverse_theorem}
 & Prop.~\ref{prop:l2}\\
 \midrule
+\texttt{Inverse\allowbreak Chernoff\allowbreak Neklyudov\allowbreak Resolvent\allowbreak Rate}
+& \lean{ChernoffProductNotes.NeklyudovResolventRate.chernoffGen},
+  \lean{ChernoffProductNotes.NeklyudovResolventRate.chernoff_sqrt_quantitative},
+  \lean{ChernoffProductNotes.NeklyudovResolventRate.laplaceResolvent},
+  \lean{ChernoffProductNotes.NeklyudovResolventRate.laplaceResolvent_chernoffGen_inverse},
+  \lean{ChernoffProductNotes.NeklyudovResolventRate.norm_poisson_smoothing_sub_le_of_lipschitz},
+  \lean{ChernoffProductNotes.NeklyudovResolventRate.norm_poisson_smoothing_semigroup_le}
+& \S\ref{subsec:nekresolvent}\\
+& \lean{ChernoffProductNotes.NeklyudovResolventRate.resolvent_rate_sqrt},
+  \lean{ChernoffProductNotes.NeklyudovResolventRate.resolvent_rate_linear},
+  \lean{ChernoffProductNotes.NeklyudovResolventRate.resolvent_rate_of_product_rate},
+  \lean{ChernoffProductNotes.NeklyudovResolventRate.resolvent_rate_of_product_rate_sqrt}
+& Thm.~\ref{thm:resrate}\\
+& \lean{ChernoffProductNotes.NeklyudovResolventRate.resolvent_rate_lipschitz},
+  \lean{ChernoffProductNotes.NeklyudovResolventRate.exists_strong_limit},
+  \lean{ChernoffProductNotes.NeklyudovResolventRate.tendsto_exp_of_tendsto_resolvent},
+  \lean{ChernoffProductNotes.NeklyudovResolventRate.neklyudov_quantitative_existence}
+& Thm.~\ref{thm:nekexist}\\
+\midrule
+\texttt{Inverse\allowbreak Chernoff\allowbreak Conditioning\allowbreak And\allowbreak Minimax}
+& \lean{ChernoffProductNotes.InverseChernoffConditioning.krylov_stability},
+  \lean{ChernoffProductNotes.InverseChernoffConditioning.krylov_instability},
+  \lean{ChernoffProductNotes.InverseChernoffConditioning.exists_krylov_frame_bound}
+& Thm.~\ref{thm:krylov2}\\
+& \lean{ChernoffProductNotes.InverseChernoffConditioning.exists_vandermonde_left_inverse},
+  \lean{ChernoffProductNotes.InverseChernoffConditioning.traj_sample_stability},
+  \lean{ChernoffProductNotes.InverseChernoffConditioning.traj_instability},
+  \lean{ChernoffProductNotes.InverseChernoffConditioning.exists_traj_universal_instability}
+& Thm.~\ref{thm:trajcond}\\
+& \lean{ChernoffProductNotes.InverseChernoffConditioning.norm_traj_le_of_dissipative},
+  \lean{ChernoffProductNotes.InverseChernoffConditioning.norm_traj_sub_taylor_le_of_contraction},
+  \lean{ChernoffProductNotes.InverseChernoffConditioning.two_point_lower_bound},
+  \lean{ChernoffProductNotes.InverseChernoffConditioning.minimax_lower_of_data},
+  \lean{ChernoffProductNotes.InverseChernoffConditioning.norm_traj_zero_sub_traj_rankOneGen},
+  \lean{ChernoffProductNotes.InverseChernoffConditioning.minimax_lower_sqrt},
+  \lean{ChernoffProductNotes.InverseChernoffConditioning.minimax_lower_pow},
+  \lean{ChernoffProductNotes.InverseChernoffConditioning.minimax_lower_noise_floor},
+  \lean{ChernoffProductNotes.InverseChernoffConditioning.minimax_upper_difference_quotient},
+  \lean{ChernoffProductNotes.InverseChernoffConditioning.minimax_upper_sqrt},
+  \lean{ChernoffProductNotes.InverseChernoffConditioning.richardson_quotient_error},
+  \lean{ChernoffProductNotes.InverseChernoffConditioning.richardson_quotient_balanced},
+  \lean{ChernoffProductNotes.InverseChernoffConditioning.chernoff_quotient_error}
+& Thm.~\ref{thm:minimax} and the remarks after it\\
+\midrule
+\texttt{Inverse\allowbreak Chernoff\allowbreak Torus\allowbreak Probe\allowbreak Number\allowbreak General}
+& \lean{ChernoffProductNotes.InverseChernoffTorusProbeNumberGeneral.iterTorus},
+  \lean{ChernoffProductNotes.InverseChernoffTorusProbeNumberGeneral.abs_iterTorus_le},
+  \lean{ChernoffProductNotes.InverseChernoffTorusProbeNumberGeneral.iterTorus_frame},
+  \lean{ChernoffProductNotes.InverseChernoffTorusProbeNumberGeneral.iterTorus_two},
+  \lean{ChernoffProductNotes.InverseChernoffTorusProbeNumberGeneral.torusProbe},
+  \lean{ChernoffProductNotes.InverseChernoffTorusProbeNumberGeneral.torusProbe_periodic},
+  \lean{ChernoffProductNotes.InverseChernoffTorusProbeNumberGeneral.contDiff_torusProbe},
+  \lean{ChernoffProductNotes.InverseChernoffTorusProbeNumberGeneral.torus_jets_independent},
+  \lean{ChernoffProductNotes.InverseChernoffTorusProbeNumberGeneral.torus_jet_frame_linearIndependent},
+  \lean{ChernoffProductNotes.InverseChernoffTorusProbeNumberGeneral.torus_first_order_unique},
+  \lean{ChernoffProductNotes.InverseChernoffTorusProbeNumberGeneral.probeNumber_torus_le}
+& Prop.~\ref{prop:torusall}\\
+\midrule
 \texttt{Literal\allowbreak Statement\allowbreak Bridges}
 & \lean{chernoff_rate_of_quadratic_tangency_bounded}, \lean{chernoff_rate_iff_quadratic_tangency_closed}
 & Thm.~\ref{thm:qnek}(3) and the remark after it\\
@@ -2457,7 +2850,7 @@ all assertions passing. Wall-clock runtimes are listed below where recorded.
 experiment & content & runtime\\
 \midrule
 N1 & stability, inversion, gauge, Duhamel $B$ and $c_1$, $\alpha$-collapse, ranks (13 checks) & 0.26 s\\
-N2 & bias correction / Richardson / Romberg application (33 checks; default and extended run) & 1.4 s / 48 s\\
+N2 & bias correction / Richardson / Romberg application (35 checks; default and extended run) & 3.8 s / 134 s\\
 N3 & jet frames on $\T^2$, $S^2$--$S^5$, characters, Clifford-torus search (11 checks) & 1.0 s\\
 N4 & Cole--Hopf transfer, viscosity, porous exponent (16 checks) & 0.01 s\\
 N5 & conditioning for one test function, moment-rank exponents (13 checks) & 0.7 s\\
@@ -2594,6 +2987,10 @@ algebras to their affiliated operators}, arXiv:2611.30036 (2026).
 L.~de~Moura and S.~Ullrich, \emph{The Lean 4 theorem prover and programming language}, in:
 CADE-28, Lecture Notes in Comput. Sci. \textbf{12699}, Springer, 2021, 625--635.
 
+\bibitem{LeCam1973}
+L.~Le~Cam, \emph{Convergence of estimates under dimensionality restrictions}, Ann. Statist.
+\textbf{1} (1973), 38--53.
+
 \bibitem{Lee2013}
 J.~M.~Lee, \emph{Introduction to Smooth Manifolds}, 2nd ed., Grad. Texts in Math.
 \textbf{218}, Springer, 2013.
@@ -2613,6 +3010,11 @@ Anal. (2007); arXiv:math/0611933.
 \bibitem{MauroyGoncalves2020}
 A.~Mauroy and J.~Gon\c{c}alves, \emph{Koopman-based lifting techniques for nonlinear systems
 identification}, IEEE Trans. Automat. Control \textbf{65} (2020); arXiv:1709.02003.
+
+\bibitem{MicchelliRivlin1977}
+C.~A.~Micchelli and T.~J.~Rivlin, \emph{A survey of optimal recovery}, in: \emph{Optimal Estimation
+in Approximation Theory} (C.~A.~Micchelli and T.~J.~Rivlin, eds.), Plenum Press, New York, 1977,
+1--54.
 
 \bibitem{MilnorStasheff1974}
 J.~W.~Milnor and J.~D.~Stasheff, \emph{Characteristic Classes}, Ann. of Math. Stud.
@@ -2672,6 +3074,14 @@ Numer. Anal. \textbf{9} (1989), no.~2, 199--212, doi:10.1093/imanum/9.2.199.
 \bibitem{Suzuki1991}
 M.~Suzuki, \emph{General theory of fractal path integrals with applications to many-body theories
 and statistical physics}, J. Math. Phys. \textbf{32} (1991), no.~2, 400--407, doi:10.1063/1.529425.
+
+\bibitem{Trotter1958}
+H.~F.~Trotter, \emph{Approximation of semi-groups of operators}, Pacific J. Math. \textbf{8} (1958),
+887--919.
+
+\bibitem{Tsybakov2009}
+A.~B.~Tsybakov, \emph{Introduction to Nonparametric Estimation}, Springer Ser. Statist., Springer,
+New York, 2009.
 
 \bibitem{Vazquez2007}
 J.~L.~V\'azquez, \emph{The Porous Medium Equation: Mathematical Theory}, Oxford Univ. Press,

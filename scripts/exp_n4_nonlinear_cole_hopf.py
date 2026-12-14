@@ -262,7 +262,7 @@ gates["E_constant_probe_blind"] = const_blind < 1e-12
 
 # ---------------------------------------------------------------- output
 print("Experiment N4 (inverse Chernoff identification): nonlinear schemes")
-print(f"  A  relative Cole-Hopf transfer error      {transfer_err:.1e}   (paper 6.6e-16)")
+print(f"  A  relative Cole-Hopf transfer error      {transfer_err:.1e}   (paper 8.3e-16)")
 print(f"  B  generator formula error {gen_formula_err:.1e}; exact-data nu error {exact_nu_err:.1e}")
 print("  B  first order (t, |a err|, |nu err|): " + ", ".join(f"({r[0]:g}, {r[1]:.2e}, {r[2]:.2e})" for r in rows))
 print(f"  B  a error at t = 0.01                    {rows[-1][1]:.1e}   (paper 5.4e-3)")
@@ -278,7 +278,7 @@ print(f"  D  reaction gauge defect {gauge_reaction:.1e}; transport nu-defect {ga
       f" with diffusion the nu-change is visible: {visible:.2e}")
 for r in pm_rows:
     print(f"  E  porous exponent m = {r['m']}: m_hat = {r['m_hat']:.6f} (error {r['m_err']:.1e};"
-          f" paper: within 1e-6 .. 1e-4), a error {r['a_err']:.1e}")
+          f" paper: 2.4e-7, 1.5e-6, 1.1e-4 for m = 1.5, 2, 3), a error {r['a_err']:.1e}")
 print(f"  E  constant state defect {const_blind:.1e}")
 print()
 for g, v in gates.items():

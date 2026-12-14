@@ -202,10 +202,10 @@ if __name__ == "__main__":
     print(f"  M = 3: {counts[1]} slopes ~1, {counts[2]} slopes ~2, {counts[3]} slope ~3 (paper: nine, eleven, one)")
     smallest = [mt["fitted_sorted"][-1] for mt in match if mt["M"] >= 3]
     print(f"  smallest singular value exponent for M >= 3: {min(smallest):.3f} .. {max(smallest):.3f}"
-          f" (paper 2.996 .. 2.999)")
+          f" (paper 2.998 .. 2.999)")
     k = "delta=0.01951"
     sr = c5[k]["sigma_min_rel"]
-    print(f"  sigma_min/sigma_max at delta = 0.0195: p=3 {sr[0]:.1e} (paper 1.6e-3), p=39 {sr[-1]:.1e} (paper 7.0e-8)")
+    print(f"  sigma_min/sigma_max at delta = 0.0195: p=3 {sr[0]:.1e} (paper 1.5e-3), p=39 {sr[-1]:.1e} (paper 7.0e-8)")
     for kk_, v in c5.items():
         print(f"  C5 {kk_}: " + ", ".join(f"p={int(p)}: {s:.2e}" for p, s in zip(v["p"], v["sigma_min_rel"]))
               + f"; log-linear slope {v['fit_linear_slope']:.3f} per parameter")

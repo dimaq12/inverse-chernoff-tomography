@@ -356,24 +356,24 @@ def jac_model(th, n, h=1e-7):
 sigmas = [10.0 ** e for e in range(-9, -1)]
 MC = 4000
 for n in (16, 256):
-    G1 = np.linalg.pinv(jac_model(thhat["remizov"][n], n))
-    G2 = np.linalg.pinv(jac_model(thhat["remizov"][2 * n], 2 * n))
+    Ginv_n = np.linalg.pinv(jac_model(thhat["remizov"][n], n))
+    Ginv_2n = np.linalg.pinv(jac_model(thhat["remizov"][2 * n], 2 * n))
     bias_raw = thhat["remizov"][n] - TH
     bias_rich = 2 * thhat["remizov"][2 * n] - thhat["remizov"][n] - TH
     Xi = rng.standard_normal((MC, 3 * N))
     Xi2 = rng.standard_normal((MC, 3 * N))
     rows = []
     for s in sigmas:
-        e_raw = bias_raw + s * Xi @ G1.T
-        e_rs = bias_rich + s * (2 * Xi @ G2.T - Xi @ G1.T)            # same data at n and 2n
-        e_ri = bias_rich + s * (2 * Xi2 @ G2.T - Xi @ G1.T)           # independent data sets
+        e_raw = bias_raw + s * Xi @ Ginv_n.T
+        e_rs = bias_rich + s * (2 * Xi @ Ginv_2n.T - Xi @ Ginv_n.T)            # same data at n and 2n
+        e_ri = bias_rich + s * (2 * Xi2 @ Ginv_2n.T - Xi @ Ginv_n.T)           # independent data sets
         med = lambda E: float(np.median(np.max(np.abs(E), 1)))
         rows.append({"sigma": s, "median_err_raw": med(e_raw),
                      "median_err_richardson_same_data": med(e_rs),
                      "median_err_richardson_independent_data": med(e_ri)})
-    noise_std_raw = float(np.max(np.sqrt(np.sum(G1 ** 2, 1))))
-    amp_same = float(np.max(np.sqrt(np.sum((2 * G2 - G1) ** 2, 1))) / noise_std_raw)
-    amp_ind = float(np.max(np.sqrt(np.sum(4 * G2 ** 2 + G1 ** 2, 1))) / noise_std_raw)
+    noise_std_raw = float(np.max(np.sqrt(np.sum(Ginv_n ** 2, 1))))
+    amp_same = float(np.max(np.sqrt(np.sum((2 * Ginv_2n - Ginv_n) ** 2, 1))) / noise_std_raw)
+    amp_ind = float(np.max(np.sqrt(np.sum(4 * Ginv_2n ** 2 + Ginv_n ** 2, 1))) / noise_std_raw)
     noise[f"n={n}"] = {"rows": rows, "bias_raw": nrm(bias_raw), "bias_richardson": nrm(bias_rich),
                        "max_param_noise_std_per_unit_sigma": noise_std_raw,
                        "noise_amplification_richardson_same_data": amp_same,
@@ -392,7 +392,7 @@ n = 256
 viol, applicable, emp = 0, 0, []
 Khat = scan["remizov"]["K_n"][str(n)]
 c1 = np.array(scan["remizov"]["c1_duhamel_at_theta_star"])
-G1 = np.linalg.pinv(jac_model(thhat["remizov"][n], n))
+Ginv_n = np.linalg.pinv(jac_model(thhat["remizov"][n], n))
 for s in (1e-7, 1e-6, 1e-5, 1e-4):
     lin_e, true_e = [], []
     for rep in range(10):
@@ -406,7 +406,7 @@ for s in (1e-7, 1e-6, 1e-5, 1e-4):
         applicable += int(crit)
         if crit and not nrm(2 * t2 - t1 - TH) < nrm(t1 - TH):
             viol += 1
-        lin_e.append(s * G1 @ xi)
+        lin_e.append(s * Ginv_n @ xi)
         true_e.append(e1)
     emp.append({"sigma": s, "rel_dev_linearisation": float(np.linalg.norm(np.array(lin_e) - np.array(true_e))
                                                           / np.linalg.norm(np.array(true_e)))})
@@ -482,10 +482,10 @@ print("\n".join(md))
 # ---------------------------------------------------------------- comparison with the paper
 print("Comparison with the values reported in the paper")
 PAPER_REMIZOV = {4: (1.11e-2, 1.04e-4, 7.21e-7, 2.12e-4, 5.64e-4, 5.11e-5),
-                 16: (2.83e-3, 6.73e-6, 1.17e-8, 1.35e-5, 3.61e-5, 2.66e-5),
-                 64: (7.09e-4, 4.23e-7, 4.31e-10, 8.48e-7, 2.27e-6, 9.19e-6),
-                 256: (1.77e-4, 2.66e-8, 9.37e-10, 5.31e-8, 1.42e-7, 2.46e-6),
-                 1024: (4.44e-5, 1.83e-9, 1.12e-9, 3.10e-9, 9.10e-9, 6.24e-7)}
+                 16: (2.83e-3, 6.73e-6, 1.07e-8, 1.35e-5, 3.61e-5, 2.66e-5),
+                 64: (7.09e-4, 4.24e-7, 6.75e-10, 8.48e-7, 2.27e-6, 9.19e-6),
+                 256: (1.77e-4, 2.63e-8, 1.95e-9, 5.32e-8, 1.42e-7, 2.46e-6),
+                 1024: (4.44e-5, 1.77e-9, 1.26e-9, 3.11e-9, 9.09e-9, 6.24e-7)}
 KEYS = ("raw", "richardson", "romberg", "oracle", "plugin", "frozen")
 rr = {r_["n"]: r_ for r_ in scan["remizov"]["rows"]}
 print("  Remizov table (computed / paper):")
@@ -495,25 +495,25 @@ for n, pv in PAPER_REMIZOV.items():
 table_ok = all(abs(np.log10(rr[n][k] / p)) < 0.05 for n, pv in PAPER_REMIZOV.items()
                for k, p in zip(KEYS, pv) if not (k == "romberg" and n >= 64))
 gates["paper_remizov_table_within_12_percent"] = table_ok
-po = {"remizov": (1.000, 1.995, 2.973, 1.997, 1.995, 0.998), "lie": (1.000, 2.003, 2.579, 2.001, 2.002, 0.997)}
+po = {"remizov": (1.000, 1.994, 3.036, 1.996, 1.996, 0.995), "lie": (1.000, 2.004, 2.996, 2.002, 2.002, 0.996)}
 for name, pv in po.items():
     o = scan[name]["observed_orders"]
     print(f"  {name} orders (computed / paper): " + ", ".join(f"{k} {o[k]:.3f}/{p:.3f}" for k, p in zip(KEYS, pv)))
 o = scan["strang"]["observed_orders"]
-print(f"  strang orders (computed / paper 1.999-2.000): raw {o['raw']:.3f}, richardson {o['richardson']:.3f}")
-for name, p in (("remizov", 0.04544), ("lie", 0.00993)):
-    print(f"  {name}: n*raw error at n=65536 {scan[name]['n_raw_err_at_65536']:.5f}, ||c1|| {scan[name]['norm_c1_duhamel']:.5f} (paper {p:.5f})")
+print(f"  strang orders (computed / paper 2.000): raw {o['raw']:.3f}, richardson {o['richardson']:.3f}")
+for name, p, q in (("remizov", 0.04544, "0.05%"), ("lie", 0.00993, "0.13%")):
+    print(f"  {name}: n*raw error at n=65536 {scan[name]['n_raw_err_at_65536']:.5f}, ||c1|| {scan[name]['norm_c1_duhamel']:.5f} (paper: ||c1|| = {p:.5f})")
     a_, b_ = scan[name]["n2_richardson_err_at_64_vs_norm_c2_over_2"]
-    print(f"  {name}: n^2 * Richardson error at n=64 / (||c2||/2) = {a_ / b_:.4f} (paper: within 0.5% / 0.7%)")
+    print(f"  {name}: n^2 * Richardson error at n=64 / (||c2||/2) = {a_ / b_:.4f} (paper: within {q})")
 rat = [v for name in ("remizov", "lie") for v in scan[name]["richardson_err_over_bound_3Kn_over_2n2"].values()]
 print("  ratio by n:", {nm: {m_: round(v, 2) for m_, v in scan[nm]["richardson_err_over_bound_3Kn_over_2n2"].items()} for nm in ("remizov", "lie")})
 rat4 = [v for name in ("remizov", "lie") for m_, v in scan[name]["richardson_err_over_bound_3Kn_over_2n2"].items() if int(m_) <= 256]
 print(f"  Richardson error / bound 3K_n/(2n^2): range over n <= 256 [{min(rat4):.2f}, {max(rat4):.2f}],"
-      f" over the whole scan [{min(rat):.2f}, {max(rat):.2f}] (paper [0.32, 0.69]; for n >= 512 the"
+      f" over the whole scan [{min(rat):.2f}, {max(rat):.2f}] (paper [0.32, 0.34] for n <= 256 and [0.16, 0.82] over the scan; for n >= 512 the"
       f" Richardson error is at the round-off floor and the ratio is platform dependent)")
-PAPER_STEPS = {("remizov", 1e-4): (455, 5, 10), ("remizov", 1e-6): (45432, 42, 97),
-               ("remizov", 1e-8): (4862923, 412, 968), ("lie", 1e-4): (100, 2, 2),
-               ("lie", 1e-6): (9934, 13, 20), ("lie", 1e-8): (993037, 120, 195),
+PAPER_STEPS = {("remizov", 1e-4): (455, 5, 10), ("remizov", 1e-6): (45449, 42, 97),
+               ("remizov", 1e-8): (4128768, 414, 967), ("lie", 1e-4): (100, 2, 2),
+               ("lie", 1e-6): (9934, 13, 20), ("lie", 1e-8): (993268, 120, 194),
                ("strang", 1e-4): (2, 2, None), ("strang", 1e-6): (20, 14, None),
                ("strang", 1e-8): (192, 136, None)}
 steps_ok = True
@@ -535,7 +535,8 @@ for key, p in (("n=16", 1.2e-3), ("n=256", 7.7e-5)):
           f" independent-data amplification {noise[key]['noise_amplification_richardson_independent_data']:.3f} (paper about sqrt5 = 2.236)")
 lc = noise["noise_criterion_richardson_better_than_raw"]
 print(f"  sufficient condition applicable in {lc['applicable']} of 40 noisy fits, violations {lc['violations']} (paper 30 of 40, 0)")
-print(f"  linearisation relative error at sigma=1e-7: {noise['linearisation_check_n256'][0]['rel_dev_linearisation']:.1e} (paper 1.3e-3)")
+print(f"  linearisation relative error, largest over sigma = 1e-7..1e-4: "
+      f"{max(e['rel_dev_linearisation'] for e in noise['linearisation_check_n256']):.1e} (paper 2.3e-3)")
 print()
 for g, v in gates.items():
     print(f"[{'PASS' if v else 'FAIL'}] {g}")
