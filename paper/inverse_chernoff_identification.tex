@@ -77,9 +77,9 @@ bound on $D(L^2)$, generator and semigroup identification from Chernoff data on 
 convergence rate $O(t^2/n)$ together with a Duhamel leading term, and a quantitative counterpart of
 Neklyudov's inversion of Chernoff's theorem---showing in particular that for bounded generators a
 uniform operator-norm rate $O(1/n)$ on $[0,T]$ is equivalent to quadratic tangency---complemented
-by sharpness counterexamples, a sharp dichotomy between the one-step consistency orders $s$ and
-$s^{2/3}$ for commuting normal schemes, and a spectral description of the zeros of $B$ via aliased eigenvalue
-pairs. Applying the Duhamel expansion to nonlinear least-squares parameter fits on Chernoff data
+by sharpness counterexamples, sharp one-step consistency orders $s$ for $C_0$-groups and $s^{2/3}$
+for contraction semigroups, valid for nonexpansive (not necessarily linear or commuting) schemes on
+Banach spaces, and a spectral description of the zeros of $B$ via aliased eigenvalue pairs. Applying the Duhamel expansion to nonlinear least-squares parameter fits on Chernoff data
 yields the projected leading bias $c_1 = -(J^*J)^{-1}J^*Bu$, explicit error bounds for bias
 correction, Richardson and Romberg extrapolation, and a finite-sample noise criterion, illustrated
 numerically on a parabolic coefficient-identification problem. Finally, for second-order
@@ -88,7 +88,8 @@ gauge, bounded and preserving uniform ellipticity on all of $\R^d$, showing that
 $(d+1)(d+2)/2$ test functions never suffice for generator data, and study the global test-function number $P_r(X)$ of a closed manifold $X$:
 we prove $P_1(X) = 1+\mu(X)$, where $\mu(X)$ is the minimal dimension of a sphere into which $X$
 immerses, verify in Lean the known values $P_2(\T^2) = P_2(S^2) = 6$, due to the Veronese embedding
-and to recent work of De~Leo (whose free maps give $P_2(\T^d)=(d+1)(d+2)/2$ for every $d$), and establish $P_3(\RP^2)\ge 12$. Most of the analytical results are formally verified in
+and to recent work of De~Leo, contrasting with $P_2(\T^d)=(d+1)(d+2)/2$ (formalized here for $d=1,2$;
+announced for all $d$ in a recent preprint of De~Leo on free maps in critical dimension), and establish $P_3(\RP^2)\ge 12$. Most of the analytical results are formally verified in
 Lean~4 using Mathlib.
 \end{abstract}
 
@@ -179,7 +180,7 @@ on $D(L^2)$ for Euler's exponential formula are classical \cite{GomilkoTomilov20
 single exponential splitting composition, the impossibility of achieving order three or higher
 without negative step coefficients is the classical barrier of Sheng \cite{Sheng1989}, Suzuki
 \cite{Suzuki1991}, and Blanes and Casas \cite{BlanesCasas2005} (circumvented by signed
-multiproducts \cite{Chin2008}). In statistical and data-driven dynamics, local one-step bias
+multiproducts \cite{Chin2010}). In statistical and data-driven dynamics, local one-step bias
 expansions appear in the theory of inverse modified differential equations
 \cite{ZhuJinZhuTang2020}, while the asymptotic order of discretization bias in ODE parameter
 estimation was studied by Xue, Miao, and Wu \cite{XueMiaoWu2010}. Finally, pointwise reconstruction
@@ -254,7 +255,10 @@ Propositions~\ref{prop:diagcex} and~\ref{prop:diagconv} show for normal generato
 uniform $O(1/n)$ rate on $D(L^2)$ does not imply one-step consistency of any order $s^\beta$ with
 $\beta>1$, and that for contraction families in the functional calculus of $L$ it forces sharp
 $O(s)$ consistency when $\Re\sigma(L)$ is bounded (in particular for unitary groups) but only the
-sharp order $O(s^{2/3})$ for general dissipative normal $L$. In
+sharp order $O(s^{2/3})$ for general dissipative normal $L$. Theorem~\ref{thm:noncomm} removes the
+functional-calculus assumption: on any Banach space and for maps $F(s)$ with Lipschitz constant at
+most one, the same rate forces $O(s)$ consistency for $C_0$-groups and $O(s^{2/3})$ consistency for
+contraction semigroups. In
 Subsection~\ref{subsec:aliasing}, Theorems~\ref{thm:Bzeros} and~\ref{thm:aliasing} show for
 diagonalizable matrices that the resonant lattice $\frac{2\pi i}{t}\mathbb{Z}$ governs both
 single-time aliasing $e^{tL_1}=e^{tL_2}$ and the vanishing of the Duhamel operator $B$.
@@ -283,7 +287,7 @@ test functions (Proposition~\ref{prop:inversion}; contrast the $I_d = N_2(d)-1$ 
 to a multiplicative gauge in \cite{BalUhlmann2013}) and constructs continuous gauges proving that
 fewer than $N_2(d)$ test functions never identify an elliptic operator from generator data: an
 ellipticity-preserving cross-product gauge on compact parameter spaces (Theorem~\ref{thm:gauge}),
-and on the non-compact space $\R^d$ a spatially damped gauge that is globally bounded and preserves
+and on the non-compact space $\R^d$ an amplitude-damped bounded continuous gauge that preserves
 uniform ellipticity (Theorem~\ref{thm:gaugeRd}). On a closed smooth
 $d$-manifold $X$, we study the minimal number $P_r(X)$ of smooth test functions whose $r$-jets span
 $J^r_x$ everywhere. For first-order operators we prove $P_1(X) = 1+\mu(X)$, where $\mu(X)$ is the
@@ -293,8 +297,8 @@ rigidity $P_1(X)=d+1 \iff X\cong \bigsqcup S^d$ for $d\ge 2$ and $P_1(\T^d)=d+2$
 (Corollary~\ref{cor:rigid}); the upper bound $P_1(\T^d)\le d+2$, which comes from the standard
 embedding $\T^d\subset\R^{d+1}$, is formalized for every $d$ (Proposition~\ref{prop:torusall}). For second-order operators we formally verify the known values $P_2(\T^2)=P_2(S^2)=6$,
 which come from De~Leo's free map \cite{DeLeo2026} and the Veronese map (Proposition~\ref{prop:P2}), recall
-that De~Leo's free maps in critical dimension on all tori give $P_2(\T^d)=N_2(d)$ for every $d\ge1$
-\cite{DeLeo2026all}, show that
+that De~Leo's free maps in critical dimension on all tori, announced in the preprint
+\cite{DeLeo2026all} whose proofs we have not verified, give $P_2(\T^d)=N_2(d)$ for every $d\ge1$, show that
 orbits of linear $\T^d$-actions always have identically vanishing jet determinant for $d\ge 2$, and
 combine jet transversality with dual Stiefel--Whitney classes to obtain $P_3(\RP^2)\ge 12$
 (Proposition~\ref{prop:bounds} and Corollary~\ref{cor:RP2}). Section~\ref{sec:oneprobe} treats
@@ -789,7 +793,7 @@ numerically to $10^{-13}$ in Experiment~N8, part~P1). For a single splitting pro
 Theorem~\ref{thm:posbarrier} recovers the classical result of Sheng \cite{Sheng1989}, Suzuki
 \cite{Suzuki1991}, and Blanes and Casas \cite{BlanesCasas2005} that exponential splittings of order
 three or higher require at least one negative sub-step in each operator, whereas allowing signed
-outer weights $w_k$ yields high-order multiproduct schemes \cite{Chin2008}.
+outer weights $w_k$ yields high-order multiproduct schemes \cite{Chin2010}.
 
 \begin{proposition}[Euler-type transport mixtures]\label{prop:eulerbarrier}
 For a first-order transport generator $L=b(x)\partial_x$ approximated by compositions of explicit
@@ -811,13 +815,25 @@ passing to signed linear combinations such as Richardson extrapolation (Proposit
 sacrificing positivity of the combined operator. Whether the resulting defect operator $B_k$ actually
 acts nontrivially in a specific PDE model must still be verified directly (cf.\
 Proposition~\ref{prop:Bksmall}); for a Schrödinger-type generator $L=\partial_x^2+c(x)$ split into
-$B=\partial_x^2$ and $A=c(x)$, a direct paper calculation in the free differential algebra shows that
-the third-order local defect applied to the constant function $\mathbf 1$ equals
-$E_3\mathbf 1=2\bar\gamma (c')^2+\bar\delta c^{(4)}$ with $\bar\gamma+\bar\delta\ge 1/(24m^2)$.
+$B=\partial_x^2$ and $A=c(x)$, a direct paper calculation in the free differential algebra gives the
+third-order local defect (the $\tau^3$-coefficient of the mixture minus that of $e^{\tau(A+B)}$)
+applied to the constant function $\mathbf 1$. Only words ending in $A$ survive on $\mathbf 1$; the
+word $AAA$ has no defect, and $ABA\mathbf 1=cc''$, $BAA\mathbf 1=(c^2)''=2cc''+2(c')^2$,
+$BBA\mathbf 1=c^{(4)}$. Writing $\bar\beta=\langle\sum_ib_ic_i\rangle$,
+$\bar\gamma=\langle\tfrac12\sum_ib_i(1-c_i)^2\rangle-\tfrac16$ (the defect of the word $BAA$) and
+$\bar\delta=\langle\tfrac12\sum_ia_iY_i^2\rangle-\tfrac16$ (the defect of $BBA$), and using the shuffle
+relation $c(ABA)+2c(BAA)=c(BA)=1-c(AB)$, one finds
+\[
+E_3\mathbf 1=\bigl(\tfrac12-\bar\beta\bigr)\,c\,c''+2\bar\gamma (c')^2+\bar\delta c^{(4)}.
+\]
+A short computation from the definitions shows that $\bar\gamma+\bar\delta$ equals one half of the
+left-hand side of Theorem~\ref{thm:posbarrier} plus $\tfrac12-\bar\beta$. Hence for second-order
+consistent mixtures ($\bar\beta=\tfrac12$) one has $E_3\mathbf 1=2\bar\gamma(c')^2+\bar\delta c^{(4)}$
+with $\bar\gamma+\bar\delta\ge 1/(24m^2)$.
 \end{remark}
 
 \begin{observation}
-In Experiment~N8 ($14$ checks), a convex mixture of two Strang splittings exhibits local tangency
+In Experiment~N8 ($15$ checks), a convex mixture of two Strang splittings exhibits local tangency
 slope $2.96$ (global order $2$), a nonnegative Euler transport mixture exhibits local slope $2.02$
 (global order $1$), and the signed Richardson transport mixture reaches local slope $3.01$ (global
 order $2$). The same experiment tests a jet-based Gauss--Christoffel quadrature family of positive
@@ -1098,9 +1114,14 @@ from $\mathbb Q_+$.
 \subsection{Strong rates on $D(L^2)$ and one-step tangency}\label{subsec:onestep}
 Even when $F(0)=\Id$, $F(\tau)$ is strongly continuous, and the $O(1/n)$ convergence rate holds
 uniformly over $t\in[0,T]$ and all vectors in $D(L^2)$, the unbounded analogue of
-Theorem~\ref{thm:qnek}(1) fails for every tangency exponent $\beta>1$. Let $L$ be a normal operator
-on a Hilbert space with graph-equivalent norm $\norm f_{D(L^2)}=\norm{(\Id+\abs L^2)f}$, and
-consider the uniform $D(L^2)$-rate condition
+Theorem~\ref{thm:qnek}(1) fails for every tangency exponent $\beta>1$. Throughout this subsection
+we fix a horizon $T>0$, a constant $C\ge0$, and a family $(F(s))_{s\ge0}$ of maps $F(s):X\to X$ on
+the underlying space $X$ with $F(0)=\Id$, each either a bounded linear operator or, more generally, a
+map with Lipschitz constant at most one. In Propositions~\ref{prop:diagcex} and~\ref{prop:diagconv},
+$L$ is a normal operator on a Hilbert space $X$ with graph-equivalent norm
+$\norm f_{D(L^2)}=\norm{(\Id+\abs L^2)f}$; in Theorem~\ref{thm:noncomm}, $L$ generates a
+$C_0$-semigroup on a Banach space $X$ and $\norm f_{D(L^2)}=\norm f+\norm{Lf}+\norm{L^2f}$. We consider
+the uniform $D(L^2)$-rate condition
 \begin{equation}\label{eq:strongrate}
 \sup_{0\le t\le T}\norm{F(t/n)^nf-e^{tL}f}\le\frac Cn\,\norm f_{D(L^2)}\qquad
 (f\in D(L^2),\ n\ge1).
@@ -1217,8 +1238,96 @@ with $s=t/n>s_k$, the worst case is $t\asymp T$ (that is, $n\approx T/s$) when $
 is handled by $s_k=2T^{1-\gamma}/(CW_k)$, and $n=1$ when $1<\gamma<2$, which is handled by
 $s_k=(2/(CW_k))^{1/\gamma}$. The one-step quotient at $s=2s_k$ then grows like
 $W_k^{\beta/\max(\gamma,1)-1}$, so every order $s^\beta$ with $\beta>\max(\gamma,1)$, in particular
-quadratic consistency, fails. Whether the dissipative order $s^{2/3}$, or the linear order $s$ for
-isometric groups, persists for noncommuting contraction families remains open
+quadratic consistency, fails.
+
+Commutativity is not needed for the upper bounds of Proposition~\ref{prop:diagconv}, nor is
+linearity of $F(s)$. The proof below compares $F(s)$ with $e^{sL}$ on a vector whose orbit is pulled
+back by $N-1$ steps: exactly for groups, and approximately, through the resolvent, for contraction
+semigroups.
+
+\begin{theorem}[One-step consistency without commutativity]\label{thm:noncomm}
+Let $X$ be a Banach space, $T>0$, $C\ge0$, and let $F(s):X\to X$ ($s\ge0$) be maps with Lipschitz
+constant at most one. Let $L$ generate a $C_0$-semigroup $(e^{tL})_{t\ge0}$ on $X$, equip $D(L^2)$ with
+$\norm f_{D(L^2)}=\norm f+\norm{Lf}+\norm{L^2f}$, and assume~\eqref{eq:strongrate}.
+\begin{enumerate}
+\item If $(e^{tL})$ extends to a $C_0$-group and $M_T:=\sup_{0\le t\le T}\norm{e^{-tL}}$, then
+  $\norm{(F(s)-e^{sL})f}\le(4CM_T/T)\,s\,\norm f_{D(L^2)}$ for all $f\in D(L^2)$ and $0<s\le T/4$.
+\item If $(e^{tL})$ is a contraction semigroup, then for all $f\in D(L^2)$ and
+  $0<s\le\min(T/4,1/8)$,
+  \[
+  \norm{(F(s)-e^{sL})f}\le\bigl(3+12C\max(1,T^{-2/3})\bigr)s^{2/3}\norm f_{D(L^2)}.
+  \]
+\end{enumerate}
+Neither exponent can be improved: for~(2) by Proposition~\ref{prop:diagconv}(3), for~(1) by
+Proposition~\ref{prop:diagcex} (a unitary group, $M_T=1$); in both examples $F(s)$ consists of
+linear contractions, and on a Hilbert space the graph norm above is equivalent to
+$\norm{(\Id+\abs L^2)f}$ for normal $L$.
+\end{theorem}
+\begin{proof}
+Fix $s$ and $f\in D(L^2)$. Applying~\eqref{eq:strongrate} at $t=ns$ gives, for every $g\in D(L^2)$,
+\begin{equation}\label{eq:nstep}
+\norm{F(s)^ng-e^{nsL}g}\le\frac Cn\norm g_{D(L^2)}\qquad(n\ge1,\ ns\le T).
+\end{equation}
+We use repeatedly that $x\ge4$ implies $\lfloor x\rfloor\ge4$ and $\lfloor x\rfloor-1\ge x/2$.
+
+\emph{Proof of~(1).} Let $N=\lfloor T/s\rfloor$; then $N\ge4$, $Ns\le T$ and $N-1\ge T/(2s)$. Put
+$g=e^{-(N-1)sL}f$. Since $e^{-tL}$ commutes with $L$ on $D(L)$, $g\in D(L^2)$ and
+$\norm g_{D(L^2)}\le M_T\norm f_{D(L^2)}$. As $e^{(N-1)sL}g=f$ and $e^{NsL}g=e^{sL}f$,
+\[
+(F(s)-e^{sL})f=\bigl(F(s)(e^{(N-1)sL}g)-F(s)(F(s)^{N-1}g)\bigr)+\bigl(F(s)^Ng-e^{NsL}g\bigr).
+\]
+The Lipschitz bound and~\eqref{eq:nstep} with $n=N-1$ and $n=N$ give
+$\norm{(F(s)-e^{sL})f}\le\bigl(\frac C{N-1}+\frac CN\bigr)\norm g_{D(L^2)}\le\frac{2CM_T}{N-1}\norm f_{D(L^2)}
+\le\frac{4CM_T}{T}s\norm f_{D(L^2)}$.
+
+\emph{Proof of~(2).} For $r>0$ let $J_r=(\Id-rL)^{-1}$. By the Hille--Yosida theorem
+\cite[Thm.~II.3.5]{EngelNagel2000}, $\norm{J_r}\le1$; moreover $J_r$ maps $X$ into $D(L)$, commutes
+with $L$ on $D(L)$, and $J_rv=v+rJ_rLv$ for $v\in D(L)$. Put $g=(2\Id-J_r)f$. Then $g\in D(L^2)$ and
+$\norm g_{D(L^2)}\le3\norm f_{D(L^2)}$. Applying the resolvent identity to $f$ and to $Lf$ gives
+$J_rf=f+rJ_rLf$ and $J_rLf=Lf+rJ_rL^2f$, hence $g=f-rLf-r^2J_rL^2f$. The function
+$\varphi(u)=e^{uL}f-ue^{uL}Lf$ is continuously differentiable on $[0,\infty)$ with
+$\varphi'(u)=-ue^{uL}L^2f$, so $e^{rL}f-re^{rL}Lf-f=-\int_0^rue^{uL}L^2f\,du$, and therefore
+\[
+e^{rL}g-f=-\int_0^rue^{uL}L^2f\,du-r^2e^{rL}J_rL^2f,\qquad
+\norm{e^{rL}g-f}\le\tfrac32r^2\norm{L^2f}.
+\]
+Now let $x=\min(T/s,s^{-2/3})$ and $N=\lfloor x\rfloor=\min(\lfloor T/s\rfloor,\lfloor s^{-2/3}\rfloor)$.
+Since $s\le T/4$ and $s\le1/8$, $x\ge4$; hence $N\ge4$, $N-1\ge x/2$ and $Ns\le xs\le T$. Choose
+$r=(N-1)s$, so that $r\le s^{-2/3}s=s^{1/3}$. Using $e^{NsL}g=e^{sL}e^{rL}g$ we decompose
+\begin{multline*}
+(F(s)-e^{sL})f=\bigl(F(s)f-F(s)(e^{rL}g)\bigr)+\bigl(F(s)(e^{rL}g)-F(s)(F(s)^{N-1}g)\bigr)\\
++\bigl(F(s)^Ng-e^{NsL}g\bigr)+e^{sL}(e^{rL}g-f).
+\end{multline*}
+The first and last terms are bounded by $\norm{e^{rL}g-f}$ (Lipschitz bound and $\norm{e^{sL}}\le1$),
+the middle terms by $\frac C{N-1}\norm g_{D(L^2)}$ and $\frac CN\norm g_{D(L^2)}$
+by~\eqref{eq:nstep}. Hence
+\[
+\norm{(F(s)-e^{sL})f}\le3r^2\norm{L^2f}+\frac{6C}{N-1}\norm f_{D(L^2)}.
+\]
+Finally $r^2\le s^{2/3}$, and $\frac1{N-1}\le\frac2x=2\max(s/T,s^{2/3})\le2s^{2/3}\max(1,T^{-2/3})$,
+because $s/T=s^{2/3}s^{1/3}/T\le s^{2/3}T^{-2/3}$ for $s\le T$.
+\end{proof}
+
+If the Lipschitz constant of $F(s)$ is at most $M\ge1$ instead of one, the same proof gives the bounds
+of Theorem~\ref{thm:noncomm} multiplied by $(1+M)/2$; in particular they hold for uniformly
+power-bounded linear families, and also for quasi-contractive families $\norm{F(s)}\le e^{\omega s}$
+with $s\le s_0$. We do not know whether the theorem appears in the literature; the argument is
+elementary, and the vector $g=(2\Id-J_r)f$, a first-order approximation of $e^{-rL}f$, is what
+replaces backward evolution for semigroups that are not groups. Theorem~\ref{thm:noncomm} is
+formalized in an abstract form on an arbitrary real normed space as
+\lean{ChernoffProductNotes.QuantitativeNeklyudov.noncommuting_group_oneStep_linear} and
+\lean{ChernoffProductNotes.QuantitativeNeklyudov.noncommuting_dissipative_oneStep_twoThirds}, with the
+resolvent step $\norm{e^{rL}g-f}\le\frac32r^2\norm{L^2f}$ as
+\lean{ChernoffProductNotes.QuantitativeNeklyudov.yosida_precursor_defect}. There $D(L^2)$ is a normed
+space $Y$ with a bounded map $\iota:Y\to X$, the operators $L\iota$ and $L^2\iota$ are bounded from $Y$
+to $X$, and the semigroup and the resolvent enter only through the properties used above: the
+semigroup law, $e^{0L}=\Id$, contractivity and strong continuity, the right derivatives
+$\frac{d}{du}e^{uL}v|_{u=0^+}=Lv$ for $v=\iota y$ and $v=L\iota y$, the identities $J_r(v-rLv)=v$ for
+these $v$, $\norm{J_r}\le1$, and the restriction of $J_r$ to a contraction of $Y$ (for groups, the
+restriction of $e^{-tL}$ to $Y$ with norm at most $M$). That a $C_0$-semigroup has these properties is
+standard and is not formalized here. The Taylor formula is derived in Lean from the right derivatives
+by a one-sided mean value inequality, and the constant $3$ in~(2) appears there as $3\norm{L^2\iota}$.
+What remains open in the noncommuting setting is the case without any bound on $F(s)$
 (Problem~\ref{op:onestep}).
 
 \subsection{Comparison with Neklyudov's theorem}\label{subsec:nekcompare}
@@ -1813,15 +1922,26 @@ w_\eps(x)=\frac{\eps}{1+\abs{w(x)}^2}\,w(x).
 Then $w_\eps$ is continuous, not identically zero, globally bounded by $\abs{w_\eps(x)_\iota}\le\eps$ for
 every coefficient index $\iota$ and every $x\in\R^d$, and satisfies
 $L_{\theta+w_\eps}u_m=L_\theta u_m$ on $\R^d$ for $m=1,\dots,K$. If the principal symbol of $L_\theta$ is
-uniformly elliptic on $\R^d$ with constant $c_0>0$, then for all sufficiently small $\eps>0$
-(explicitly, $\eps\le c_0/(2d^2)$ suffices) the operator $L_{\theta+w_\eps}$ is uniformly elliptic on all
-of $\R^d$ with constant $c_0/2$.
+uniformly elliptic on $\R^d$ ($d\ge1$) with constant $c_0>0$, in the sense that
+$\sum_{i\le j}a_{ij}(x)\xi_i\xi_j\ge c_0\abs\xi^2$, and if $\eps\,d(d+1)\le c_0$, then the operator
+$L_{\theta+w_\eps}$ is uniformly elliptic on all of $\R^d$ with constant $c_0/2$.
 \end{theorem}
 Theorem~\ref{thm:gaugeRd} is formalized as \lean{exists_bounded_elliptic_coeff_gauge}. The damping
 factor $\eps/(1+\abs{w}^2)$ is a positive continuous scalar, so it preserves the pointwise
 orthogonality of $w$ to all jets, while $\abs{w_\iota}/(1+\abs w^2)\le\frac12$ gives the global bound;
-the perturbation of the principal symbol is then at most $\eps\sum_{i\le j}\abs{\xi_i}\abs{\xi_j}\le\eps
-d\abs\xi^2$. To summarize the three levels: on $\T^1$, two test functions never identify an elliptic
+the perturbation of the principal symbol is then at most
+$\eps\sum_{1\le i\le j\le d}\abs{\xi_i}\abs{\xi_j}=\tfrac\eps2\bigl((\sum_i\abs{\xi_i})^2+\abs\xi^2\bigr)
+\le\tfrac{\eps(d+1)}2\abs\xi^2\le\tfrac{\eps d(d+1)}2\abs\xi^2\le\tfrac{c_0}2\abs\xi^2$, which is the
+hypothesis $\eps\,d(d+1)\le c_0$ of \lean{exists_bounded_elliptic_coeff_gauge} (the middle estimate
+shows that $\eps(d+1)\le c_0$ would already suffice on paper). Lean verifies the pointwise identity
+$(L_{\theta+w_\eps}u_m)(x)=(L_\theta u_m)(x)$ of differential expressions, not a statement about
+semigroups. If in addition $\theta\in C_b^\alpha(\R^d)$ and $u_m\in C_b^{2,\alpha}(\R^d)$ for some
+$\alpha\in(0,1)$, then $w$, whose components are determinants of matrices built from the $2$-jets of
+the $u_m$ and fixed vectors, is bounded and $\alpha$-H\"older (products of bounded $\alpha$-H\"older
+functions are bounded and $\alpha$-H\"older), and since $v\mapsto v/(1+\abs v^2)$ is globally Lipschitz, $w_\eps$ is again
+bounded and $\alpha$-H\"older; thus $\theta+w_\eps$ is a uniformly elliptic coefficient field with
+bounded H\"older coefficients, the standard setting of Schauder theory in which such operators
+generate semigroups on spaces of bounded continuous functions (we do not formalize this). To summarize the three levels: on $\T^1$, two test functions never identify an elliptic
 operator (\lean{two_probes_never_identify}); on a compact parameter space, the gauge can be kept
 inside any open set of coefficients (\lean{exists_gauge_in_open}); and on the non-compact space
 $\R^d$, Theorem~\ref{thm:gaugeRd} provides a bounded gauge preserving uniform ellipticity. Thus at
@@ -2169,7 +2289,7 @@ the scaled Krylov matrix $K_T=[u,\,TL_1u,\,\dots,\,T^{m-1}L_1^{m-1}u/(m-1)!]$.
 \begin{theorem}[Moment-level conditioning]\label{thm:krylov2}
 Let $E$ be a real normed space, $L_1,L_2\in\mathcal L(E)$, $u\in E$, and $m\in\N$.
 \begin{enumerate}
-\item \emph{Stability.} Let $s>0$ and $q\ge0$ with $\gamma_k\le q\gamma_{k+1}$ for $k<m$, let
+\item \emph{Stability.} Let $m\ge1$, let $s>0$ and $q\ge0$ with $\gamma_k\le q\gamma_{k+1}$ for $k<m$, let
   $\norm{L_2}\le R$, and suppose that every $v\in E$ admits a representation
   $v=\sum_{k<m}c_kw_k$ with $s\sum_{k<m}\abs{c_k}\le\norm v$. If $\norm{\eps_k}\le D$ for all $k\le m$,
   then $s\norm{L_1-L_2}\le(q+R)D$.
@@ -2204,7 +2324,7 @@ admit a left inverse $W$ with $WV=\Id$
 Let $E$ be a real Banach space, $L_1\in\mathcal L(E)$, $u\in E$, $m\in\N$, and $T>0$, and use the
 Taylor weights $\gamma_k=T^k/k!$.
 \begin{enumerate}
-\item \emph{Stability from samples.} Let $L_2\in\mathcal L(E)$ with $\norm{L_1},\norm{L_2}\le R$, let
+\item \emph{Stability from samples.} Let $m\ge1$ and $L_2\in\mathcal L(E)$ with $\norm{L_1},\norm{L_2}\le R$, let
   $s>0$ be a frame constant for $w_0,\dots,w_{m-1}$ as in Theorem~\ref{thm:krylov2}(1), let
   $\tau_0,\dots,\tau_m\in[0,1]$ and $W$ satisfy $WV=\Id$ and $\sum_j\abs{W_{kj}}\le\Lambda$ for all
   $k$, and suppose that $\norm{e^{\tau_jTL_1}u-e^{\tau_jTL_2}u}\le\eps$ for all $j$. If the window is
@@ -2257,7 +2377,9 @@ $\mathrm{est}:H\to H$.
   $\Lambda\ge0$, $t\ge0$, and $k\ge1$. For every estimator there exist a dissipative $L\in\mathcal L(H)$
   with $\norm{L^ku}\le\Lambda$ and a vector $\eta$ with $\norm\eta\le\sigma$ such that
   $\norm{\mathrm{est}(e^{tL}u+\eta)-Lu}\ge\sigma(\Lambda/(2\sigma))^{1/k}$; for $k=2$ this reads
-  $\sqrt{2\sigma\Lambda}/2$.
+  $\sqrt{2\sigma\Lambda}/2$. The same holds for two-time estimators $\mathrm{est}:H\times H\to H$
+  observing $(e^{t_1L}u+\eta_1,e^{t_2L}u+\eta_2)$ with $t_1,t_2\ge0$ and
+  $\norm{\eta_1},\norm{\eta_2}\le\sigma$.
 \item \emph{Fixed-time floor.} If $\norm u=1$ and $t>0$, then for every estimator there exist a
   dissipative $L$ with $\norm{L^ku}\le(2\sigma/t)^k$ for all $k\ge1$ and $\norm\eta\le\sigma$ with
   $\norm{\mathrm{est}(e^{tL}u+\eta)-Lu}\ge\sigma/t$.
@@ -2272,7 +2394,8 @@ $\mathrm{est}:H\to H$.
 \end{enumerate}
 \end{theorem}
 {\rightskip=0pt plus 3em\relax Theorem~\ref{thm:minimax} is formalized as
-\lean{ChernoffProductNotes.InverseChernoffConditioning.minimax_lower_pow} (with the case $k=2$
+\lean{ChernoffProductNotes.InverseChernoffConditioning.minimax_lower_pow} and, for two observation
+times, \lean{ChernoffProductNotes.InverseChernoffConditioning.minimax_lower_pow_two_time} (with the case $k=2$
 stated separately as \lean{ChernoffProductNotes.InverseChernoffConditioning.minimax_lower_sqrt} and
 the general data-model version
 \lean{ChernoffProductNotes.InverseChernoffConditioning.minimax_lower_of_data}),
@@ -2292,12 +2415,13 @@ constants $2^{-1/3}$ and $\frac{15}{2}10^{-1/3}$ differing by a factor of about 
 familiar rates of numerical differentiation from noisy data, and we make no claim of novelty for
 them; the point is that they hold uniformly over dissipative generators on an arbitrary Hilbert space
 and are machine-checked. Three caveats apply. A unit vector $w$ with $\ip wu=2\sigma$ exists when
-$\dim H\ge2$ and $2\sigma\le\norm u$; in Lean it is a hypothesis. The lower bounds of~(1) are formalized
-for data at a single time, uniformly in that time, whereas the Richardson quotient of~(4) uses two
-observation times; the two-point construction applies verbatim to data at finitely many times, since
-the two trajectories are within $\ip wu$ of each other at every time
-(\lean{ChernoffProductNotes.InverseChernoffConditioning.norm_traj_zero_sub_traj_rankOneGen}), but this
-extension is on paper only. Finally, we have no lower bound of the fixed-time form $t\Lambda$ valid for
+$\dim H\ge2$ and $2\sigma\le\norm u$; in Lean it is a hypothesis. The Richardson quotient of~(4) uses
+two observation times, $t_1=h$ and $t_2=h/2$, and is therefore one of the two-time estimators of~(1),
+whose lower bound is formalized for arbitrary $t_1,t_2\ge0$; the two trajectories are within $\ip wu$
+of each other at every time
+(\lean{ChernoffProductNotes.InverseChernoffConditioning.norm_traj_zero_sub_traj_rankOneGen}), and the
+product $H\times H$ carries the maximum norm. For data at more than two times the same construction
+applies, but we have formalized only one and two times. Finally, we have no lower bound of the fixed-time form $t\Lambda$ valid for
 all estimators. For Chernoff data $F(t/n)^nu+\eta$ with $\norm{F^k}\le M$ for $k<n$ and
 $\norm{F-\Id-(t/n)L}\le C(t/n)^2$, where $F=F(t/n)$, the difference quotient obeys
 $\norm{t^{-1}(F^nu+\eta-u)-Lu}\le\sigma/t+\bigl(M(\norm L+Ct/n)^2/2+C/n\bigr)\norm u\,t$
@@ -2455,7 +2579,9 @@ proved on paper (or tested numerically) rather than formalized in Lean:
   small times, verification of the domain-regularity hypotheses on $s\mapsto QS(s)f$ in
   Theorem~\ref{thm:sgduhamel} for variable-coefficient shift schemes, Proposition~\ref{prop:diagcex},
   and the passage from the formalized scalar inequalities to the Hilbert-space statements of
-  Proposition~\ref{prop:diagconv} (together with its case $\mu_0>0$).
+  Proposition~\ref{prop:diagconv} (together with its case $\mu_0>0$); for Theorem~\ref{thm:noncomm},
+  the verification that a $C_0$-semigroup, its generator and its resolvent satisfy the abstract
+  hypotheses of the Lean statements.
 \item In Subsection~\ref{subsec:positivity}, the free-algebra expansion reducing third-order (or
   second-order) operator tangency of a mixture to the averaged scalar word-coefficient identities of
   Theorem~\ref{thm:posbarrier} (and Proposition~\ref{prop:eulerbarrier}), together with the explicit
@@ -2468,8 +2594,8 @@ proved on paper (or tested numerically) rather than formalized in Lean:
   $P_r(S^d)=N_r(d)$ for general $r,d$), and Corollary~\ref{cor:RP2} ($P_3(\RP^2)\ge 12$).
 \item In Section~\ref{sec:oneprobe}, the translation of the frame constants of
   Theorem~\ref{thm:krylov2} into the smallest singular value of the scaled Krylov matrix in Euclidean
-  space, and the extension of the lower bounds of Theorem~\ref{thm:minimax} from single-time data to
-  data at finitely many times.
+  space, and the extension of the lower bounds of Theorem~\ref{thm:minimax} from data at one or two
+  times to data at finitely many times.
 \item On $S^2$ (Proposition~\ref{prop:P2}(2)), the equality of the explicit tangent vectors used in
   Lean with the derivatives of the chart, and the identification of the chart-level jet vectors with
   an intrinsically defined differential operator across overlapping coordinate charts.
@@ -2514,22 +2640,42 @@ We close by listing nine open questions suggested by the preceding results.
   remain. (i)~\emph{Higher-order jet frames on tori:} is $P_r(\T^d)=\binom{d+r}{r}$ for $r\ge3$ and
   $d\ge2$? Similarly, determine the exact value of $P_3(\RP^2)$ (for which
   Proposition~\ref{prop:bounds} and Corollary~\ref{cor:RP2} give $P_3(\RP^2)=12$ up to realizing
-  transversality). (ii)~\emph{Conditioning as $d\to\infty$:} does the optimal uniform lower bound
-  $\sup_f\inf_{x\in\T^d}\sigma_{\min}(J_2[f](x))$, taken over normalized minimal frames
-  $f\in C^2(\T^d,\R^{N_2(d)})$, decay polynomially or exponentially in $d$?
+  transversality). (ii)~\emph{Conditioning as $d\to\infty$.} Let $\T^d=(\R/2\pi\mathbb Z)^d$ and
+  $N_d=N_2(d)$. For $f=(f_1,\dots,f_{N_d})\in C^2(\T^d,\R^{N_d})$ let $J_2[f](x)$ be the
+  $N_d\times N_d$ matrix whose $m$-th row is
+  $\bigl(f_m,\ \partial_1f_m,\dots,\partial_df_m,\ \partial_1^2f_m,\dots,\partial_d^2f_m,\
+  (\partial_i\partial_jf_m)_{i<j}\bigr)(x)$ (no factor $\frac12$ on the diagonal second derivatives,
+  as in the proof of Proposition~\ref{prop:equivariant}), normalize by the componentwise norm
+  $\norm f_{C^2}=\max_{1\le m\le N_d}\max_{\abs\alpha\le2}\norm{\partial^\alpha f_m}_\infty$, and set
+  \[
+  \sigma_*(d)=\sup_{\norm f_{C^2}\le1}\ \min_{x\in\T^d}\sigma_{\min}(J_2[f](x)).
+  \]
+  (Measuring $\partial^\alpha f$ in the Euclidean norm of $\R^{N_d}$ instead changes $\sigma_*(d)$ by at
+  most the factor $N_d^{1/2}\asymp d$.) By compactness, $\sigma_*(d)>0$ if and only if a $C^2$ frame
+  exists, so $\sigma_*(d)>0$ for $d\le2$ and, by \cite{DeLeo2026all}, for every $d$. We pose two
+  questions: (a)~give a self-contained proof, independent of the preprint \cite{DeLeo2026all}, of a
+  polynomial lower bound $\sigma_*(d)\ge c\,d^{-\gamma}$ for $d\ge3$, or show that $\sigma_*(d)$ decays
+  faster than every power of $d$; (b)~determine the exponent
+  $\gamma=\lim_{d\to\infty}\bigl(-\log\sigma_*(d)/\log d\bigr)$, if it exists. One may hope to reach~(a)
+  through product constructions on $(\T^2)^{d/2}$ whose jet matrices are block triangular with
+  uniformly invertible diagonal blocks, but we have not verified that any such construction yields a
+  frame in the critical dimension $N_d$, and we make no claim about the decay of $\sigma_*(d)$.
   (Notice that if one drops global stability and asks merely for uniqueness of continuous
   coefficients from exact noiseless data, $K=N_r(d)$ generic real-analytic test functions on $\T^d$
   always suffice because their jet determinant cannot vanish on a nonempty open set.)
-\item\label{op:onestep} \emph{One-step consistency from strong $D(L^2)$ convergence rates.} Let $L$
-  generate a contraction $C_0$-semigroup on a Hilbert or Banach space, with $\norm f_{D(L^2)}$ a
-  graph norm of $L^2$, and let $F(s)$ be a strongly continuous contraction family with $F(0)=\Id$
-  that need not commute with $L$. Does the uniform strong rate~\eqref{eq:strongrate} force the
-  dissipative consistency bound $\norm{(F(s)-e^{sL})f}=O(s^{2/3})\norm f_{D(L^2)}$? And does the
-  linear bound $O(s)\norm f_{D(L^2)}$ hold when $(e^{tL})_{t\in\R}$ is a bounded (for instance
-  isometric) $C_0$-group? By Propositions~\ref{prop:diagcex} and~\ref{prop:diagconv}, both bounds
-  hold and are sharp for contraction families in the functional calculus of a normal generator,
-  where no order $s^\beta$ with $\beta>1$ (respectively $\beta>2/3$ in the general dissipative
-  case) can be obtained.
+\item\label{op:onestep} \emph{One-step consistency without a uniform bound on $F(s)$.} Let $T>0$, let
+  $L$ generate a $C_0$-semigroup on a Banach space $X$ with $\norm f_{D(L^2)}$ a graph norm of $L^2$,
+  and let $(F(s))_{s\ge0}\subset\mathcal L(X)$ be bounded linear operators with $F(0)=\Id$
+  satisfying~\eqref{eq:strongrate} for some $C\ge0$, without assuming contractivity
+  $\norm{F(s)}\le1$, uniform power-boundedness $\sup_{k,s}\norm{F(s)^k}<\infty$, or any bound on
+  $\sup_{0<s\le s_0}\norm{F(s)}$. Does~\eqref{eq:strongrate} alone force
+  $\norm{(F(s)-e^{sL})f}=O(s^{2/3})\norm f_{D(L^2)}$ when $L$ generates a contraction semigroup, and
+  $O(s)\norm f_{D(L^2)}$ when $(e^{tL})_{t\in\R}$ is a $C_0$-group? For bounded generators the
+  operator-norm analogue holds, with order $s^2$ and without power bounds
+  (Theorem~\ref{thm:qnek}). Theorem~\ref{thm:noncomm} answers both questions, with sharp exponents,
+  as soon as $\sup_{0<s\le s_0}\norm{F(s)}<\infty$; the difficulty is that~\eqref{eq:strongrate}
+  controls $F(s)$ only on $D(L^2)$, while the proof applies $F(s)$ to differences that are small in
+  $X$ but not in $D(L^2)$.
 \item \emph{Formalization of the covering-space rigidity step.} Formalize the topological half of
   Theorem~\ref{thm:P1} and Corollary~\ref{cor:rigid} in Lean~4/Mathlib once covering-space
   lifting for proper local homeomorphisms and simple connectivity $\pi_1(S^d)=0$ ($d\ge2$) are
@@ -2757,6 +2903,10 @@ Module & Main theorems & Paper\\
 & \lean{commuting_skewAdjoint_oneStep_linear}, \lean{commuting_dissipative_oneStep_twoThirds},
   \lean{dissipative_twoThirds_sharp_counterexample}
 & Prop.~\ref{prop:diagconv} (scalar inequalities)\\
+& \lean{ChernoffProductNotes.QuantitativeNeklyudov.noncommuting_group_oneStep_linear},
+  \lean{ChernoffProductNotes.QuantitativeNeklyudov.yosida_precursor_defect},
+  \lean{ChernoffProductNotes.QuantitativeNeklyudov.noncommuting_dissipative_oneStep_twoThirds}
+& Thm.~\ref{thm:noncomm}\\
 \midrule
 \texttt{Inverse\allowbreak Chernoff\allowbreak Aliasing\allowbreak And\allowbreak Bias\allowbreak Zeros}
 & \lean{duhamelBias_diagonal_apply}, \lean{phiKernel_eq_zero_iff}, \lean{phiKernel_eq_zero_iff_aliased},
@@ -2809,6 +2959,7 @@ Module & Main theorems & Paper\\
   \lean{ChernoffProductNotes.InverseChernoffConditioning.norm_traj_zero_sub_traj_rankOneGen},
   \lean{ChernoffProductNotes.InverseChernoffConditioning.minimax_lower_sqrt},
   \lean{ChernoffProductNotes.InverseChernoffConditioning.minimax_lower_pow},
+  \lean{ChernoffProductNotes.InverseChernoffConditioning.minimax_lower_pow_two_time},
   \lean{ChernoffProductNotes.InverseChernoffConditioning.minimax_lower_noise_floor},
   \lean{ChernoffProductNotes.InverseChernoffConditioning.minimax_upper_difference_quotient},
   \lean{ChernoffProductNotes.InverseChernoffConditioning.minimax_upper_sqrt},
@@ -2851,12 +3002,12 @@ experiment & content & runtime\\
 \midrule
 N1 & stability, inversion, gauge, Duhamel $B$ and $c_1$, $\alpha$-collapse, ranks (13 checks) & 0.26 s\\
 N2 & bias correction / Richardson / Romberg application (35 checks; default and extended run) & 3.8 s / 134 s\\
-N3 & jet frames on $\T^2$, $S^2$--$S^5$, characters, Clifford-torus search (11 checks) & 1.0 s\\
+N3 & jet frames on $\T^2$, $S^2$--$S^5$, characters, Clifford-torus search (10 checks) & 2.5 s\\
 N4 & Cole--Hopf transfer, viscosity, porous exponent (16 checks) & 0.01 s\\
 N5 & conditioning for one test function, moment-rank exponents (13 checks) & 0.7 s\\
 N6 & $P_2(\T^2)=6$ cross-check on a $1024^2$ grid (6 checks) & 1.4 s\\
-N7 & first-order families of test functions, radial projection, a frame of ten test functions on $\T^3$ (7 checks) & 14 s\\
-N8 & mixtures of splittings, Euler-type mixtures, word coefficients (14 checks) & ---\\
+N7 & first-order families of test functions, radial projection, a frame of ten test functions on $\T^3$ (10 checks) & 14.5 s\\
+N8 & mixtures of splittings, Euler-type mixtures, word coefficients (15 checks) & 0.4 s\\
 N9 & order-$k$ expansion, exact rate, order-$k$ Richardson, quaternion example (20 checks) & ---\\
 N10 & zeros of $B$, aliasing, strip criterion, two-time separation, the $\ell^2$ example (18 checks) & ---\\
 \bottomrule
@@ -2865,7 +3016,6 @@ N10 & zeros of $B$, aliasing, strip criterion, two-time separation, the $\ell^2$
 
 %% ======================================================================
 \begin{thebibliography}{99}
-
 \bibitem{AnshelevichWilliams2012}
 M.~Anshelevich and J.~D.~Williams, \emph{Limit theorems for monotonic convolution and the Chernoff
 product formula}, arXiv:1209.4260 (2012, revised 2013).
@@ -2879,6 +3029,11 @@ arXiv:1111.5051.
 Y.~N.~Berdinsky and A.~S.~Ushakov, \emph{Henstock--Kurzweil path integral in financial
 mathematics: a machine-verified pricing of European and barrier options}, arXiv:2608.19223
 (2026).
+
+\bibitem{BlanesCasas2005}
+S.~Blanes and F.~Casas, \emph{On the necessity of negative coefficients for operator splitting
+schemes of order higher than two}, Appl. Numer. Math. \textbf{54} (2005), no.~1, 23--37,
+doi:10.1016/j.apnum.2004.10.005.
 
 \bibitem{BoutenVanHandel2008}
 L.~Bouten and R.~van~Handel, \emph{Discrete approximation of quantum stochastic models},
@@ -2895,18 +3050,13 @@ P.~R.~Chernoff, \emph{Note on product formulas for operator semigroups}, J. Func
 P.~R.~Chernoff, \emph{On the converse of the Trotter product formula}, Illinois J. Math.
 \textbf{20} (1976), no.~2, 348--353, doi:10.1215/ijm/1256049905.
 
+\bibitem{Chin2010}
+S.~A.~Chin, \emph{Multi-product splitting and Runge--Kutta--Nystr\"om integrators}, Celest. Mech.
+Dyn. Astron. \textbf{106} (2010), no.~4, 391--406, doi:10.1007/s10569-010-9255-9; arXiv:0809.0914.
+
 \bibitem{Cole1951}
 J.~D.~Cole, \emph{On a quasi-linear parabolic equation occurring in aerodynamics}, Quart. Appl.
 Math. \textbf{9} (1951), 225--236.
-
-\bibitem{BlanesCasas2005}
-S.~Blanes and F.~Casas, \emph{On the necessity of negative coefficients for operator splitting
-schemes of order higher than two}, Appl. Numer. Math. \textbf{54} (2005), no.~1, 23--37,
-doi:10.1016/j.apnum.2004.10.005.
-
-\bibitem{Chin2008}
-S.~A.~Chin, \emph{Multi-product splitting and Runge--Kutta--Nystr\"om integrators},
-arXiv:0809.0914 (2008, revised 2009).
 
 \bibitem{Culver1966}
 W.~J.~Culver, \emph{On the existence and uniqueness of the real logarithm of a matrix}, Proc.
@@ -2931,11 +3081,6 @@ Grad. Texts in Math. \textbf{194}, Springer, 2000.
 \bibitem{EthierKurtz1986}
 S.~N.~Ethier and T.~G.~Kurtz, \emph{Markov Processes: Characterization and Convergence}, Wiley,
 1986.
-
-\bibitem{FracLap}
-B.~M.~Wr\'oblewski, \emph{FracLap: a Lean~4 + Mathlib formalization of the fractional Laplacian},
-GitHub repository \url{https://github.com/bwrob/frac-lap-lean}, commit \texttt{9415a2e}
-(November 2026), Apache License~2.0.
 
 \bibitem{GalkinRemizov2025}
 O.~E.~Galkin and I.~D.~Remizov, \emph{Upper and lower estimates for rate of convergence in the
@@ -2983,10 +3128,6 @@ differences and Richardson extrapolation}, arXiv:2610.16094 (2026).
 C.~E.~Koudjinan, \emph{On the extension of non-faithful and non-normal traces of von Neumann
 algebras to their affiliated operators}, arXiv:2611.30036 (2026).
 
-\bibitem{Lean4}
-L.~de~Moura and S.~Ullrich, \emph{The Lean 4 theorem prover and programming language}, in:
-CADE-28, Lecture Notes in Comput. Sci. \textbf{12699}, Springer, 2021, 625--635.
-
 \bibitem{LeCam1973}
 L.~Le~Cam, \emph{Convergence of estimates under dimensionality restrictions}, Ann. Statist.
 \textbf{1} (1973), 38--53.
@@ -2995,13 +3136,13 @@ L.~Le~Cam, \emph{Convergence of estimates under dimensionality restrictions}, An
 J.~M.~Lee, \emph{Introduction to Smooth Manifolds}, 2nd ed., Grad. Texts in Math.
 \textbf{218}, Springer, 2013.
 
-\bibitem{Mathlib2020}
-The mathlib Community, \emph{The Lean mathematical library}, in: Proc. CPP 2020, ACM, 2020,
-367--381.
-
 \bibitem{MadouRemizovVafadar2024}
 K.~R.~Madou, I.~D.~Remizov and R.~Vafadar (eds.), \emph{Open problems in one-parameter operator
 semigroups theory}, arXiv:2410.00416 (2024).
+
+\bibitem{Mathlib2020}
+The mathlib Community, \emph{The Lean mathematical library}, in: Proc. CPP 2020, ACM, 2020,
+367--381.
 
 \bibitem{Matolcsi2007}
 M.~Matolcsi, \emph{On the relation of closed forms and Trotter's product formula}, J. Funct.
@@ -3019,6 +3160,10 @@ in Approximation Theory} (C.~A.~Micchelli and T.~J.~Rivlin, eds.), Plenum Press,
 \bibitem{MilnorStasheff1974}
 J.~W.~Milnor and J.~D.~Stasheff, \emph{Characteristic Classes}, Ann. of Math. Stud.
 \textbf{76}, Princeton Univ. Press, 1974.
+
+\bibitem{Lean4}
+L.~de~Moura and S.~Ullrich, \emph{The Lean 4 theorem prover and programming language}, in:
+CADE-28, Lecture Notes in Comput. Sci. \textbf{12699}, Springer, 2021, 625--635.
 
 \bibitem{Neklyudov2008}
 A.~Yu.~Neklyudov, \emph{Inversion of Chernoff's theorem} (Russian: \emph{Obrashchenie teoremy
@@ -3090,6 +3235,11 @@ J.~L.~V\'azquez, \emph{The Porous Medium Equation: Mathematical Theory}, Oxford 
 \bibitem{WatsonWatkins2024}
 J.~D.~Watson and J.~Watkins, \emph{Exponentially reduced circuit depths using Trotter error
 mitigation}, arXiv:2408.14385 (2024).
+
+\bibitem{FracLap}
+B.~M.~Wr\'oblewski, \emph{FracLap: a Lean~4 + Mathlib formalization of the fractional Laplacian},
+GitHub repository \url{https://github.com/bwrob/frac-lap-lean}, commit \texttt{9415a2e}
+(November 2026), Apache License~2.0.
 
 \bibitem{XiaXuWang2026}
 B.~Xia, J.~Xu and Y.~Wang, \emph{TrotterZoo: a Lean~4 library for product formulas},

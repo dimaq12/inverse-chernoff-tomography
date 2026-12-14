@@ -26,21 +26,23 @@ trajectory is `t ↦ e^{tL} u`. This module answers two questions.
 
 **Part B. Conditioning on short windows (rigorous upper bounds).**
 * `norm_traj_sub_taylor_le`: `‖e^{tL}u − ∑_{k<m} t^k/k! L^k u‖ ≤ (|t|‖L‖)^m/m! · e^{|t|‖L‖} ‖u‖`.
-* `norm_traj_sub_traj_le`: for `m ≥ 1` and `‖L₁‖, ‖L₂‖ ≤ R`,
-  `‖e^{tL₁}u − e^{tL₂}u‖ ≤ ∑_{k<m} |t|^k/k! ‖(L₁^k − L₂^k)u‖ + |t|^m R^{m−1}/(m−1)! · e^{|t|R} ‖L₁ − L₂‖ ‖u‖`.
-  In particular, if the Krylov moments agree for `k < m`, the trajectories differ by
-  `O(δ^m/(m−1)!)` relative to `‖L₁ − L₂‖` on the window `[0, δ]`
+* `norm_traj_sub_traj_le`: for every `m ∈ ℕ` and `‖L₁‖, ‖L₂‖ ≤ R`,
+  `‖e^{tL₁}u − e^{tL₂}u‖ ≤ ∑_{k≤m} |t|^k/k! ‖(L₁^k − L₂^k)u‖ + |t|^{m+1} R^m/m! · e^{|t|R} ‖L₁ − L₂‖ ‖u‖`.
+  In particular, if the `m + 1` Krylov moments `L₁^k u = L₂^k u`, `k ≤ m`, agree, the trajectories
+  differ by `O(δ^{m+1}/m!)` relative to `‖L₁ − L₂‖` on the window `[0, δ]`
   (`norm_traj_sub_traj_le_of_pow_apply_eq`).
 * `krylovDeriv`: the first variation `c_k(G) = ∑_{i<k} L^i G L^{k−1−i} u` of the moment `L^k u`
-  in the direction `G`, defined by the recursion `c_{k+1} = L c_k + G L^k u`;
+  in the direction `G`, defined by the recursion `c_0 = 0`, `c_{k+1} = L c_k + G L^k u`;
   `norm_pow_add_smul_apply_sub_le`: `‖(L + εG)^k u − L^k u − ε c_k(G)‖ ≤ C ε²` for `|ε| ≤ 1`.
-* `norm_deriv_traj_le_of_krylovDeriv_eq_zero` (Jacobian column bound): if `c_k(G) = 0` for all
-  `k < m` and `d` is the derivative of `ε ↦ e^{t(L+εG)}u` at `ε = 0`, then
-  `‖d‖ ≤ |t|^m R^{m−1}/(m−1)! · e^{|t|R} ‖G‖ ‖u‖` with `R = ‖L‖ + ‖G‖`.
+* `norm_deriv_traj_le_of_krylovDeriv_eq_zero` (Jacobian column bound): if `c_k(G) = 0` for the
+  `m + 1` indices `k ≤ m` and `d` is the derivative of `ε ↦ e^{t(L+εG)}u` at `ε = 0`, then
+  `‖d‖ ≤ |t|^{m+1} R^m/m! · e^{|t|R} ‖G‖ ‖u‖` with `R = ‖L‖ + ‖G‖`.
 * `exists_param_krylovDeriv_eq_zero`: for a linear parameterisation `Γ : P → End(E)` with
-  `(m − 1) · dim E < dim P` there is a nonzero parameter direction `v` with `c_k(Γ v) = 0` for all
-  `k < m`. Combined with the previous item, the smallest singular value of the trajectory Jacobian
-  on `[0, δ]` (sup norm in time) is at most `δ^m R^{m−1}/(m−1)! · e^{δR} ‖Γ v‖ ‖u‖ / ‖v‖`.
+  `m · dim E < dim P` there is a nonzero parameter direction `v` with `c_k(Γ v) = 0` for all
+  `k ≤ m` (the condition for `k = 0` is automatic, so only the `m` vector equations
+  `c_1 = … = c_m = 0` are imposed). Combined with the previous item, the smallest singular value of
+  the trajectory Jacobian on `[0, δ]` (sup norm in time) is at most
+  `δ^{m+1} R^m/m! · e^{δR} ‖Γ v‖ ‖u‖ / ‖v‖`.
 
 These are upper bounds on the smallest singular value (instability). No lower bound is proved
 here. The numerical companion measures the actual exponents for the coefficient problem on `𝕋¹`.

@@ -11,8 +11,9 @@ set_option maxHeartbeats 4000000
 # Inverse theory for nonlinear Chernoff schemes: Cole–Hopf transfer and porous-medium exponents
 
 The forward theory of the Cole–Hopf semigroup `CH_P u = −ν log P(e^{−u/ν})` and of the
-porous-medium nonlinearity is in `FrechetChernoffAdjointAndColeHopf` and
-`PorousMediumGaussianHermiteAndSectorialStahl`. This module treats the inverse direction:
+porous-medium nonlinearity is not needed here and is not imported (in the full
+`ChernoffProductNotes` library it lives in the modules `FrechetChernoffAdjointAndColeHopf` and
+`PorousMediumGaussianHermiteAndSectorialStahl`). This module treats the inverse direction:
 which parameters of a nonlinear Chernoff scheme are determined by its data, with explicit
 reconstruction formulas, stability constants and gauge (non-identifiability) examples.
 

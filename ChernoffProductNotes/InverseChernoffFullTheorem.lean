@@ -51,8 +51,8 @@ which leading bias.
 
 The identification of the leading coefficient `B` with the Duhamel integral
 `t ∫₀ᵗ e^{(t−s)L} E₂ e^{sL} ds` (`E₂ = F''(0)/2 − L²/2`) is not formalised here. It reduces to
-`t² e^{tL} E₂` only when `E₂` commutes with `L`. It is checked numerically in the companion
-stand.
+`t² e^{tL} E₂` only when `E₂` commutes with `L`. It is checked numerically by the companion
+script `exp_n1_stability_duhamel.py` (Experiment N1 of the accompanying paper).
 
 Reference: P. R. Chernoff, J. Funct. Anal. 2 (1968) 238–242.
 -/

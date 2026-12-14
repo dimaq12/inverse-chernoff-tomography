@@ -55,13 +55,16 @@ Data `y = e^{tL}u + η` (or Chernoff data `F(t/n)^n u + η`), `‖η‖ ≤ σ`;
 * `minimax_lower_sqrt`: for every observation time `t ≥ 0` and every estimator, the worst-case
   error over `{L dissipative, ‖L²u‖ ≤ Λ}` is at least `√(2σΛ)/2` (rank-one dissipative
   generator `−μ P_w` with `⟪w, u⟫ = 2σ`). `minimax_lower_pow`: under `‖L^k u‖ ≤ Λ` the floor is
-  `σ (Λ/(2σ))^{1/k}`. `minimax_lower_noise_floor`: at a fixed time `t` the floor `σ/t`.
+  `σ (Λ/(2σ))^{1/k}`. `minimax_lower_pow_two_time`: the same floor for estimators that see data
+  at two times `t₁, t₂` with separate noises `‖η₁‖, ‖η₂‖ ≤ σ` (the class of the Richardson
+  quotient). `minimax_lower_noise_floor`: at a fixed time `t` the floor `σ/t`.
 * `minimax_upper_difference_quotient`: `‖(y − u)/t − Lu‖ ≤ σ/t + Λt/2`;
   `minimax_upper_sqrt`: at `t = √(2σ/Λ)` the error is at most `√(2σΛ)`, i.e. the minimax
   rate is `√(σΛ)` up to the factor 2.
 * `richardson_quotient_error`: `‖2D_{h/2} − D_h − Lu‖ ≤ 5σ/h + Λ₃h²/4`;
   `richardson_quotient_balanced`: at `Λ₃h³ = 10σ` the error is `≤ 15σ/(2h)`, of order
-  `σ^{2/3}Λ₃^{1/3}`, matching `minimax_lower_pow` with `k = 3` up to a constant (≈ 4.4).
+  `σ^{2/3}Λ₃^{1/3}`, matching `minimax_lower_pow_two_time` with `k = 3`, `t₁ = h`, `t₂ = h/2`, up to
+  a constant (≈ 4.4).
 * `chernoff_quotient_error`: the same for Chernoff data, with bias constant from
   `chernoff_power_first_order`.
 
@@ -863,6 +866,50 @@ theorem minimax_lower_pow {u w : H} (hw : ‖w‖ = 1) {σ Λ t : ℝ} {k : ℕ}
   have : μ * (2 * σ) / 2 = σ * μ := by ring
   rw [this] at hb; exact hb
 
+/-- **Two-time minimax lower bound.** The two-point construction of `minimax_lower_pow` applies
+to data observed at two times `t₁, t₂ ≥ 0` with independent noise bounds `‖η₁‖, ‖η₂‖ ≤ σ`: for
+every estimator `est : H × H → H` there are a dissipative `L` with `‖L^k u‖ ≤ Λ` and noises with
+error at least `σ (Λ/(2σ))^{1/k}`. With `t₁ = h`, `t₂ = h/2` and `k = 3` this class contains the
+Richardson quotient of `richardson_quotient_balanced` (the map
+`(y₁, y₂) ↦ 2 ((h/2)⁻¹ (y₂ − u)) − h⁻¹ (y₁ − u)`), so the rate `σ^{2/3} Λ₃^{1/3}` is attained by
+it up to the constant factor `(15/2) 10^{−1/3} / 2^{−1/3} ≈ 4.4`. -/
+theorem minimax_lower_pow_two_time {u w : H} (hw : ‖w‖ = 1) {σ Λ t₁ t₂ : ℝ} {k : ℕ}
+    (hk : 1 ≤ k) (hσ : 0 < σ) (hΛ : 0 ≤ Λ) (hρ : inner ℝ w u = 2 * σ) (ht₁ : 0 ≤ t₁)
+    (ht₂ : 0 ≤ t₂) (est : H × H → H) :
+    ∃ L : H →L[ℝ] H, (∀ v, inner ℝ (L v) v ≤ 0) ∧ ‖(L ^ k) u‖ ≤ Λ ∧
+      ∃ η₁ η₂ : H, ‖η₁‖ ≤ σ ∧ ‖η₂‖ ≤ σ ∧
+        σ * (Λ / (2 * σ)) ^ ((1 : ℝ) / k) ≤ ‖est (traj L u t₁ + η₁, traj L u t₂ + η₂) - L u‖ := by
+  set μ := (Λ / (2 * σ)) ^ ((1 : ℝ) / k)
+  have hμ : 0 ≤ μ := Real.rpow_nonneg (by positivity) _
+  have hρ0 : (0 : ℝ) ≤ 2 * σ := by linarith
+  set D : (H →L[ℝ] H) → H × H := fun L => (traj L u t₁, traj L u t₂) with hDdef
+  have hD : ‖D 0 - D (rankOneGen μ w)‖ ≤ 2 * σ := by
+    rw [hDdef, Prod.mk_sub_mk, Prod.norm_def]
+    exact max_le (norm_traj_zero_sub_traj_rankOneGen hw hρ hρ0 hμ ht₁)
+      (norm_traj_zero_sub_traj_rankOneGen hw hρ hρ0 hμ ht₂)
+  obtain ⟨θ, hθ, η, hη, hb⟩ := two_point_lower_bound D (fun L : H →L[ℝ] H => L u) hD est
+  have hact : ‖(0 : H →L[ℝ] H) u - rankOneGen μ w u‖ = μ * (2 * σ) := by
+    rw [zero_apply, zero_sub, norm_neg]
+    simpa using norm_rankOneGen_pow_apply hμ hw hρ hρ0 1 le_rfl
+  have hμk : μ ^ k * (2 * σ) = Λ := by
+    have hk0 : (k : ℝ) ≠ 0 := by exact_mod_cast (show k ≠ 0 by omega)
+    rw [← Real.rpow_natCast, ← Real.rpow_mul (by positivity), one_div, inv_mul_cancel₀ hk0,
+      Real.rpow_one]
+    field_simp
+  rw [hact, show μ * (2 * σ) / 2 = σ * μ by ring] at hb
+  have hη₁ : ‖η.1‖ ≤ σ := (norm_fst_le η).trans hη
+  have hη₂ : ‖η.2‖ ≤ σ := (norm_snd_le η).trans hη
+  refine ⟨θ, ?_, ?_, η.1, η.2, hη₁, hη₂, ?_⟩
+  · rcases hθ with rfl | rfl
+    · intro v; simp
+    · exact rankOneGen_dissipative hμ w
+  · rcases hθ with rfl | rfl
+    · obtain ⟨j, rfl⟩ : ∃ j, k = j + 1 := ⟨k - 1, by omega⟩
+      rw [zero_pow (Nat.succ_ne_zero _), zero_apply, norm_zero]; exact hΛ
+    · rw [norm_rankOneGen_pow_apply hμ hw hρ hρ0 k hk]; exact hμk.le
+  · have e : D θ + η = (traj θ u t₁ + η.1, traj θ u t₂ + η.2) := rfl
+    rw [e] at hb; exact hb
+
 /-- **Fixed-time noise floor `σ/t`.** For a unit probe `u`, every time `t > 0` and every
 estimator there is a dissipative `L` with `‖L^k u‖ ≤ (2σ/t)^k` (`k ≥ 1`) on which the error is at
 least `σ/t`. In particular this generator lies in the class `‖L²u‖ ≤ Λ` once `2σ/t ≤ √Λ`. -/
@@ -1019,7 +1066,8 @@ theorem richardson_quotient_error {L : H →L[ℝ] H} (hL : ∀ v, inner ℝ (L 
 
 /-- **Richardson rate `σ^{2/3} Λ₃^{1/3}`.** At the balanced step `h` with `Λ₃ h³ = 10σ`, the
 Richardson quotient has error at most `15σ/(2h) = (15/2) 10^{−1/3} σ^{2/3} Λ₃^{1/3}`; the
-matching lower bound `minimax_lower_pow` with `k = 3` is `σ (Λ₃/(2σ))^{1/3}`. -/
+matching lower bound for two-time estimators, `minimax_lower_pow_two_time` with `k = 3`, is
+`σ (Λ₃/(2σ))^{1/3}`. -/
 theorem richardson_quotient_balanced {L : H →L[ℝ] H} (hL : ∀ v, inner ℝ (L v) v ≤ 0)
     {u η₁ η₂ : H} {h σ Λ₃ : ℝ} (hh : 0 < h) (hη₁ : ‖η₁‖ ≤ σ) (hη₂ : ‖η₂‖ ≤ σ)
     (hΛ : ‖(L ^ 3) u‖ ≤ Λ₃) (hbal : Λ₃ * h ^ 3 = 10 * σ) :

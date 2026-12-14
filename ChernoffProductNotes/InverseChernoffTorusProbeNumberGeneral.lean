@@ -17,7 +17,8 @@ every point.
 `ι_{n+1}(x₀, y) = ((2ⁿ + ι_n(y)₀) cos x₀, (2ⁿ + ι_n(y)₀) sin x₀, ι_n(y)₁, …, ι_n(y)_n)`,
 i.e. the meridian `ι_n` is shifted by `2ⁿ` along its first axis and revolved around the
 remaining axes. For `n = 2, 3` this is exactly the family `(2 + cos b) cos a, …` and
-`(4 + (2 + cos z) cos y) cos x, …` of the module on explicit tori. All coordinates satisfy
+`(4 + (2 + cos z) cos y) cos x, …` of `InverseChernoffProbeBounds` (the explicit tori of the
+section "Coefficient identification and test-function numbers" of the accompanying paper). All coordinates satisfy
 `|ι_n| ≤ 2ⁿ − 1` (`abs_iterTorus_le`), so the revolution radius `2ⁿ + ι_n(y)₀ ≥ 1` never vanishes.
 
 **Key fact** (`iterTorus_frame`): at every point the `n` partial derivatives of `ι_n` are

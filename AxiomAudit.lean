@@ -58,13 +58,12 @@ standard axioms `propext`, `Classical.choice` and `Quot.sound`. Run with
 #print axioms ChernoffProductNotes.ChernoffExactRate.tendsto_ratio_of_tendsto_rescaled
 #print axioms ChernoffProductNotes.ChernoffExactRate.tendsto_rescaled_of_expansion
 
--- ChernoffPositivityOrderBarrier (21 declarations)
+-- ChernoffPositivityOrderBarrier (20 declarations)
 #print axioms ChernoffProductNotes.ChernoffPositivityBarrier.cPart
 #print axioms ChernoffProductNotes.ChernoffPositivityBarrier.cPart_eq
 #print axioms ChernoffProductNotes.ChernoffPositivityBarrier.eulerPair
 #print axioms ChernoffProductNotes.ChernoffPositivityBarrier.eulerSum
 #print axioms ChernoffProductNotes.ChernoffPositivityBarrier.euler_mixture_not_second_order
-#print axioms ChernoffProductNotes.ChernoffPositivityBarrier.gaussian_hankel_four_det
 #print axioms ChernoffProductNotes.ChernoffPositivityBarrier.mixture_forward_splitting_order_barrier
 #print axioms ChernoffProductNotes.ChernoffPositivityBarrier.mixture_third_order_residual_lower_bound
 #print axioms ChernoffProductNotes.ChernoffPositivityBarrier.one_le_sq_mul_sum_cube
@@ -145,6 +144,9 @@ standard axioms `propext`, `Classical.choice` and `Quot.sound`. Run with
 #print axioms ChernoffProductNotes.GalkinRemizov.semigroup_pow_norm_le
 #print axioms ChernoffProductNotes.GalkinRemizov.telescope_apply
 #print axioms ChernoffProductNotes.GalkinRemizov.telescope_norm_bound
+
+-- GaussianMomentHankel (1 declarations)
+#print axioms ChernoffProductNotes.GaussianMomentHankel.gaussian_hankel_four_det
 
 -- InfiniteDimChernoffTheorem (70 declarations)
 #print axioms ChernoffProductNotes.InfiniteDimChernoff.Poisson.mul_q_summable
@@ -270,7 +272,7 @@ standard axioms `propext`, `Classical.choice` and `Quot.sound`. Run with
 #print axioms ChernoffProductNotes.InverseChernoffBiasCorrection.tendsto_mul_richardson_error
 #print axioms ChernoffProductNotes.InverseChernoffBiasCorrection.tendsto_smul_raw_error
 
--- InverseChernoffConditioningAndMinimax (59 declarations)
+-- InverseChernoffConditioningAndMinimax (60 declarations)
 #print axioms ChernoffProductNotes.InverseChernoffConditioning.balance_sqrt
 #print axioms ChernoffProductNotes.InverseChernoffConditioning.chernoff_quotient_error
 #print axioms ChernoffProductNotes.InverseChernoffConditioning.difference_quotient_error
@@ -294,6 +296,7 @@ standard axioms `propext`, `Classical.choice` and `Quot.sound`. Run with
 #print axioms ChernoffProductNotes.InverseChernoffConditioning.minimax_lower_noise_floor
 #print axioms ChernoffProductNotes.InverseChernoffConditioning.minimax_lower_of_data
 #print axioms ChernoffProductNotes.InverseChernoffConditioning.minimax_lower_pow
+#print axioms ChernoffProductNotes.InverseChernoffConditioning.minimax_lower_pow_two_time
 #print axioms ChernoffProductNotes.InverseChernoffConditioning.minimax_lower_sqrt
 #print axioms ChernoffProductNotes.InverseChernoffConditioning.minimax_upper_difference_quotient
 #print axioms ChernoffProductNotes.InverseChernoffConditioning.minimax_upper_sqrt
@@ -331,7 +334,7 @@ standard axioms `propext`, `Classical.choice` and `Quot.sound`. Run with
 #print axioms ChernoffProductNotes.InverseChernoffConditioning.traj_smul
 #print axioms ChernoffProductNotes.InverseChernoffConditioning.two_point_lower_bound
 
--- InverseChernoffDissipativeOneStep (17 declarations)
+-- InverseChernoffDissipativeOneStep (22 declarations)
 #print axioms ChernoffProductNotes.QuantitativeNeklyudov.commuting_dissipative_oneStep_twoThirds
 #print axioms ChernoffProductNotes.QuantitativeNeklyudov.commuting_skewAdjoint_oneStep_linear
 #print axioms ChernoffProductNotes.QuantitativeNeklyudov.cutoff
@@ -342,13 +345,18 @@ standard axioms `propext`, `Classical.choice` and `Quot.sound`. Run with
 #print axioms ChernoffProductNotes.QuantitativeNeklyudov.cutoff_one
 #print axioms ChernoffProductNotes.QuantitativeNeklyudov.dissipative_twoThirds_sharp_counterexample
 #print axioms ChernoffProductNotes.QuantitativeNeklyudov.floor_sub_one_ge_half
+#print axioms ChernoffProductNotes.QuantitativeNeklyudov.hasDerivWithinAt_orbit
 #print axioms ChernoffProductNotes.QuantitativeNeklyudov.mul_exp_neg_le
+#print axioms ChernoffProductNotes.QuantitativeNeklyudov.noncommuting_dissipative_oneStep_twoThirds
+#print axioms ChernoffProductNotes.QuantitativeNeklyudov.noncommuting_group_oneStep_linear
+#print axioms ChernoffProductNotes.QuantitativeNeklyudov.norm_apply_sub_apply_le_of_lipschitz
 #print axioms ChernoffProductNotes.QuantitativeNeklyudov.norm_sub_le_of_pow_sub_pow_le
 #print axioms ChernoffProductNotes.QuantitativeNeklyudov.sharpMode
 #print axioms ChernoffProductNotes.QuantitativeNeklyudov.sharpMode.eq_1
 #print axioms ChernoffProductNotes.QuantitativeNeklyudov.sharpStep
 #print axioms ChernoffProductNotes.QuantitativeNeklyudov.sharpStep.eq_1
 #print axioms ChernoffProductNotes.QuantitativeNeklyudov.sharpStep_pos
+#print axioms ChernoffProductNotes.QuantitativeNeklyudov.yosida_precursor_defect
 
 -- InverseChernoffDuhamelBias (38 declarations)
 #print axioms ChernoffProductNotes.InverseChernoffDuhamel.alpha_collapse_of_duhamelBias_ne_zero

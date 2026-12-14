@@ -34,6 +34,9 @@ preserves uniform ellipticity.
 | order barrier for convex mixtures | `ChernoffProductNotes.ChernoffPositivityBarrier.mixture_forward_splitting_order_barrier` |
 | rate $O(1/n)$ forces quadratic tangency | `ChernoffProductNotes.QuantitativeNeklyudov.chernoff_rate_forces_quadratic_tangency` |
 | quadratic tangency gives rate $O(1/n)$ | `ChernoffProductNotes.QuantitativeNeklyudov.chernoff_rate_of_quadratic_tangency_bounded` |
+| one-step consistency for $C_0$-groups without commutativity: the rate $O(1/n)$ on $D(L^2)$ forces $O(s)$ | `ChernoffProductNotes.QuantitativeNeklyudov.noncommuting_group_oneStep_linear` |
+| one-step consistency for contraction semigroups without commutativity: the rate $O(1/n)$ on $D(L^2)$ forces $O(s^{2/3})$ | `ChernoffProductNotes.QuantitativeNeklyudov.noncommuting_dissipative_oneStep_twoThirds` |
+| the exponent $2/3$ cannot be improved (commuting self-adjoint example) | `ChernoffProductNotes.QuantitativeNeklyudov.dissipative_twoThirds_sharp_counterexample` |
 | zeros of $B$ are aliased spectral pairs | `ChernoffProductNotes.InverseChernoffAliasing.duhamelBias_diagonalizable_eq_zero_iff` |
 | one-dimensional operators on a compact space: two test functions never identify the coefficients, keeping ellipticity | `ChernoffProductNotes.InverseChernoff.two_probes_never_identify` |
 | compact spaces: fewer test functions than coefficients leave a gauge with values in any open set | `ChernoffProductNotes.InverseChernoffMultiDim.exists_gauge_in_open` |
@@ -44,7 +47,19 @@ preserves uniform ellipticity.
 | one test function: matching instability by a rank-one perturbation | `ChernoffProductNotes.InverseChernoffConditioning.krylov_instability` |
 | noisy data: minimax lower bound (Le Cam two-point method) | `ChernoffProductNotes.InverseChernoffConditioning.minimax_lower_sqrt` |
 | noisy data: matching upper bound | `ChernoffProductNotes.InverseChernoffConditioning.minimax_upper_sqrt` |
+| noisy data: minimax lower bound for estimators using two observation times (the class of the Richardson quotient) | `ChernoffProductNotes.InverseChernoffConditioning.minimax_lower_pow_two_time` |
 | $d+2$ periodic functions with spanning 1-jets on $\mathbb T^d$, every $d$ | `ChernoffProductNotes.InverseChernoffTorusProbeNumberGeneral.probeNumber_torus_le` |
+
+In the module `InverseChernoffDissipativeOneStep`, the declarations `norm_sub_le_of_pow_sub_pow_le`,
+`commuting_skewAdjoint_oneStep_linear`, `commuting_dissipative_oneStep_twoThirds` and
+`dissipative_twoThirds_sharp_counterexample` are scalar lemmas about a single spectral value; the
+commuting normal case is reduced to them through the functional calculus on paper. The declarations
+`noncommuting_group_oneStep_linear`, `yosida_precursor_defect` and
+`noncommuting_dissipative_oneStep_twoThirds` are theorems on an arbitrary real normed space, with no
+commutativity and no linearity of $F(s)$ (only Lipschitz constant at most one); the semigroup and its
+resolvent enter through explicit hypotheses (semigroup law, contractivity, strong continuity, the
+generator and resolvent identities), and the fact that a $C_0$-semigroup satisfies them is not
+formalised. This module imports only Mathlib.
 
 Declarations are given by their full names; the formalisation table of the paper lists the
 module containing each declaration.
@@ -64,14 +79,14 @@ The axiom audit prints the axioms of every public theorem and definition of the 
 lake env lean AxiomAudit.lean
 ```
 
-All 888 entries depend at most on the standard axioms `propext`, `Classical.choice` and
+All 894 entries depend at most on the standard axioms `propext`, `Classical.choice` and
 `Quot.sound`; there is no `sorry` and no use of `native_decide` (`Lean.ofReduceBool`).
 
 ## Contents
 
 | Path | Description |
 |---|---|
-| `ChernoffProductNotes/` | Lean 4 library, 24 modules (namespace `ChernoffProductNotes`) |
+| `ChernoffProductNotes/` | Lean 4 library, 25 modules (namespace `ChernoffProductNotes`) |
 | `ChernoffProductNotes.lean` | root file importing all modules |
 | `AxiomAudit.lean` | `#print axioms` for every public declaration |
 | `scripts/` | Python scripts reproducing the numerical experiments of the paper (see `scripts/README.md`) |
