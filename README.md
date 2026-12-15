@@ -34,8 +34,8 @@ preserves uniform ellipticity.
 | order barrier for convex mixtures | `ChernoffProductNotes.ChernoffPositivityBarrier.mixture_forward_splitting_order_barrier` |
 | rate $O(1/n)$ forces quadratic tangency | `ChernoffProductNotes.QuantitativeNeklyudov.chernoff_rate_forces_quadratic_tangency` |
 | quadratic tangency gives rate $O(1/n)$ | `ChernoffProductNotes.QuantitativeNeklyudov.chernoff_rate_of_quadratic_tangency_bounded` |
-| one-step consistency for $C_0$-groups without commutativity: the rate $O(1/n)$ on $D(L^2)$ forces $O(s)$ | `ChernoffProductNotes.QuantitativeNeklyudov.noncommuting_group_oneStep_linear` |
-| one-step consistency for contraction semigroups without commutativity: the rate $O(1/n)$ on $D(L^2)$ forces $O(s^{2/3})$ | `ChernoffProductNotes.QuantitativeNeklyudov.noncommuting_dissipative_oneStep_twoThirds` |
+| one-step consistency for $C_0$-groups without commutativity, for maps $F(s)$ with Lipschitz constant at most one: the rate $O(1/n)$ on $D(L^2)$ forces $O(s)$ | `ChernoffProductNotes.QuantitativeNeklyudov.noncommuting_group_oneStep_linear` |
+| one-step consistency for contraction semigroups without commutativity, for maps $F(s)$ with Lipschitz constant at most one: the rate $O(1/n)$ on $D(L^2)$ forces $O(s^{2/3})$ | `ChernoffProductNotes.QuantitativeNeklyudov.noncommuting_dissipative_oneStep_twoThirds` |
 | the exponent $2/3$ cannot be improved (commuting self-adjoint example) | `ChernoffProductNotes.QuantitativeNeklyudov.dissipative_twoThirds_sharp_counterexample` |
 | zeros of $B$ are aliased spectral pairs | `ChernoffProductNotes.InverseChernoffAliasing.duhamelBias_diagonalizable_eq_zero_iff` |
 | one-dimensional operators on a compact space: two test functions never identify the coefficients, keeping ellipticity | `ChernoffProductNotes.InverseChernoff.two_probes_never_identify` |
@@ -63,7 +63,7 @@ formalised. This module imports only Mathlib.
 
 Declarations are given by their full names; the formalisation table of the paper lists the
 module containing each declaration.
-Statements of the paper without the label "Lean" are proved on paper only.
+Statements of the paper for which no declaration is cited are proved on paper only.
 
 ## Building
 

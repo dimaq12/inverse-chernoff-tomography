@@ -88,7 +88,7 @@ $(d+1)(d+2)/2$ test functions never suffice for generator data, and study the gl
 we prove $P_1(X) = 1+\mu(X)$, where $\mu(X)$ is the minimal dimension of a sphere into which $X$
 immerses, verify in Lean the known values $P_2(\T^2) = P_2(S^2) = 6$, due to the Veronese embedding
 and to recent work of De~Leo, contrasting with $P_2(\T^d)=(d+1)(d+2)/2$ (formalized here for $d=1,2$;
-announced for all $d$ in a recent preprint of De~Leo on free maps in critical dimension), and establish $P_3(\RP^2)\ge 12$. Most of the analytical results are formally verified in
+announced for all $d$ in a recent preprint of De~Leo on free maps in critical dimension), and establish $P_3(\RP^2)=12$. Most of the analytical results are formally verified in
 Lean~4 using Mathlib.
 \end{abstract}
 
@@ -207,8 +207,8 @@ single fixed time $t=1$ fail to distinguish aliased generators even when given f
 In Subsection~\ref{subsec:unbounded} we extend this stability bound vector-wise to unbounded
 operators on a core under an auxiliary orbit condition $\norm{F_i(\tau)L_i u - L_i u}\le\tau K_u$
 (Theorem~\ref{thm:unbdd}). Remark~\ref{rem:counterexample} shows on $\R^2$ that Theorem~\ref{thm:unbdd}
-fails without the orbit bound when $F_1(0)\ne\Id$, leaving open whether the orbit bound can be
-dispensed with when $F(0)=\Id$ and $F$ is strongly continuous (Problem~\ref{op:orbit}); conversely,
+fails without the orbit bound when $F_1(0)\ne\Id$, and item~\ref{op:orbit} of Section~\ref{sec:open} shows that at a single vector it cannot be
+dispensed with even when $F(0)=\Id$ and $F$ is norm continuous; conversely,
 Proposition~\ref{prop:l2} constructs an $\ell^2$ example with $F_1(0)=\Id$ satisfying the orbit
 bound in which lack of a \emph{uniform} power bound destroys uniqueness.
 
@@ -302,7 +302,7 @@ which come from De~Leo's free map \cite{DeLeo2026} and the Veronese map (Proposi
 that De~Leo's free maps in critical dimension on all tori, announced in the preprint
 \cite{DeLeo2026all} whose proofs we have not verified, give $P_2(\T^d)=N_2(d)$ for every $d\ge1$, show that
 orbits of linear $\T^d$-actions always have identically vanishing jet determinant for $d\ge 2$, and
-combine jet transversality with dual Stiefel--Whitney classes to obtain $P_3(\RP^2)\ge 12$
+combine jet transversality with dual Stiefel--Whitney classes to obtain $P_3(\RP^2)=12$
 (Proposition~\ref{prop:bounds} and Corollary~\ref{cor:RP2}). Section~\ref{sec:oneprobe} treats
 identification from a single test-function trajectory, proving equivalence with Krylov cyclicity in
 finite dimension (Theorem~\ref{thm:cyclic}), deriving short-window upper bounds on the smallest
@@ -332,7 +332,7 @@ together with the module \texttt{Galkin\allowbreak Remizov\allowbreak Rate\allow
 \texttt{Infinite\allowbreak Dim\allowbreak Chernoff\allowbreak Theorem} imported by
 \texttt{Inverse\allowbreak Chernoff\allowbreak Neklyudov\allowbreak Resolvent\allowbreak Rate}), contain no \texttt{sorry},
 and depend only on the standard Lean axioms; the standalone package is available at
-\url{https://github.com/dimaq12/inverse-chernoff-tomography} (archived at \url{https://doi.org/10.5281/zenodo.25173374}), and within the companion collection \url{https://github.com/dimaq12/chernoff-approximations-lean} (archived at \url{https://doi.org/10.5281/zenodo.25173366}).
+\url{https://github.com/dimaq12/inverse-chernoff-tomography} (archived at \url{https://doi.org/10.5281/zenodo.25173373}), and within the companion collection \url{https://github.com/dimaq12/chernoff-approximations-lean} (archived at \url{https://doi.org/10.5281/zenodo.25173365}).
 
 To keep the mathematical exposition uncluttered while maintaining a strict boundary between
 machine-checked theorems, conventional analytical proofs, and numerical illustrations, we adopt the
@@ -352,7 +352,7 @@ following convention throughout Sections~\ref{sec:stability}--\ref{sec:nonlinear
   differential-topological arguments in Section~\ref{sec:probes}, namely
   Theorem~\ref{thm:P1} ($P_1(X)=1+\mu(X)$), Corollary~\ref{cor:rigid} (apart from the upper bound
   $P_1(\T^d)\le d+2$ of Proposition~\ref{prop:torusall}), general equivariant families
-  for $d>2$, Proposition~\ref{prop:bounds}, and Corollary~\ref{cor:RP2} ($P_3(\RP^2)\ge 12$).
+  for $d>2$, Proposition~\ref{prop:bounds}, and Corollary~\ref{cor:RP2} ($P_3(\RP^2)=12$).
 \item Floating-point and computer-algebra tests are confined to numbered \emph{Numerical
   observation} environments (summarized in Appendix~\ref{app:stands}) and play no logical role in
   any proof.
@@ -556,8 +556,8 @@ It is important to note, however, that $F_1(0)$ is the reflection $(x,y)\mapsto(
 the identity, and that the finite-$n$ data coincide only for even step numbers. Thus this example
 demonstrates that the orbit bound cannot be omitted from Theorem~\ref{thm:unbdd} as stated, where
 $F(0)=\Id$ is not assumed, whereas it does \emph{not} settle whether the orbit bound is necessary
-within the standard class of strongly continuous Chernoff families satisfying $F(0)=\Id$; we leave
-that question as Problem~\ref{op:orbit}. When $F(0)=\Id$ is imposed, Proposition~\ref{prop:l2}
+within the standard class of strongly continuous Chernoff families satisfying $F(0)=\Id$; that
+question is settled in item~\ref{op:orbit} of Section~\ref{sec:open}. When $F(0)=\Id$ is imposed, Proposition~\ref{prop:l2}
 below shows on $\ell^2(\N)$ that a different hypothesis---uniformity of the power bound
 $\norm{F(\tau)^k}\le M$ as $\tau\downarrow 0$---is genuinely indispensable even when the orbit
 bound holds.
@@ -792,9 +792,10 @@ Note that while the quadrature inequality for the real arrays $(a_{ki},b_{ki},w_
 machine-checked, the free-algebra reduction showing that third-order tangency of the operator
 mixture entails the three averaged word identities is carried out on paper (and cross-checked
 numerically to $10^{-13}$ in Experiment~N8, part~P1). For a single splitting product ($K=1$),
-Theorem~\ref{thm:posbarrier} recovers the classical result of Sheng \cite{Sheng1989}, Suzuki
-\cite{Suzuki1991}, and Blanes and Casas \cite{BlanesCasas2005} that exponential splittings of order
-three or higher require at least one negative sub-step in each operator, whereas allowing signed
+Theorem~\ref{thm:posbarrier} recovers the theorem of Goldman and Kaper \cite{GoldmanKaper1996} (see also
+\cite{BlanesCasas2005}) that exponential splittings of order three or higher require at least one
+negative sub-step in each operator; the weaker statement that some sub-step is negative is due to Sheng
+\cite{Sheng1989} (who also treated sums of products with positive weights) and Suzuki \cite{Suzuki1991}, whereas allowing signed
 outer weights $w_k$ yields high-order multiproduct schemes \cite{Chin2010}.
 
 \begin{proposition}[Euler-type transport mixtures]\label{prop:eulerbarrier}
@@ -937,8 +938,8 @@ that reduction is not formalized here);
 (ii)~the domain inclusions $D_0\subseteq D(L_2)$ (or $D(L_1^2)\subseteq D(L_2)$, and
 $D(L_1^2)\subseteq D(L_2^2)$ for the trajectory version) are assumed explicitly rather than inferred
 from the data;
-(iii)~quadratic tangency and the orbit bound are required on each vector of $D_0$, and removing the
-orbit bound under $F(0)=\Id$ remains open (Problem~\ref{op:orbit}); and
+(iii)~quadratic tangency and the orbit bound are required on each vector of $D_0$, and the
+role of the orbit bound under $F(0)=\Id$ is clarified in item~\ref{op:orbit} of Section~\ref{sec:open}; and
 (iv)~uniformity of the power bound $\norm{F_i(\tau)^k}\le M$ for $0\le\tau\le\delta$ is essential,
 as shown in Subsection~\ref{subsec:powerbound}.
 \end{remark}
@@ -961,8 +962,8 @@ A^nf-S(n\tau)f=\sum_{k<n}A^{n-1-k}(A-S(\tau))S(k\tau)f
 \]
 (\lean{discrete_duhamel}), with variants on $S$-invariant consistency subspaces recorded in
 \lean{chernoff_rate_unbounded_of_invariant} and \lean{chernoff_rate_unbounded}; the mechanism is the
-standard telescoping argument behind Chernoff's theorem \cite{Chernoff1968} (compare also Galkin and
-Remizov \cite{GalkinRemizov2025}), and only the explicit constant and the formal proof are new here.
+standard telescoping argument behind Chernoff's theorem \cite{Chernoff1968} and the theorem is, up to
+notation, the case $m=1$ of \cite[Lemma~3.2]{GalkinRemizov2025}, including the constant; only the formal proof is new here.
 
 \begin{theorem}[Duhamel leading term for unbounded generators]\label{thm:sgduhamel}
 In addition to the hypotheses of Theorem~\ref{thm:sgrate}, let $Q\in\mathcal L(X)$ and $K_3\ge0$
@@ -1381,9 +1382,9 @@ $\norm{(F(1/m)-e^{(1/m)L})e_{k_m}}_2=\sqrt{W_{k_m}^2+1}>W_{k_m}=\norm{e_{k_m}}_{
 Note that under Chernoff's classical strong continuity axiom that $[0,s_0]\ni s\mapsto F(s)x$ is
 continuous for \emph{all} $x\in X$, the Banach--Steinhaus theorem automatically yields
 $\sup_{0\le s\le s_0}\norm{F(s)}<\infty$, so Theorem~\ref{thm:noncomm} applies (with Lipschitz
-constant $M=\sup_{0\le s\le s_0}\norm{F(s)}$). What remains open without local norm boundedness is
-whether~\eqref{eq:strongrate} still forces \emph{pointwise} one-step bounds for each individual
-$f\in D(L^2)$, or uniform bounds under controlled norm growth (Problem~\ref{op:onestep}).
+constant $M=\sup_{0\le s\le s_0}\norm{F(s)}$). Without local norm boundedness even
+\emph{pointwise} one-step bounds fail, and under controlled norm growth the exponents deteriorate
+(item~\ref{op:onestep} of Section~\ref{sec:open}).
 
 \subsection{Comparison with Neklyudov's theorem}\label{subsec:nekcompare}
 To clarify the exact relationship between our results and Neklyudov's qualitative inversion of
@@ -2078,8 +2079,8 @@ produces an immersion into $\R^m$, while inverse stereographic projection embeds
 hence $\mu(X)=\imm(X)$. The values $P_1(\T^d)=d+2$ ($d\ge2$) follow from the standard embedding
 $\T^d\subset\R^{d+1}$ (see also Proposition~\ref{prop:torusall} below) together with sphere rigidity, and $P_1(\Sigma)=4$ follows because every closed
 surface immerses in $\R^3$ (including nonorientable surfaces such as $\RP^2$ via Boy's surface or the
-Klein bottle). For even $d$, sphere rigidity also follows directly from the Euler characteristic
-relation $\chi(X)=\deg(G)\chi(S^d)=2\deg(G)\ne 0$ on each component.
+Klein bottle). For $d=2$, sphere rigidity also follows from $\chi(X)=\deg(G)\chi(S^2)=2\deg(G)>0$
+on each component and the classification of surfaces.
 \end{proof}
 
 \begin{proposition}[Explicit first-order frames on $\T^2$ and $\T^3$]
@@ -2209,9 +2210,11 @@ jet transversality and characteristic classes.
 \begin{proposition}[Transversality upper bound and Stiefel--Whitney obstruction]\label{prop:bounds}
 Let $X$ be a closed smooth $d$-manifold and $N=N_r(d)$.
 \begin{enumerate}
-\item $P_r(X)\le N+d$: by Thom's jet transversality theorem
-  \cite[Thm.~II.4.9]{GolubitskyGuillemin1973}, the variety of $r$-jets of rank strictly less than
-  $N$ in $J^r(X,\R^K)$ has codimension $K-N+1$, which exceeds $d$ as soon as $K=N+d$.
+\item $P_r(X)\le N+d$: let $V\subset C^\infty(X)$ be finite-dimensional with $r$-jets spanning $J^r_xX$ at
+  every $x$. For fixed $x$, the $K$-tuples in $V^K$ whose $r$-jets at $x$ have rank less than $N$ form an
+  algebraic set of codimension $K-N+1$, so the union of these sets over $x\in X$ has measure zero as soon as
+  $K-N+1>d$, in particular for $K=N+d$ (compare Thom's transversality theorem
+  \cite[Thm.~II.4.9]{GolubitskyGuillemin1973}).
 \item $P_r(S^d)=N_r(d)$ for all $r,d\ge 1$, realized by restricting homogeneous degree-$r$
   polynomials on $\R^{d+1}$ to $S^d$; when $r$ is even these functions are antipodally invariant and
   descend to $\RP^d$, yielding $P_r(\RP^d)=N_r(d)$ for all even $r$, while $P_r(\T^1)=r+1$ for all
@@ -2224,8 +2227,8 @@ Let $X$ be a closed smooth $d$-manifold and $N=N_r(d)$.
 \end{enumerate}
 \end{proposition}
 
-\begin{corollary}[Lower bound $P_3(\RP^2)\ge12$]\label{cor:RP2}
-On $\RP^2$ one has $P_3(\RP^2)\ge 12 = N_3(2)+2$.
+\begin{corollary}[$P_3(\RP^2)=12$]\label{cor:RP2}
+On $\RP^2$ one has $P_3(\RP^2)=12=N_3(2)+2$.
 \end{corollary}
 \begin{proof}
 Let $\lambda\to\RP^d$ denote the tautological real line bundle. For odd $r$, homogeneous polynomials
@@ -2235,10 +2238,8 @@ jet filtration by $\lambda$ (since $\lambda^{\otimes 2}$ is trivial) yields the 
 isomorphism $J^r\RP^d\cong N_r(d)\,\lambda$. Specializing to $d=2$ and $r=3$ gives $N_3(2)=10$, so in
 $H^*(\RP^2;\mathbb Z/2)=\mathbb Z/2[a]/(a^3)$ the total Stiefel--Whitney class of $J^3\RP^2$ is
 $w(J^3\RP^2)=(1+a)^{10}=1+a^2$, whose dual class is $\bar w(J^3\RP^2)=(1+a^2)^{-1}=1+a^2$. Because
-$\bar w_2(J^3\RP^2)=a^2\ne 0$, Proposition~\ref{prop:bounds}(3) gives $P_3(\RP^2)\ge 10+2=12$ (Proposition~\ref{prop:bounds}(1)
-would give the matching upper bound $P_3(\RP^2)\le 12$; since our argument for~(1) is only a sketch
-via jet transversality, we record only the lower bound here and list the exact value among the open
-problems of Section~\ref{sec:open}).
+$\bar w_2(J^3\RP^2)=a^2\ne 0$, Proposition~\ref{prop:bounds}(3) gives $P_3(\RP^2)\ge 10+2=12$, and Proposition~\ref{prop:bounds}(1)
+gives $P_3(\RP^2)\le 12$.
 Note as a consistency check that for $r=1$ the same calculation gives $w(J^1\RP^2)=(1+a)^3=1+a+a^2$
 and $\bar w_1=a\ne 0$, matching $P_1(\RP^2)=4$ from Corollary~\ref{cor:rigid}.
 \end{proof}
@@ -2279,7 +2280,7 @@ resolve gauges that are invisible at first order: whenever $Pu=0$ while $P(Lu)\n
 operator $L-\eps P$ shares the same generator datum on $u$ as $L$ yet produces a distinct trajectory
 at order $t^2$ (\lean{gauge_second_order} and \lean{gauge_separated_by_trajectory}); for the circle
 operator $L=\partial_x^2+\cos x$ and the gauge $P=\partial_x^2+1$ tested on $u=\cos x$, the second
-derivatives at $t=0$ evaluated at $x=0$ differ by $(L^2\cos - (L-\eps P)^2\cos)(0)=\eps$
+derivatives at $t=0$ evaluated at $x=0$ differ by $((L-\eps P)^2\cos-L^2\cos)(0)=\eps$
 (\lean{circle_gauge_pair_second_order}). In our six-parameter Fourier family on $\T^1$, generator
 data from the single test function $\cos x$ have Jacobian rank~$4$, whereas its trajectory on
 $[0,0.2]$ achieves full rank~$6$ (Experiment~N1, part~V5; Experiment~N5, part~C1).
@@ -2598,7 +2599,7 @@ FracLap & \texttt{9415a2eb9b9e70bddbf5c5f664006271c9e08d99}
 \end{tabular}
 \end{center}
 The Lean files and build configuration are hosted at
-\url{https://github.com/dimaq12/inverse-chernoff-tomography} (archived at \url{https://doi.org/10.5281/zenodo.25173374}), and in the full repository \url{https://github.com/dimaq12/chernoff-approximations-lean} (archived at \url{https://doi.org/10.5281/zenodo.25173366}).
+\url{https://github.com/dimaq12/inverse-chernoff-tomography} (archived at \url{https://doi.org/10.5281/zenodo.25173373}), and in the full repository \url{https://github.com/dimaq12/chernoff-approximations-lean} (archived at \url{https://doi.org/10.5281/zenodo.25173365}).
 
 \subsection*{Modeling choices}
 \begin{itemize}
@@ -2646,7 +2647,7 @@ proved on paper (or tested numerically) rather than formalized in Lean:
   $\pi_1(S^d)=0$ for $d\ge 2$), the general $\T^d$-equivariant obstruction of
   Proposition~\ref{prop:equivariant} for $d>2$, the Thom
   transversality and Stiefel--Whitney bounds of Proposition~\ref{prop:bounds} (including
-  $P_r(S^d)=N_r(d)$ for general $r,d$), and Corollary~\ref{cor:RP2} ($P_3(\RP^2)\ge 12$).
+  $P_r(S^d)=N_r(d)$ for general $r,d$), and Corollary~\ref{cor:RP2} ($P_3(\RP^2)=12$).
 \item In Section~\ref{sec:oneprobe}, the translation of the frame constants of
   Theorem~\ref{thm:krylov2} into the smallest singular value of the scaled Krylov matrix in Euclidean
   space, and the extension of the lower bounds of Theorem~\ref{thm:minimax} from data at one or two
@@ -2663,15 +2664,18 @@ proved on paper (or tested numerically) rather than formalized in Lean:
 %% ======================================================================
 \section{Open problems}\label{sec:open}
 
-We close by listing nine open questions suggested by the preceding results.
+We close with nine questions suggested by the preceding results. Items~\ref{op:orbit} and~\ref{op:onestep} have short answers, which we record; the remaining items are open.
 \begin{enumerate}
-\item\label{op:orbit} \emph{Necessity of the orbit bound under $F(0)=\Id$.} Can the auxiliary orbit
-  bound $\norm{F_i(\tau)L_iu-L_iu}\le K'_u\tau$ be eliminated from Theorems~\ref{thm:unbdd}
-  and~\ref{thm:sgchernoff} when $F_i(0)=\Id$, $\tau\mapsto F_i(\tau)$ is strongly continuous, and
-  $\norm{F_i(\tau)^k}\le M$ holds uniformly, or does a genuine counterexample exist within that
-  class? (Recall from Remark~\ref{rem:counterexample} that our $\R^2$ reflection example violates
-  $F_1(0)=\Id$, whereas Proposition~\ref{prop:l2} satisfies $F_1(0)=\Id$ and the orbit bound while
-  violating uniform power-boundedness.)
+\item\label{op:orbit} \emph{Role of the orbit bound under $F(0)=\Id$.} At a single vector $u$ the orbit
+  bound $\norm{F_i(\tau)L_iu-L_iu}\le K'_u\tau$ cannot be dropped from Theorems~\ref{thm:unbdd}
+  and~\ref{thm:sgchernoff}, even for norm-continuous, uniformly power-bounded families with
+  $F_i(0)=\Id$: in $\R^3$ with orthonormal basis $u,w,v$ let $F_2(\tau)=\Id$, $F_1(\tau)u=u+\tau w$, and
+  let $F_1(\tau)$ rotate $\operatorname{span}\{w,v\}$ by the angle $\sqrt\tau$ ($0\le\tau\le1$). Then
+  $L_1u=w\ne0=L_2u$, $\sup_{k,\tau}\norm{F_1(\tau)^k}<\infty$, and $F_1(t/n)^nu\to u$ for every $t$,
+  with $F_1(t/m)^m=\Id$ for $t=4\pi^2/m$. On a dense subspace the bound is superfluous: if
+  $\norm{F_i(\tau)^k}\le M$ and $\tau^{-1}(F_i(\tau)h-h)\to L_ih$ for all $h$ in a dense subspace $D$, then
+  $t^{-1}(F_i(t/n)^nu-u)\to L_iu$ as $t\downarrow0$, uniformly in $n\ge t/\delta$, for every $u\in D$
+  (approximate $L_iu$ by $h\in D$). These arguments are not formalized.
 \item\label{op:Bnonzero} \emph{Spectral zeros of $B_k$ and unbounded shift regularity.} Characterize
   the resonant times $t$ at which $B(L,E_2,t)=0$ (and more generally $B_k(L,E,t)=0$) for
   non-diagonalizable operators and unbounded semigroup generators, extending
@@ -2692,10 +2696,10 @@ We close by listing nine open questions suggested by the preceding results.
   function, give $P_2(\T^d)=N_2(d)$ for all $d$ (we have checked this formally only for $d\le2$ and
   numerically for $d=3$, Observation~\ref{obs:T3}, and have not verified the proofs of
   \cite{DeLeo2026all}); this is in contrast to $P_1(\T^d)=d+2>N_1(d)$ for $d\ge2$. Two questions
-  remain. (i)~\emph{Higher-order jet frames on tori:} is $P_r(\T^d)=\binom{d+r}{r}$ for $r\ge3$ and
-  $d\ge2$? Similarly, determine the exact value of $P_3(\RP^2)$ (for which
-  Proposition~\ref{prop:bounds} and Corollary~\ref{cor:RP2} give $P_3(\RP^2)=12$ up to realizing
-  transversality). (ii)~\emph{Conditioning as $d\to\infty$.} Let $\T^d=(\R/2\pi\mathbb Z)^d$ and
+  remain. (i)~\emph{Higher-order jet frames on tori:} De~Leo \cite{DeLeo2026} constructs $k$-free maps
+  $\T^2\to\R^{N_k(2)-1}$ for $k=3,4,5,6$ and conjectures their existence for every $k$; adjoining the
+  constant function gives $P_r(\T^2)=N_r(2)$ for $2\le r\le6$. Is $P_r(\T^d)=\binom{d+r}{r}$ for $d=2$,
+  $r\ge7$, and for $d\ge3$, $r\ge3$? (ii)~\emph{Conditioning as $d\to\infty$.} Let $\T^d=(\R/2\pi\mathbb Z)^d$ and
   $N_d=N_2(d)$. For $f=(f_1,\dots,f_{N_d})\in C^2(\T^d,\R^{N_d})$ let $J_2[f](x)$ be the
   $N_d\times N_d$ matrix whose $m$-th row is
   $\bigl(f_m,\ \partial_1f_m,\dots,\partial_df_m,\ \partial_1^2f_m,\dots,\partial_d^2f_m,\
@@ -2718,23 +2722,17 @@ We close by listing nine open questions suggested by the preceding results.
   (Notice that if one drops global stability and asks merely for uniqueness of continuous
   coefficients from exact noiseless data, $K=N_r(d)$ generic real-analytic test functions on $\T^d$
   always suffice because their jet determinant cannot vanish on a nonempty open set.)
-\item\label{op:onestep} \emph{Pointwise and tempered one-step consistency without a uniform bound on
-  $F(s)$.} Let $T>0$, let $L$ generate a $C_0$-semigroup on a Banach space $X$ with
-  $\norm f_{D(L^2)}$ a graph norm of $L^2$, and let $(F(s))_{s\ge0}\subset\mathcal L(X)$ be bounded
-  linear operators with $F(0)=\Id$ satisfying~\eqref{eq:strongrate} for some $C\ge0$. For bounded
-  generators the operator-norm analogue forces $O(s^2)$ tangency without a priori power bounds
-  (Theorem~\ref{thm:qnek}), and for unbounded generators Theorem~\ref{thm:noncomm} establishes sharp
-  uniform one-step bounds of order $O(s^{2/3})\norm f_{D(L^2)}$ (contraction semigroups) and
-  $O(s)\norm f_{D(L^2)}$ ($C_0$-groups) whenever $\sup_{0<s\le s_0}\norm{F(s)}<\infty$ (in
-  particular whenever $s\mapsto F(s)x$ is continuous on $[0,s_0]$ for every $x\in X$, by
-  Banach--Steinhaus). Conversely, Proposition~\ref{prop:unbounded-counterexample} shows that without
-  $\sup_{0<s\le s_0}\norm{F(s)}<\infty$, uniform operator-to-$D(L^2)$ one-step bounds fail even at
-  order $o(1)\norm f_{D(L^2)}$ on a unitary group. Two refocused questions remain: (i)~without
-  $\sup_{0<s\le s_0}\norm{F(s)}<\infty$, does~\eqref{eq:strongrate} still force \emph{pointwise}
-  one-step bounds $\norm{(F(s)-e^{sL})f}=O_f(s^{2/3})$ for contraction semigroups (respectively
-  $O_f(s)$ for $C_0$-groups) for each individual $f\in D(L^2)$, with implicit constant allowed to
-  depend on $f$? (ii)~Under controlled norm blow-up $\norm{F(s)}\le M s^{-\alpha}$ ($0<\alpha<1$),
-  what sharp uniform one-step consistency bounds on $D(L^2)$ does~\eqref{eq:strongrate} enforce?
+\item\label{op:onestep} \emph{One-step consistency without a uniform bound on $F(s)$.} In
+  Theorem~\ref{thm:noncomm} the condition $\sup_{0<s\le s_0}\norm{F(s)}<\infty$ cannot be omitted even
+  for pointwise bounds. If $\norm{(F(s)-e^{sL})f}=O_f(\omega(s))$ held for every $f\in D(L^2)$ with
+  $\omega(s)\to0$, then the uniform boundedness principle on the Banach space $D(L^2)$ would make the bound
+  uniform, contradicting Proposition~\ref{prop:unbounded-counterexample}. Under
+  $\norm{F(s)}\le Ms^{-\alpha}$ the proof of Theorem~\ref{thm:noncomm} gives $O(s^{1-\alpha})\norm f_{D(L^2)}$
+  for $C_0$-groups \textup{(}$0<\alpha<1$\textup{)} and $O(s^{2/3-\alpha})\norm f_{D(L^2)}$ for contraction
+  semigroups \textup{(}$0<\alpha<\frac23$\textup{)}. These exponents are sharp: take $2\times2$ blocks
+  $L_m=\lambda_mI$ and, at $s=2^{-m}$, $F=\beta_m\bigl(\begin{smallmatrix}0&1\\0&0\end{smallmatrix}\bigr)$ with
+  $\beta_m$ of order $2^{\alpha m}$, where $1+\abs{\lambda_m}^2\asymp2^m$ with $\lambda_m\in i\R$ for groups and
+  $-\lambda_m\asymp2^{m/3}$ for contraction semigroups ($F=e^{sL}$ otherwise). These arguments are not formalized.
 \item \emph{Formalization of the covering-space rigidity step.} Formalize the topological half of
   Theorem~\ref{thm:P1} and Corollary~\ref{cor:rigid} in Lean~4/Mathlib once covering-space
   lifting for proper local homeomorphisms and simple connectivity $\pi_1(S^d)=0$ ($d\ge2$) are
@@ -2756,8 +2754,7 @@ We close by listing nine open questions suggested by the preceding results.
   domain inclusion $D(L_1^2)\subseteq D(L_2)$ in Theorem~\ref{thm:sgeq} follows automatically from
   finite-$n$ data.
 \item \emph{Broader positivity barriers.} Investigate order barriers beyond
-  Theorem~\ref{thm:posbarrier} for positive mixtures whose terms have unequal total $A$- or
-  $B$-durations, for nonlinear state-dependent transport steps, and for positive finite-jet schemes
+  Theorem~\ref{thm:posbarrier} for nonlinear state-dependent transport steps, and for positive finite-jet schemes
   of order two or higher when the diffusion matrix degenerates without admitting a smooth square root.
 \end{enumerate}
 
@@ -3152,6 +3149,10 @@ S.~N.~Ethier and T.~G.~Kurtz, \emph{Markov Processes: Characterization and Conve
 O.~E.~Galkin and I.~D.~Remizov, \emph{Upper and lower estimates for rate of convergence in the
 Chernoff product formula for semigroups of operators}, Israel J. Math. (2025); arXiv:2104.01249.
 
+\bibitem{GoldmanKaper1996}
+D.~Goldman and T.~J.~Kaper, \emph{$N$th-order operator splitting schemes and nonreversible systems},
+SIAM J. Numer. Anal. \textbf{33} (1996), no.~1, 349--367, doi:10.1137/0733018.
+
 \bibitem{GolubitskyGuillemin1973}
 M.~Golubitsky and V.~Guillemin, \emph{Stable Mappings and Their Singularities}, Grad. Texts in
 Math. \textbf{14}, Springer, 1973.
@@ -3212,7 +3213,7 @@ The mathlib Community, \emph{The Lean mathematical library}, in: Proc. CPP 2020,
 
 \bibitem{Matolcsi2007}
 M.~Matolcsi, \emph{On the relation of closed forms and Trotter's product formula}, J. Funct.
-Anal. (2007); arXiv:math/0611933.
+Anal. \textbf{205} (2003), no.~2, 401--413; arXiv:math/0611933.
 
 \bibitem{MauroyGoncalves2020}
 A.~Mauroy and J.~Gon\c{c}alves, \emph{Koopman-based lifting techniques for nonlinear systems
